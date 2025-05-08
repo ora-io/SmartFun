@@ -65,7 +65,6 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
             if cell == nil {
                 cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
                 let view = PumpingView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: PumpingView.height))
-                view.backgroundColor = .yellow
                 cell!.contentView.addSubview(view)
             }
             

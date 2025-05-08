@@ -17,6 +17,19 @@ class MainTabViewController: UITabBarController {
         ]
         tabBar.tintColor = .systemBlue
         tabBar.backgroundColor = .systemBackground
+        
+        // 强制关闭系统默认样式
+        tabBar.standardAppearance = {
+            let appearance = UITabBarAppearance()
+            appearance.configureWithOpaqueBackground()
+            appearance.backgroundColor = .systemBackground
+                
+            // 添加顶部分割线颜色
+            appearance.shadowColor = UIConstants.seperatorLineColor
+            return appearance
+        }()
+        // 支持 iOS 15+ 滚动状态下
+        tabBar.scrollEdgeAppearance = tabBar.standardAppearance
     }
 
     private func createNavController(for rootVC: UIViewController, title: String, imageName: String) -> UINavigationController {

@@ -9,7 +9,7 @@ import UIKit
 
 class PumpingView: UIView {
     
-    static let height: CGFloat = 140
+    static let height: CGFloat = 150
     
     var label: UILabel = {
         let l = UILabel()
@@ -23,7 +23,6 @@ class PumpingView: UIView {
         let sc = UIScrollView()
         sc.showsVerticalScrollIndicator = false
         sc.showsHorizontalScrollIndicator = false
-        sc.backgroundColor = .blue
         return sc
     }()
     
@@ -45,7 +44,7 @@ class PumpingView: UIView {
         scrollView.snp.makeConstraints { make in
             make.top.equalTo(label.snp.bottom)
             make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.right.equalToSuperview().offset(0)
             make.bottom.equalToSuperview()
             make.height.equalTo(PumpingView.height - 20 - 30)
         }
@@ -72,7 +71,7 @@ class PumpingView: UIView {
 
 class PumpingTokenView: UIView {
     
-    static let width: CGFloat = 180
+    static let width: CGFloat = 235
     static let height: CGFloat = 10 + 24 + 10
     
     var imageView: UIImageView = {
@@ -87,8 +86,7 @@ class PumpingTokenView: UIView {
         let l = UILabel()
         l.text = "MOODENG"
         l.textColor = .label
-        l.font = UIFont.appFont(size: 18, weight: .semibold)
-        l.backgroundColor = UIColor.orange
+        l.font = UIFont.appFont(size: 17, weight: .semibold)
         return l
     }()
     
@@ -97,7 +95,7 @@ class PumpingTokenView: UIView {
         l.text = "▲ 100.00%"
         l.textColor = .label
         l.font = UIFont.appCaption
-        l.backgroundColor = UIColor.orange
+        l.textAlignment = .right
         return l
     }()
     
@@ -115,6 +113,7 @@ class PumpingTokenView: UIView {
         self.layer.masksToBounds = true
         self.layer.borderColor = UIConstants.seperatorLineColor.cgColor
         self.layer.borderWidth = UIConstants.borderWidth
+        self.layer.cornerRadius = 20.0
         
         addSubview(imageView)
         addSubview(label1)
@@ -122,9 +121,23 @@ class PumpingTokenView: UIView {
         
         imageView.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(10)
-            make.left.equalToSuperview().offset(5)
+            make.left.equalToSuperview().offset(10)
             make.width.equalTo(24)
             make.height.equalTo(24)
+        }
+        
+        label1.snp.makeConstraints { make in
+            make.left.equalTo(imageView.snp.right).offset(10)
+            make.centerY.equalToSuperview()
+            make.height.equalTo(20)
+            make.width.equalTo(90)
+        }
+        
+        label2.snp.makeConstraints { make in
+            make.left.equalTo(label1.snp.right).offset(10)
+            make.centerY.equalToSuperview()
+            make.height.equalTo(20)
+            make.right.equalToSuperview().offset(-10)
         }
     }
 }
