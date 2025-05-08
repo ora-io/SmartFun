@@ -6,6 +6,67 @@
 	<integer>11</integer>
 	<key>logs</key>
 	<dict>
+		<key>05D80FEB-7222-4115-AAE0-173054C58E21</key>
+		<dict>
+			<key>auxiliaryLogUniqueIdentifier</key>
+			<string>642837B7-0765-462A-A93E-1B350474CAD9</string>
+			<key>auxiliaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>className</key>
+			<string>IDESchemeActionsInvocationRecord</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>com.apple.dt.IDE.LaunchSchemeAction</string>
+			<key>fileName</key>
+			<string>Run-SmartFun-2025.05.08_13-47-54--0700.xcresult</string>
+			<key>hasAuxiliaryLog</key>
+			<true/>
+			<key>hasConsoleLog</key>
+			<true/>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SmartFun project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SmartFun</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Run SmartFun</string>
+			<key>timeStartedRecording</key>
+			<real>768430074.66079998</real>
+			<key>timeStoppedRecording</key>
+			<real>0.0</real>
+			<key>title</key>
+			<string>Run SmartFun</string>
+			<key>uniqueIdentifier</key>
+			<string>05D80FEB-7222-4115-AAE0-173054C58E21</string>
+		</dict>
 		<key>0C920EEB-447D-4754-9ECA-A302D805C264</key>
 		<dict>
 			<key>auxiliaryLogUniqueIdentifier</key>
@@ -67,6 +128,67 @@
 			<key>uniqueIdentifier</key>
 			<string>0C920EEB-447D-4754-9ECA-A302D805C264</string>
 		</dict>
+		<key>0D8BC55F-726F-4356-A1B0-7CB3BE3AC76B</key>
+		<dict>
+			<key>auxiliaryLogUniqueIdentifier</key>
+			<string>3884A6F9-928B-4FD5-B52A-AB0EB73E4616</string>
+			<key>auxiliaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>className</key>
+			<string>IDESchemeActionsInvocationRecord</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>com.apple.dt.IDE.LaunchSchemeAction</string>
+			<key>fileName</key>
+			<string>Run-SmartFun-2025.05.08_13-44-33--0700.xcresult</string>
+			<key>hasAuxiliaryLog</key>
+			<true/>
+			<key>hasConsoleLog</key>
+			<true/>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SmartFun project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SmartFun</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Run SmartFun</string>
+			<key>timeStartedRecording</key>
+			<real>768429873.53995395</real>
+			<key>timeStoppedRecording</key>
+			<real>0.0</real>
+			<key>title</key>
+			<string>Run SmartFun</string>
+			<key>uniqueIdentifier</key>
+			<string>0D8BC55F-726F-4356-A1B0-7CB3BE3AC76B</string>
+		</dict>
 		<key>1D49748E-90F3-473F-A5C8-B22A7094CB17</key>
 		<dict>
 			<key>auxiliaryLogUniqueIdentifier</key>
@@ -127,6 +249,67 @@
 			<string>Run SmartFun</string>
 			<key>uniqueIdentifier</key>
 			<string>1D49748E-90F3-473F-A5C8-B22A7094CB17</string>
+		</dict>
+		<key>1F51CF88-7FC4-43D9-89C4-10E11D856EA7</key>
+		<dict>
+			<key>auxiliaryLogUniqueIdentifier</key>
+			<string>216B0F81-D105-4250-982B-785D7E92F84F</string>
+			<key>auxiliaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>className</key>
+			<string>IDESchemeActionsInvocationRecord</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>com.apple.dt.IDE.LaunchSchemeAction</string>
+			<key>fileName</key>
+			<string>Run-SmartFun-2025.05.08_13-56-28--0700.xcresult</string>
+			<key>hasAuxiliaryLog</key>
+			<true/>
+			<key>hasConsoleLog</key>
+			<true/>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SmartFun project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SmartFun</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Run SmartFun</string>
+			<key>timeStartedRecording</key>
+			<real>768430588.88936901</real>
+			<key>timeStoppedRecording</key>
+			<real>0.0</real>
+			<key>title</key>
+			<string>Run SmartFun</string>
+			<key>uniqueIdentifier</key>
+			<string>1F51CF88-7FC4-43D9-89C4-10E11D856EA7</string>
 		</dict>
 		<key>22E738F8-3BE9-42B7-BCC9-74A5DED222E1</key>
 		<dict>
@@ -799,6 +982,67 @@
 			<key>uniqueIdentifier</key>
 			<string>83768372-E1F4-465E-AF87-9C67A72C0073</string>
 		</dict>
+		<key>8FACDC30-A1CB-472D-84F8-946AC3012057</key>
+		<dict>
+			<key>auxiliaryLogUniqueIdentifier</key>
+			<string>B443F69D-CE9E-409F-90EC-B4788A9C5244</string>
+			<key>auxiliaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>className</key>
+			<string>IDESchemeActionsInvocationRecord</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>com.apple.dt.IDE.LaunchSchemeAction</string>
+			<key>fileName</key>
+			<string>Run-SmartFun-2025.05.08_13-55-14--0700.xcresult</string>
+			<key>hasAuxiliaryLog</key>
+			<true/>
+			<key>hasConsoleLog</key>
+			<true/>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SmartFun project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SmartFun</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Run SmartFun</string>
+			<key>timeStartedRecording</key>
+			<real>768430514.75084901</real>
+			<key>timeStoppedRecording</key>
+			<real>0.0</real>
+			<key>title</key>
+			<string>Run SmartFun</string>
+			<key>uniqueIdentifier</key>
+			<string>8FACDC30-A1CB-472D-84F8-946AC3012057</string>
+		</dict>
 		<key>9A75418E-68CD-4B37-9954-1E284B15F586</key>
 		<dict>
 			<key>auxiliaryLogUniqueIdentifier</key>
@@ -921,6 +1165,67 @@
 			<key>uniqueIdentifier</key>
 			<string>9AFF7180-831A-45BA-8FAB-9053B6E8F6BE</string>
 		</dict>
+		<key>B48CF427-932A-4C9B-8035-2338BC182B1F</key>
+		<dict>
+			<key>auxiliaryLogUniqueIdentifier</key>
+			<string>4688E7B6-59DF-4F2A-8B20-8826E718833C</string>
+			<key>auxiliaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>className</key>
+			<string>IDESchemeActionsInvocationRecord</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>com.apple.dt.IDE.LaunchSchemeAction</string>
+			<key>fileName</key>
+			<string>Run-SmartFun-2025.05.08_13-50-52--0700.xcresult</string>
+			<key>hasAuxiliaryLog</key>
+			<true/>
+			<key>hasConsoleLog</key>
+			<true/>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SmartFun project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SmartFun</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Run SmartFun</string>
+			<key>timeStartedRecording</key>
+			<real>768430252.54769397</real>
+			<key>timeStoppedRecording</key>
+			<real>0.0</real>
+			<key>title</key>
+			<string>Run SmartFun</string>
+			<key>uniqueIdentifier</key>
+			<string>B48CF427-932A-4C9B-8035-2338BC182B1F</string>
+		</dict>
 		<key>C696F54D-BBB2-46B7-94AE-2F48CF153874</key>
 		<dict>
 			<key>auxiliaryLogUniqueIdentifier</key>
@@ -1042,6 +1347,67 @@
 			<string>Run SmartFun</string>
 			<key>uniqueIdentifier</key>
 			<string>D9C708A5-9E6A-4FC6-BE40-A2C7509407BA</string>
+		</dict>
+		<key>DD0C5BD0-C454-4E85-A4C9-CBC1EBD9791A</key>
+		<dict>
+			<key>auxiliaryLogUniqueIdentifier</key>
+			<string>B8CC99F9-6658-4D7C-A303-D06A0DD4FF10</string>
+			<key>auxiliaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>className</key>
+			<string>IDESchemeActionsInvocationRecord</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>com.apple.dt.IDE.LaunchSchemeAction</string>
+			<key>fileName</key>
+			<string>Run-SmartFun-2025.05.08_13-55-54--0700.xcresult</string>
+			<key>hasAuxiliaryLog</key>
+			<true/>
+			<key>hasConsoleLog</key>
+			<true/>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>1</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SmartFun project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SmartFun</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Run SmartFun</string>
+			<key>timeStartedRecording</key>
+			<real>768430554.98892605</real>
+			<key>timeStoppedRecording</key>
+			<real>0.0</real>
+			<key>title</key>
+			<string>Run SmartFun</string>
+			<key>uniqueIdentifier</key>
+			<string>DD0C5BD0-C454-4E85-A4C9-CBC1EBD9791A</string>
 		</dict>
 		<key>E178135C-E995-4936-A2AD-EAA1A8722A29</key>
 		<dict>

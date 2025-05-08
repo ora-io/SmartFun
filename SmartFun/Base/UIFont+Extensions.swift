@@ -8,7 +8,7 @@ import UIKit
 
 extension UIFont {
     static var appTitle: UIFont {
-        return UIFont.systemFont(ofSize: 20)
+        return UIFont.systemFont(ofSize: 20, weight: .semibold)
     }
     
     static var appBody: UIFont {
@@ -16,7 +16,7 @@ extension UIFont {
     }
     
     static var appCaption: UIFont {
-        return UIFont.systemFont(ofSize: 24)
+        return UIFont.systemFont(ofSize: 14)
     }
     
     static func appFont(size: CGFloat, weight: Weight = .regular) -> UIFont {

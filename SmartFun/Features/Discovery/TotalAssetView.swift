@@ -1,0 +1,68 @@
+//
+//  TotalAssetView.swift
+//  SmartFun
+//
+//  Created by Kevin Wang on 2025-05-08.
+//
+
+import UIKit
+
+class TotalAssetView: UIView {
+    
+    static let height: CGFloat = 111
+    
+    lazy var label1: UILabel = {
+        let label = UILabel()
+        label.textColor = .label
+        label.text = "Total Value".localized()
+        return label
+    }()
+    
+    lazy var label2: UILabel = {
+        let label = UILabel()
+        label.textColor = .label
+        label.font = UIFont.appFont(size: 30, weight: .semibold)
+        label.text = "$123,000,245"
+        return label
+    }()
+    
+    private lazy var line: UIView = {
+        let v = UIView()
+        v.backgroundColor = UIConstants.seperatorLineColor
+        return v
+    }()
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .systemBackground
+        self.addSubview(label1)
+        self.addSubview(label2)
+        self.addSubview(line)
+        
+        label1.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(25)
+            make.left.equalToSuperview().offset(UIConstants.marginLeft)
+            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.height.equalTo(24)
+        }
+        
+        label2.snp.makeConstraints { make in
+            make.top.equalTo(label1.snp.bottom).offset(0)
+            make.left.equalToSuperview().offset(UIConstants.marginLeft)
+            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.height.equalTo(36)
+        }
+        
+        line.snp.makeConstraints { make in
+            make.top.equalTo(label2.snp.bottom).offset(25)
+            make.left.equalToSuperview()
+            make.height.equalTo(1)
+            make.right.equalToSuperview()
+            make.bottom.equalToSuperview()
+        }
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}

@@ -18,6 +18,7 @@ class DiscoveryViewController: SFBaseViewController {
         v.backgroundColor = .systemBackground
         v.delegate = self
         v.dataSource = self
+        v.showsHorizontalScrollIndicator = false
         return v
     }()
 
@@ -57,83 +58,50 @@ class DiscoveryViewController: SFBaseViewController {
 
 extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = UITableViewCell(style: .default, reuseIdentifier: "sss")
-        return cell
+        if indexPath.section == 0 {
+            var cell = tableView.dequeueReusableCell(withIdentifier: "pumping cell")
+            if cell == nil {
+                cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
+                let view = PumpingView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: PumpingView.height))
+                view.backgroundColor = .yellow
+                cell!.contentView.addSubview(view)
+            }
+            
+            return cell!
+        }
+        else if indexPath.section == 1 {
+            var cell = tableView.dequeueReusableCell(withIdentifier: "pumping cell")
+            if cell == nil {
+                cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
+                let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 0, width: 200, height: 50))
+                label.text = "Popular".localized()
+                label.textColor = .label
+                label.font = UIFont.appTitle
+                cell!.contentView.addSubview(label)
+            }
+            return cell!
+        }
+        else {
+            let cell = UITableViewCell(style: .default, reuseIdentifier: "sss")
+            return cell
+        }
     }
     
     func numberOfSections(in tableView: UITableView) -> Int {
-        return 1
+        return 3
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return 10
+        return section == 2 ? 10 : 1
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 44
+        if indexPath.section == 0 { return PumpingView.height }
+        else if indexPath.section == 1 { return 50 }
+        else { return 44 }
     }
     
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         return TotalAssetView.height
-    }
-}
-
-class TotalAssetView: UIView {
-    
-    static let height: CGFloat = 111
-    
-    lazy var label1: UILabel = {
-        let label = UILabel()
-        label.textColor = .label
-        label.text = "Total Value".localized()
-        return label
-    }()
-    
-    lazy var label2: UILabel = {
-        let label = UILabel()
-        label.textColor = .label
-        label.font = UIFont.appFont(size: 30, weight: .semibold)
-        label.text = "$123,000,245"
-        return label
-    }()
-    
-    private lazy var line: UIView = {
-        let v = UIView()
-        v.backgroundColor = UIConstants.seperatorLineColor
-        return v
-    }()
-    
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .systemBackground
-        self.addSubview(label1)
-        self.addSubview(label2)
-        self.addSubview(line)
-        
-        label1.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(25)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
-            make.height.equalTo(24)
-        }
-        
-        label2.snp.makeConstraints { make in
-            make.top.equalTo(label1.snp.bottom).offset(0)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
-            make.height.equalTo(36)
-        }
-        
-        line.snp.makeConstraints { make in
-            make.top.equalTo(label2.snp.bottom).offset(25)
-            make.left.equalToSuperview()
-            make.height.equalTo(1)
-            make.right.equalToSuperview()
-            make.bottom.equalToSuperview()
-        }
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 }

@@ -12,7 +12,7 @@ class LoginViewController: SFBaseViewController {
     private lazy var label: UILabel = {
         let v = UILabel()
         v.translatesAutoresizingMaskIntoConstraints = false
-        v.font = UIFont.appCaption
+        v.font = UIFont.appBody
         v.textAlignment = .center
         return v
     }()
