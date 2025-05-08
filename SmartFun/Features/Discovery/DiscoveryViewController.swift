@@ -19,6 +19,8 @@ class DiscoveryViewController: SFBaseViewController {
         v.delegate = self
         v.dataSource = self
         v.showsHorizontalScrollIndicator = false
+        v.showsVerticalScrollIndicator = false
+        v.register(TokenCell.self, forCellReuseIdentifier: "token cell")
         return v
     }()
 
@@ -82,7 +84,7 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
             return cell!
         }
         else {
-            let cell = UITableViewCell(style: .default, reuseIdentifier: "sss")
+            let cell = tableView.dequeueReusableCell(withIdentifier: "token cell", for: indexPath) as! TokenCell
             return cell
         }
     }
@@ -98,10 +100,14 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         if indexPath.section == 0 { return PumpingView.height }
         else if indexPath.section == 1 { return 50 }
-        else { return 44 }
+        else { return TokenCell.height }
     }
     
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         return TotalAssetView.height
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
     }
 }
