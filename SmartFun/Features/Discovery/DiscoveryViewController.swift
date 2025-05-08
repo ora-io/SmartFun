@@ -75,7 +75,7 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
             var cell = tableView.dequeueReusableCell(withIdentifier: "pumping cell")
             if cell == nil {
                 cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
-                let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 0, width: 200, height: 50))
+                let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
                 label.text = "Popular".localized()
                 label.textColor = .label
                 label.font = UIFont.appTitle

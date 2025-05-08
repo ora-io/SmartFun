@@ -32,7 +32,7 @@ class TokenCell: UITableViewCell {
         label.textColor = .label
         label.text = "$1.2B MKT CAP"
         label.font = UIFont.appCaption
-        label.textColor = .darkGray
+        label.textColor = .secondaryLabel
         return label
     }()
     
@@ -40,7 +40,7 @@ class TokenCell: UITableViewCell {
         let label = UILabel()
         label.textColor = .label
         label.font = UIFont.appFont(size: 16, weight: .semibold)
-        label.text = "$1.20"
+        label.text = "▲ $1.20"
         label.textAlignment = .right
         return label
     }()
