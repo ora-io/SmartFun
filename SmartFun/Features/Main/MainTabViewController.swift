@@ -23,6 +23,7 @@ class MainTabViewController: UITabBarController {
         let nav = UINavigationController(rootViewController: rootVC)
         nav.tabBarItem.title = title
         nav.tabBarItem.image = UIImage(systemName: imageName)
+        nav.setNavigationBarHidden(true, animated: false)
         rootVC.title = title
         return nav
     }

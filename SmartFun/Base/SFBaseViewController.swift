@@ -12,7 +12,7 @@ import SnapKit
 class SFBaseViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .white
+        view.backgroundColor = .systemBackground
         NotificationCenter.default.addObserver(self,
                                                selector: #selector(languageChanged),
                                                name: NSNotification.Name(LCLLanguageChangeNotification),

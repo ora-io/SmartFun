@@ -11,4 +11,10 @@ enum UIConstants {
     static let buttonWidth1: CGFloat = 220
     
     static let borderWidth: CGFloat = 1
+    
+    static let navBarHeight: CGFloat = 44
+    
+    static let marginLeft: CGFloat = 15
+    
+    static let seperatorLineColor = UIColor.lightGray
 }

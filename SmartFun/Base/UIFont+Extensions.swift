@@ -18,4 +18,8 @@ extension UIFont {
     static var appCaption: UIFont {
         return UIFont.systemFont(ofSize: 24)
     }
+    
+    static func appFont(size: CGFloat, weight: Weight = .regular) -> UIFont {
+        return UIFont.systemFont(ofSize: size, weight: weight)
+    }
 }
