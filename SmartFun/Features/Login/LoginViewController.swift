@@ -31,6 +31,7 @@ class LoginViewController: SFBaseViewController {
         btn.layer.masksToBounds = true
         btn.layer.borderColor = UIColor.black.cgColor
         btn.layer.borderWidth = UIConstants.borderWidth
+        btn.addTarget(self, action: #selector(toMain), for: .touchUpInside)
         return btn
     }()
 
@@ -78,6 +79,12 @@ class LoginViewController: SFBaseViewController {
         label.text = "smart.fun".localized()
         newAccBtn.setTitle("New Account".localized(), for: .normal)
         importBtn.setTitle("Import Account", for: .normal)
+    }
+    
+    @objc private func toMain() {
+        let vc = MainTabViewController()
+        vc.modalPresentationStyle = .fullScreen
+        self.present(vc, animated: true)
     }
 }
 

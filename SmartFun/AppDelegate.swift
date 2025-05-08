@@ -17,6 +17,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         // init Privy.io
         PrivyManager.shared.initPrivy()
+        
+        
         return true
     }
 
