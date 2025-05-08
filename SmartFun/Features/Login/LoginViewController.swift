@@ -8,12 +8,76 @@
 import UIKit
 
 class LoginViewController: SFBaseViewController {
+    
+    private lazy var label: UILabel = {
+        let v = UILabel()
+        v.translatesAutoresizingMaskIntoConstraints = false
+        v.font = UIFont.appCaption
+        v.textAlignment = .center
+        return v
+    }()
+    
+    private lazy var newAccBtn: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.backgroundColor = UIColor.black1
+        btn.setTitleColor(.white, for: .normal)
+        return btn
+    }()
+    
+    private lazy var importBtn: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.backgroundColor = UIColor.white
+        btn.setTitleColor(.black, for: .normal)
+        btn.layer.masksToBounds = true
+        btn.layer.borderColor = UIColor.black.cgColor
+        btn.layer.borderWidth = UIConstants.borderWidth
+        return btn
+    }()
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Do any additional setup after loading the view.
+        
     }
 
-
+    override func setupViews() {
+        let imageView = UIImageView(image: UIImage(named: "logo"))
+        view.addSubview(imageView)
+        imageView.snp.makeConstraints { make in
+            make.width.equalTo(76)
+            make.height.equalTo(81)
+            make.centerX.equalToSuperview()
+            make.top.equalToSuperview().offset((self.view.frame.height - 81) / 2 - 150)
+        }
+        
+        view.addSubview(label)
+        label.snp.makeConstraints { make in
+            make.width.equalTo(200)
+            make.height.equalTo(30)
+            make.centerX.equalToSuperview()
+            make.top.equalTo(imageView.snp.bottom).offset(30)
+        }
+        
+        view.addSubview(newAccBtn)
+        view.addSubview(importBtn)
+        
+        newAccBtn.snp.makeConstraints { make in
+            make.width.equalTo(UIConstants.buttonWidth1)
+            make.height.equalTo(UIConstants.buttonHeight1)
+            make.centerX.equalToSuperview()
+            make.top.equalTo(label.snp.bottom).offset(30)
+        }
+        importBtn.snp.makeConstraints { make in
+            make.width.equalTo(UIConstants.buttonWidth1)
+            make.height.equalTo(UIConstants.buttonHeight1)
+            make.centerX.equalToSuperview()
+            make.top.equalTo(newAccBtn.snp.bottom).offset(30)
+        }
+    }
+    
+    override func updateLocalizedText() {
+        label.text = "smart.fun".localized()
+        newAccBtn.setTitle("New Account".localized(), for: .normal)
+        importBtn.setTitle("Import Account", for: .normal)
+    }
 }
 

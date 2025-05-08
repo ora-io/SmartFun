@@ -7,6 +7,7 @@
 
 import UIKit
 import Localize_Swift
+import SnapKit
 
 class SFBaseViewController: UIViewController {
     override func viewDidLoad() {
@@ -16,6 +17,9 @@ class SFBaseViewController: UIViewController {
                                                selector: #selector(languageChanged),
                                                name: NSNotification.Name(LCLLanguageChangeNotification),
                                                object: nil)
+        
+        setupViews()
+        updateLocalizedText()
     }
     
     deinit {
@@ -29,6 +33,10 @@ class SFBaseViewController: UIViewController {
     }
     
     func updateLocalizedText() {
+        
+    }
+    
+    func setupViews() {
         
     }
 }

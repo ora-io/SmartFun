@@ -6,6 +6,42 @@
 	<integer>11</integer>
 	<key>logs</key>
 	<dict>
+		<key>106C45AC-5CBE-4DEF-A3A8-25D46F0B769C</key>
+		<dict>
+			<key>className</key>
+			<string>IDEActivityLogSection</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.PackageLog</string>
+			<key>fileName</key>
+			<string>106C45AC-5CBE-4DEF-A3A8-25D46F0B769C.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>S</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>signature</key>
+			<string>Resolve Packages</string>
+			<key>timeStartedRecording</key>
+			<real>768414510.26111698</real>
+			<key>timeStoppedRecording</key>
+			<real>768414510.46432698</real>
+			<key>title</key>
+			<string>Resolve Packages</string>
+			<key>uniqueIdentifier</key>
+			<string>106C45AC-5CBE-4DEF-A3A8-25D46F0B769C</string>
+		</dict>
 		<key>56304AA2-44FB-44A8-912C-4082EF3D9538</key>
 		<dict>
 			<key>className</key>
@@ -113,6 +149,42 @@
 			<string>Add Package</string>
 			<key>uniqueIdentifier</key>
 			<string>844C70AB-082B-455D-B623-7E3F7C1C7E90</string>
+		</dict>
+		<key>8CE0D41C-63CF-47AD-B0B9-36960FB67AF2</key>
+		<dict>
+			<key>className</key>
+			<string>IDEActivityLogSection</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.PackageLog</string>
+			<key>fileName</key>
+			<string>8CE0D41C-63CF-47AD-B0B9-36960FB67AF2.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>S</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>0</integer>
+			</dict>
+			<key>signature</key>
+			<string>Add Package</string>
+			<key>timeStartedRecording</key>
+			<real>768414388.478369</real>
+			<key>timeStoppedRecording</key>
+			<real>768414409.69389796</real>
+			<key>title</key>
+			<string>Add Package</string>
+			<key>uniqueIdentifier</key>
+			<string>8CE0D41C-63CF-47AD-B0B9-36960FB67AF2</string>
 		</dict>
 		<key>DC14E13F-8CEB-4169-BA67-6F6D862EA1DB</key>
 		<dict>

@@ -14,4 +14,8 @@ extension UIFont {
     static var appBody: UIFont {
         return UIFont.systemFont(ofSize: 16)
     }
+    
+    static var appCaption: UIFont {
+        return UIFont.systemFont(ofSize: 24)
+    }
 }
