@@ -7,7 +7,7 @@
 
 import UIKit
 
-class LoginViewController: UIViewController {
+class LoginViewController: SFBaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
