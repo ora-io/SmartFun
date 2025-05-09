@@ -41,6 +41,18 @@ class TopupViewController: SFBaseViewController {
     private let numPad = NumericKeyboardView()
     private var strValue = ""
     
+    private lazy var slider: MTSlideToOpenView = {
+        let view = MTSlideToOpenView()
+        view.delegate = self
+        view.sliderViewTopDistance = 0
+        view.sliderCornerRadius = 28
+        view.textColor = .systemBackground
+        view.thumbnailColor = .systemBackground
+        view.slidingColor = .label
+        view.sliderBackgroundColor = .quaternaryLabel
+        return view
+    }()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -107,10 +119,28 @@ class TopupViewController: SFBaseViewController {
                 self.textField.text = ""
             }
         }
+        
+        //
+        view.addSubview(slider)
+        slider.snp.makeConstraints { make in
+//            make.left.equalToSuperview().offset(30)
+//            make.right.equalToSuperview().offset(-30)
+            make.top.equalTo(numPad.snp.bottom).offset(20)
+            make.width.equalTo(317)
+            make.height.equalTo(56)
+            make.centerX.equalToSuperview()
+        }
     }
     
     override func updateLocalizedText() {
         super.updateLocalizedText()
         titleLabel.text = "Top Up".localized()
+        slider.labelText = "Swipe to Top Up".localized()
+    }
+}
+
+extension TopupViewController: MTSlideToOpenDelegate {
+    func mtSlideToOpenDelegateDidFinish(_ sender: MTSlideToOpenView) {
+        print("fjkdlsfjldjfldsjfkldjfksldfjdlskfjdlk")
     }
 }
