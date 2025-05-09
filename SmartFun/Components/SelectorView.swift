@@ -9,6 +9,8 @@ import UIKit
 
 class SelectorView: UIView {
     
+    var onClicked: (() -> Void)?
+    
     enum SelectorType {
         case small
         case large
@@ -103,6 +105,14 @@ class SelectorView: UIView {
                 make.right.equalTo(rightIV.snp.left).offset(-10)
             }
         }
+        
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(pressed))
+        self.isUserInteractionEnabled = true
+        self.addGestureRecognizer(gesture)
+    }
+    
+    @objc private func pressed() {
+        self.onClicked?()
     }
 }
 

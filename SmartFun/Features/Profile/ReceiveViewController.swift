@@ -79,6 +79,9 @@ class ReceiveViewController: SFBaseViewController {
             make.height.equalTo(50)
         }
         selector.label.text = "Ethereum"
+        selector.onClicked = {
+            
+        }
         
         view.addSubview(label2)
         label2.snp.makeConstraints { make in
