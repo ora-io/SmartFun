@@ -13,9 +13,17 @@ class AppNavigationBar: UIView {
         case search
         case justBack
         case profile
+        case presentModal    // 弹出菜单式
     }
     
-    let titleLabel = UILabel()
+    lazy var titleLabel: UILabel = {
+        let label = UILabel()
+        label.textColor = .label
+        label.font = UIFont.appTitle
+        label.textAlignment = .center
+        return label
+    }()
+    
     var leftButton: UIButton = {
         let btn = UIButton(type: .custom)
         btn.tintColor = .label
@@ -81,6 +89,28 @@ class AppNavigationBar: UIView {
                 make.centerY.equalTo(self)
                 make.width.equalTo(24)
                 make.height.equalTo(24)
+            }
+        }
+        else if type == .presentModal {
+            addSubview(titleLabel)
+            addSubview(rightButton)
+            
+            titleLabel.snp.makeConstraints { make in
+                make.width.equalTo(120)
+                make.height.equalTo(40)
+                make.centerY.equalToSuperview()
+                make.centerX.equalToSuperview()
+            }
+                        
+            rightButton.backgroundColor = .quaternaryLabel
+            rightButton.layer.masksToBounds = true
+            rightButton.layer.cornerRadius = 20
+            rightButton.snp.makeConstraints { make in
+                make.width.equalTo(40)
+                make.height.equalTo(40)
+                make.centerY.equalToSuperview()
+                make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+                
             }
         }
         else {

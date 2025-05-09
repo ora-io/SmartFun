@@ -19,6 +19,10 @@ class ProfileViewController: SFBaseViewController {
     
     private lazy var buttonsView: ThreeButtonsView = {
         let v = ThreeButtonsView()
+        v.button1.addAction(UIAction { _ in
+            let dst = ReceiveViewController()
+            self.present(dst, animated: true)
+        }, for: .touchUpInside)
         v.button3.addAction(UIAction { _ in
             let dst = TopupViewController()
             self.present(dst, animated: true)

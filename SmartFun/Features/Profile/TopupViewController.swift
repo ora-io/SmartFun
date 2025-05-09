@@ -9,23 +9,28 @@ import UIKit
 
 class TopupViewController: SFBaseViewController {
     
-    private lazy var closeBtn: UIButton = {
-        let btn = UIButton(type: .custom)
-        btn.backgroundColor = .quaternaryLabel
-        btn.layer.masksToBounds = true
-        btn.layer.cornerRadius = 20
-        btn.addAction(UIAction { _ in
-            self.dismiss(animated: true)
-        }, for: .touchUpInside)
-        return btn
-    }()
+//    private lazy var closeBtn: UIButton = {
+//        let btn = UIButton(type: .custom)
+//        btn.backgroundColor = .quaternaryLabel
+//        btn.layer.masksToBounds = true
+//        btn.layer.cornerRadius = 20
+//        btn.addAction(UIAction { _ in
+//            self.dismiss(animated: true)
+//        }, for: .touchUpInside)
+//        return btn
+//    }()
+//    
+//    private lazy var titleLabel: UILabel = {
+//        let label = UILabel()
+//        label.textColor = .label
+//        label.font = UIFont.appTitle
+//        label.textAlignment = .center
+//        return label
+//    }()
     
-    private lazy var titleLabel: UILabel = {
-        let label = UILabel()
-        label.textColor = .label
-        label.font = UIFont.appTitle
-        label.textAlignment = .center
-        return label
+    private lazy var navBar: AppNavigationBar = {
+        let view = AppNavigationBar(type: .presentModal, title: "Top Up")
+        return view
     }()
     
     private let selector = SelectorView(frame: .zero, type: .small)
@@ -62,21 +67,31 @@ class TopupViewController: SFBaseViewController {
         super.setupViews()
         
         //
-        view.addSubview(closeBtn)
-        closeBtn.snp.makeConstraints { make in
-            make.width.equalTo(40)
-            make.height.equalTo(40)
-            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(20)
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
-        }
-        
+//        view.addSubview(closeBtn)
+//        closeBtn.snp.makeConstraints { make in
+//            make.width.equalTo(40)
+//            make.height.equalTo(40)
+//            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(20)
+//            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+//        }
+//        
+//        //
+//        view.addSubview(titleLabel)
+//        titleLabel.snp.makeConstraints { make in
+//            make.width.equalTo(120)
+//            make.height.equalTo(40)
+//            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(20)
+//            make.centerX.equalToSuperview()
+//        }
         //
-        view.addSubview(titleLabel)
-        titleLabel.snp.makeConstraints { make in
-            make.width.equalTo(120)
-            make.height.equalTo(40)
+        view.addSubview(navBar)
+        navBar.rightButton.addAction(UIAction { _ in
+            self.dismiss(animated: true)
+        }, for: .touchUpInside)
+        navBar.snp.makeConstraints { make in
+            make.width.equalToSuperview()
+            make.height.equalTo(44)
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(20)
-            make.centerX.equalToSuperview()
         }
         
         //
@@ -84,7 +99,7 @@ class TopupViewController: SFBaseViewController {
         selector.snp.makeConstraints { make in
             make.width.equalTo(SelectorView.size(type: .small).width)
             make.height.equalTo(SelectorView.size(type: .small).height)
-            make.top.equalTo(titleLabel.snp.bottom).offset(40)
+            make.top.equalTo(navBar.snp.bottom).offset(40)
             make.centerX.equalToSuperview()
         }
         
@@ -134,7 +149,7 @@ class TopupViewController: SFBaseViewController {
     
     override func updateLocalizedText() {
         super.updateLocalizedText()
-        titleLabel.text = "Top Up".localized()
+        self.navBar.titleLabel.text = "Top Up".localized()
         slider.labelText = "Swipe to Top Up".localized()
     }
 }
