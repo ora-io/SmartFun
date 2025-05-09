@@ -16,7 +16,7 @@ class ReceiveViewController: SFBaseViewController {
     private lazy var label1: UILabel = {
         let l = UILabel()
         l.textColor = .label
-        l.font = UIFont.appCaption
+        l.font = UIFont.appBody
         return l
     }()
     
@@ -25,7 +25,7 @@ class ReceiveViewController: SFBaseViewController {
     private lazy var label2: UILabel = {
         let l = UILabel()
         l.textColor = .label
-        l.font = UIFont.appCaption
+        l.font = UIFont.appBody
         return l
     }()
     
@@ -38,9 +38,10 @@ class ReceiveViewController: SFBaseViewController {
         let l = UILabel()
         l.textColor = .label
         l.textAlignment = .center
-        l.font = UIFont.appCaption
+        l.font = UIFont.appFont(size: 18)
         return l
     }()
+    private lazy var qrIV = UIImageView()
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -77,6 +78,7 @@ class ReceiveViewController: SFBaseViewController {
             make.right.equalToSuperview().offset(-UIConstants.marginLeft)
             make.height.equalTo(50)
         }
+        selector.label.text = "Ethereum"
         
         view.addSubview(label2)
         label2.snp.makeConstraints { make in
@@ -103,11 +105,43 @@ class ReceiveViewController: SFBaseViewController {
             make.right.equalToSuperview().offset(-UIConstants.marginLeft)
             make.height.equalTo(20)
         }
+        
+        //
+        view.addSubview(qrIV)
+        qrIV.snp.makeConstraints { make in
+            make.top.equalTo(label3.snp.bottom).offset(10)
+            make.centerX.equalToSuperview()
+            make.width.equalTo(240)
+            make.height.equalTo(240)
+        }
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if qrIV.image == nil {
+            qrIV.image = self.generateQRCode(from: "this is a test msg")
+        }
     }
     
     override func updateLocalizedText() {
         label1.text = "Network"
         label2.text = "Your Address"
         label3.text = "QR Code"
+        addressView.button.setTitle("Paste", for: .normal)
+    }
+    
+    func generateQRCode(from string: String) -> UIImage? {
+        let data = string.data(using: String.Encoding.ascii)
+
+        if let filter = CIFilter(name: "CIQRCodeGenerator") {
+            filter.setValue(data, forKey: "inputMessage")
+            filter.setValue("M", forKey: "inputCorrectionLevel") // L/M/Q/H
+
+            if let outputImage = filter.outputImage {
+                let scaled = outputImage.transformed(by: CGAffineTransform(scaleX: 10, y: 10))
+                return UIImage(ciImage: scaled)
+            }
+        }
+        return nil
     }
 }

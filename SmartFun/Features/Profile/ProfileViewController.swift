@@ -23,6 +23,10 @@ class ProfileViewController: SFBaseViewController {
             let dst = ReceiveViewController()
             self.present(dst, animated: true)
         }, for: .touchUpInside)
+        v.button2.addAction(UIAction { _ in
+            let dst = TransferViewController()
+            self.present(dst, animated: true)
+        }, for: .touchUpInside)
         v.button3.addAction(UIAction { _ in
             let dst = TopupViewController()
             self.present(dst, animated: true)
@@ -122,7 +126,7 @@ private class ThreeButtonsView: UIView {
         }
         
         button1.setTitle("Receive".localized(), for: .normal)
-        button2.setTitle("Send".localized(), for: .normal)
+        button2.setTitle("Transfer".localized(), for: .normal)
         button3.setTitle("Top Up".localized(), for: .normal)
         
         setupButton(button1)

@@ -102,15 +102,16 @@ class AppNavigationBar: UIView {
                 make.centerX.equalToSuperview()
             }
                         
-            rightButton.backgroundColor = .quaternaryLabel
+            rightButton.backgroundColor = .secondarySystemBackground
             rightButton.layer.masksToBounds = true
             rightButton.layer.cornerRadius = 20
+            rightButton.setImage(UIImage(named: "icon_cross")?.withRenderingMode(.alwaysTemplate), for: .normal)
+            rightButton.imageEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
             rightButton.snp.makeConstraints { make in
                 make.width.equalTo(40)
                 make.height.equalTo(40)
                 make.centerY.equalToSuperview()
                 make.right.equalToSuperview().offset(-UIConstants.marginLeft)
-                
             }
         }
         else {

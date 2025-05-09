@@ -45,15 +45,16 @@ class SelectorView: UIView {
     }
     
     private func commonInit(type: SelectorType) {
-        self.backgroundColor = .quaternaryLabel
+        self.backgroundColor = .secondarySystemBackground
         self.layer.masksToBounds = true
+        self.layer.cornerRadius = 25
         
         addSubview(imageView)
         addSubview(label)
         addSubview(rightIV)
         
         if type == .small {
-            self.layer.cornerRadius = 16.0
+            self.layer.cornerRadius = 15.0
             imageView.backgroundColor = .red
             imageView.layer.masksToBounds = true
             imageView.layer.cornerRadius = 10.0
@@ -92,10 +93,9 @@ class SelectorView: UIView {
                 make.width.equalTo(20)
                 make.height.equalTo(20)
                 make.centerY.equalToSuperview()
-                make.right.equalToSuperview().offset(-10)
+                make.right.equalToSuperview().offset(-20)
             }
             
-            label.backgroundColor = .yellow
             label.snp.makeConstraints { make in
                 make.centerY.equalToSuperview()
                 make.height.equalTo(24)
@@ -118,8 +118,11 @@ class LabelButtonView: UIView {
     
     lazy var button: UIButton = {
         let btn = UIButton(type: .custom)
-        btn.setTitleColor(.label, for: .normal)
-        btn.backgroundColor = .systemBackground
+        btn.setTitleColor(.systemBackground, for: .normal)
+        btn.backgroundColor = .label
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 8.0
+        btn.titleLabel?.font = UIFont.appCaption
         return btn
     }()
     
@@ -134,8 +137,9 @@ class LabelButtonView: UIView {
     
     private func commonInit() {
         
-        self.backgroundColor = .quaternaryLabel
+        self.backgroundColor = .secondarySystemBackground
         self.layer.masksToBounds = true
+        self.layer.cornerRadius = 25
         
         addSubview(label)
         addSubview(button)
