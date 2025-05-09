@@ -19,17 +19,17 @@ class LoginViewController: SFBaseViewController {
     
     private lazy var newAccBtn: UIButton = {
         let btn = UIButton(type: .custom)
-        btn.backgroundColor = UIColor.black1
-        btn.setTitleColor(.white, for: .normal)
+        btn.backgroundColor = .label
+        btn.setTitleColor(.systemBackground, for: .normal)
         return btn
     }()
     
     private lazy var importBtn: UIButton = {
         let btn = UIButton(type: .custom)
-        btn.backgroundColor = UIColor.white
+        btn.backgroundColor = .systemBackground
         btn.setTitleColor(.black, for: .normal)
         btn.layer.masksToBounds = true
-        btn.layer.borderColor = UIColor.black.cgColor
+        btn.layer.borderColor = UIColor.label.cgColor
         btn.layer.borderWidth = UIConstants.borderWidth
         btn.addTarget(self, action: #selector(toMain), for: .touchUpInside)
         return btn
