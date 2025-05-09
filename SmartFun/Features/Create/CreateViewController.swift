@@ -10,29 +10,45 @@ import UIKit
 class CreateViewController: SFBaseViewController {
     private lazy var tokenIV: UIImageView = {
         let iv = UIImageView()
-        iv.image = UIImage(named: "icon_gallery")
+        iv.image = UIImage(named: "icon_gallery")?.resized(to: CGSize(width: 36, height: 36))
         iv.layer.masksToBounds = true
-        iv.layer.cornerRadius = 50.0
+        iv.layer.cornerRadius = 60.0
+        iv.contentMode = .center
+        iv.backgroundColor = .secondarySystemBackground
         return iv
     }()
     
     private lazy var chainSelector = SelectorView(frame: .zero, type: .large)
-    private lazy var nameInputView = VerticalInputView()
-    private lazy var tickerInputView = VerticalInputView()
+    private lazy var nameInputView = VerticalInputView(frame: .zero, bSingleLine: true)
+    private lazy var tickerInputView = VerticalInputView(frame: .zero, bSingleLine: true)
+    private lazy var descInputView = VerticalInputView(frame: .zero, bSingleLine: false, textViewHeight: 100)
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        addDismissKeyboard()
     }
     
     override func setupViews() {
         super.setupViews()
         
+        let gap: CGFloat = 30
+        
         view.addSubview(tokenIV)
         tokenIV.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(20)
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(gap - 10 + 44)
             make.centerX.equalToSuperview()
-            make.width.equalTo(100)
-            make.height.equalTo(100)
+            make.width.height.equalTo(120)
+            make.height.equalTo(120)
+        }
+        
+        //
+        view.addSubview(chainSelector)
+        chainSelector.snp.makeConstraints { make in
+            make.height.equalTo(SelectorView.size(type: .large).height)
+            make.left.equalToSuperview().offset(UIConstants.marginLeft)
+            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.top.equalTo(tokenIV.snp.bottom).offset(gap)
         }
         
         //
@@ -40,16 +56,41 @@ class CreateViewController: SFBaseViewController {
         view.addSubview(tickerInputView)
         
         nameInputView.snp.makeConstraints { make in
-            make.top.equalTo(tokenIV.snp.bottom).offset(20)
+            make.top.equalTo(chainSelector.snp.bottom).offset(gap)
             make.left.equalToSuperview().offset(UIConstants.marginLeft)
             make.right.equalTo(tickerInputView.snp.left).offset(-20)
             make.height.equalTo(VerticalInputView.height)
+            make.width.equalTo(tickerInputView)
         }
+        nameInputView.textView.maxHeight = 50.0
+        nameInputView.textView.minHeight = 50.0
+        
         tickerInputView.snp.makeConstraints { make in
-            make.top.equalTo(tokenIV.snp.bottom).offset(20)
+            make.top.equalTo(chainSelector.snp.bottom).offset(gap)
             make.right.equalToSuperview().offset(-UIConstants.marginLeft)
-            make.left.equalTo(nameInputView.snp.left).offset(20)
             make.height.equalTo(VerticalInputView.height)
         }
+        tickerInputView.textView.maxHeight = 50.0
+        tickerInputView.textView.minHeight = 50.0
+        
+        //
+        view.addSubview(descInputView)
+        descInputView.snp.makeConstraints { make in
+            make.top.equalTo(nameInputView.snp.bottom).offset(gap)
+            make.left.equalToSuperview().offset(UIConstants.marginLeft)
+            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.height.equalTo(20+5+100)
+        }
+        descInputView.textView.maxHeight = 100
+        descInputView.textView.minHeight = 100
+    }
+    
+    override func updateLocalizedText() {
+        nameInputView.label.text = "Name".localized()
+//        nameInputView.textView.placeholder = "Name".localized()
+        tickerInputView.label.text = "Ticker".localized()
+//        tickerInputView.textView.placeholder = "Ticker".localized()
+        descInputView.label.text = "Description".localized()
+//        descInputView.textView.placeholder = "Description".localized()
     }
 }

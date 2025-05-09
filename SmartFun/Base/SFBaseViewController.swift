@@ -39,4 +39,14 @@ class SFBaseViewController: UIViewController {
     func setupViews() {
         
     }
+    
+    func addDismissKeyboard() {
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tapGesture.cancelsTouchesInView = false  // 保证不会影响子控件点击（例如按钮）
+        view.addGestureRecognizer(tapGesture)
+    }
+    
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
+    }
 }
