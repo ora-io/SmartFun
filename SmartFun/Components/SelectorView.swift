@@ -1,0 +1,82 @@
+//
+//  SelectorView.swift
+//  SmartFun
+//
+//  Created by Kevin Wang on 2025-05-08.
+//
+
+import UIKit
+
+class SelectorView: UIView {
+    
+    enum SelectorType {
+        case small
+        case large
+    }
+    
+    static func size(type: SelectorType) -> CGSize {
+        return type == .small ? CGSizeMake(160, 30) : CGSizeMake(320, 50)
+    }
+    
+    private lazy var imageView: UIImageView = {
+        let iv = UIImageView()
+        return iv
+    }()
+    
+    lazy var label: UILabel = {
+        let l = UILabel()
+        return l
+    }()
+    
+    lazy var rightIV: UIImageView = {
+        let iv = UIImageView()
+        iv.image = UIImage(named: "icon_arrow_down")?.withRenderingMode(.alwaysTemplate)
+        iv.tintColor = .label
+        return iv
+    }()
+    
+    init(frame: CGRect, type: SelectorType) {
+        super.init(frame: frame)
+        commonInit(type: type)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func commonInit(type: SelectorType) {
+        self.backgroundColor = .quaternaryLabel
+        self.layer.masksToBounds = true
+        
+        addSubview(imageView)
+        addSubview(label)
+        addSubview(rightIV)
+        
+        if type == .small {
+            self.layer.cornerRadius = 16.0
+            imageView.backgroundColor = .red
+            imageView.layer.masksToBounds = true
+            imageView.layer.cornerRadius = 10.0
+            imageView.snp.makeConstraints { make in
+                make.width.equalTo(20)
+                make.height.equalTo(20)
+                make.centerY.equalToSuperview()
+                make.left.equalToSuperview().offset(10)
+            }
+            
+            rightIV.snp.makeConstraints { make in
+                make.width.equalTo(16)
+                make.height.equalTo(16)
+                make.centerY.equalToSuperview()
+                make.right.equalToSuperview().offset(-10)
+            }
+            
+            label.snp.makeConstraints { make in
+                make.centerY.equalToSuperview()
+                make.height.equalTo(20)
+                make.left.equalTo(imageView.snp.right).offset(10)
+                make.right.equalTo(rightIV.snp.left).offset(-10)
+            }
+        }
+    }
+}

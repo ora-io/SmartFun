@@ -28,6 +28,19 @@ class TopupViewController: SFBaseViewController {
         return label
     }()
     
+    private let selector = SelectorView(frame: .zero, type: .small)
+    private var textField: UITextField = {
+        let tf = UITextField()
+        tf.isEnabled = false
+        tf.placeholder = "$100"
+        tf.textColor = .label
+        tf.font = UIFont.appFont(size: 50, weight: .semibold)
+        tf.textAlignment = .center
+        return tf
+    }()
+    private let numPad = NumericKeyboardView()
+    private var strValue = ""
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -52,6 +65,47 @@ class TopupViewController: SFBaseViewController {
             make.height.equalTo(40)
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(20)
             make.centerX.equalToSuperview()
+        }
+        
+        //
+        view.addSubview(selector)
+        selector.snp.makeConstraints { make in
+            make.width.equalTo(SelectorView.size(type: .small).width)
+            make.height.equalTo(SelectorView.size(type: .small).height)
+            make.top.equalTo(titleLabel.snp.bottom).offset(40)
+            make.centerX.equalToSuperview()
+        }
+        
+        //
+        view.addSubview(textField)
+        textField.snp.makeConstraints { make in
+            make.width.equalTo(200)
+            make.height.equalTo(50)
+            make.top.equalTo(selector.snp.bottom).offset(40)
+            make.centerX.equalToSuperview()
+        }
+        
+        //
+        view.addSubview(numPad)
+        numPad.backgroundColor = .red
+        numPad.snp.makeConstraints { make in
+            make.left.equalToSuperview().offset(30)
+            make.right.equalToSuperview().offset(-30)
+            make.top.equalTo(textField.snp.bottom).offset(20)
+            make.height.equalTo(numPad.snp.width)
+        }
+        numPad.onNumberTapped = { str in
+            self.strValue += str
+            self.textField.text = "$\(self.strValue)"
+        }
+        numPad.onDeleteTapped = {
+            if !self.strValue.isEmpty {
+                self.strValue.removeLast()
+                self.textField.text = "$\(self.strValue)"
+                if self.strValue.isEmpty { self.textField.text = "" }
+            } else {
+                self.textField.text = ""
+            }
         }
     }
     
