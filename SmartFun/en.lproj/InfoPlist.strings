@@ -1,0 +1,10 @@
+/* 
+  InfoPlist.strings
+  SmartFun
+
+  Created by Kevin Wang on 2025-05-09.
+  
+*/
+
+"NSCameraUsageDescription" = "We require access to your camera so you can take a photo to use as the token icon.";
+"NSPhotoLibraryUsageDescription" = "We require access to your photo library to allow you to select an image as the token icon.";

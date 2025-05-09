@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import YPImagePicker
 
 class CreateViewController: SFBaseViewController {
     private lazy var tokenIV: UIImageView = {
@@ -15,6 +16,8 @@ class CreateViewController: SFBaseViewController {
         iv.layer.cornerRadius = 60.0
         iv.contentMode = .center
         iv.backgroundColor = .secondarySystemBackground
+        iv.isUserInteractionEnabled = true
+        iv.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(onTokenIVTapped)))
         return iv
     }()
     
@@ -92,5 +95,26 @@ class CreateViewController: SFBaseViewController {
 //        tickerInputView.textView.placeholder = "Ticker".localized()
         descInputView.label.text = "Description".localized()
 //        descInputView.textView.placeholder = "Description".localized()
+    }
+    
+    @objc private func onTokenIVTapped() {
+        var config = YPImagePickerConfiguration()
+        config.screens = [.photo, .library]
+        config.startOnScreen = .library
+        config.showsCrop = .circle
+        config.library.maxNumberOfItems = 1
+        config.library.mediaType = .photo
+        config.shouldSaveNewPicturesToAlbum = false
+        config.onlySquareImagesFromCamera = false
+
+        let picker = YPImagePicker(configuration: config)
+        picker.didFinishPicking { [unowned picker] items, _ in
+            if let photo = items.singlePhoto {
+                self.tokenIV.image = photo.image.resized(to: CGSize(width: 120, height: 120))
+            }
+            picker.dismiss(animated: true, completion: nil)
+        }
+
+        present(picker, animated: true, completion: nil)
     }
 }
