@@ -468,6 +468,48 @@
 			<key>uniqueIdentifier</key>
 			<string>43396373-F9B2-4113-8D36-58902A8F6DFD</string>
 		</dict>
+		<key>485E36CE-0430-4C3D-ACB1-4E0474BAC62C</key>
+		<dict>
+			<key>className</key>
+			<string>IDEActivityLogSection</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>485E36CE-0430-4C3D-ACB1-4E0474BAC62C.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>2</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SmartFun project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SmartFun</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Build SmartFun</string>
+			<key>timeStartedRecording</key>
+			<real>768444551.23316503</real>
+			<key>timeStoppedRecording</key>
+			<real>768444552.67548203</real>
+			<key>title</key>
+			<string>Build SmartFun</string>
+			<key>uniqueIdentifier</key>
+			<string>485E36CE-0430-4C3D-ACB1-4E0474BAC62C</string>
+		</dict>
 		<key>51984A07-3C37-4275-957A-9634EA6A110B</key>
 		<dict>
 			<key>className</key>
@@ -1601,6 +1643,48 @@
 			<string>Build SmartFun</string>
 			<key>uniqueIdentifier</key>
 			<string>DFA251EF-8E5E-43C9-9E83-10AB908E8055</string>
+		</dict>
+		<key>EF21238F-E174-4F02-8703-127D323D2829</key>
+		<dict>
+			<key>className</key>
+			<string>IDEActivityLogSection</string>
+			<key>documentTypeString</key>
+			<string>&lt;nil&gt;</string>
+			<key>domainType</key>
+			<string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+			<key>fileName</key>
+			<string>EF21238F-E174-4F02-8703-127D323D2829.xcactivitylog</string>
+			<key>hasPrimaryLog</key>
+			<true/>
+			<key>primaryObservable</key>
+			<dict>
+				<key>highLevelStatus</key>
+				<string>W</string>
+				<key>totalNumberOfAnalyzerIssues</key>
+				<integer>0</integer>
+				<key>totalNumberOfErrors</key>
+				<integer>0</integer>
+				<key>totalNumberOfTestFailures</key>
+				<integer>0</integer>
+				<key>totalNumberOfWarnings</key>
+				<integer>2</integer>
+			</dict>
+			<key>schemeIdentifier-containerName</key>
+			<string>SmartFun project</string>
+			<key>schemeIdentifier-schemeName</key>
+			<string>SmartFun</string>
+			<key>schemeIdentifier-sharedScheme</key>
+			<integer>1</integer>
+			<key>signature</key>
+			<string>Build SmartFun</string>
+			<key>timeStartedRecording</key>
+			<real>768444474.85718298</real>
+			<key>timeStoppedRecording</key>
+			<real>768444478.76564705</real>
+			<key>title</key>
+			<string>Build SmartFun</string>
+			<key>uniqueIdentifier</key>
+			<string>EF21238F-E174-4F02-8703-127D323D2829</string>
 		</dict>
 		<key>F772FD21-F9FC-4B68-B737-E645175450BC</key>
 		<dict>

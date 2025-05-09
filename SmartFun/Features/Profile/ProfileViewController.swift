@@ -6,6 +6,8 @@
 //
 
 import UIKit
+import Tabman
+import Pageboy
 
 class ProfileViewController: SFBaseViewController {
     private let navBar = AppNavigationBar(type: .profile)
@@ -19,6 +21,8 @@ class ProfileViewController: SFBaseViewController {
         let v = ThreeButtonsView()
         return v
     }()
+    
+    private lazy var profileTabVC = ProfileTabViewController()
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -54,11 +58,21 @@ class ProfileViewController: SFBaseViewController {
             make.height.equalTo(ThreeButtonsView.height)
         }
         buttonsView.addBottomLine()
+        
+        // tabs
+        addChild(profileTabVC)
+        view.addSubview(profileTabVC.view)
+        profileTabVC.didMove(toParent: self)
+
+        profileTabVC.view.snp.makeConstraints { make in
+            make.top.equalTo(buttonsView.snp.bottom)
+            make.left.right.bottom.equalToSuperview()
+        }
     }
 }
 
 private class ThreeButtonsView: UIView {
-    static let height: CGFloat = 100 + 20
+    static let height: CGFloat = 40 + 20
     var button1 = UIButton(type: .custom)
     var button2 = UIButton(type: .custom)
     var button3 = UIButton(type: .custom)
