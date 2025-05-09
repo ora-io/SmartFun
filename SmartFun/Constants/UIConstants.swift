@@ -17,4 +17,6 @@ enum UIConstants {
     static let marginLeft: CGFloat = 15
     
     static let seperatorLineColor = UIColor.quaternaryLabel
+    
+    static let mediumBtnRadius: CGFloat = 10.0
 }

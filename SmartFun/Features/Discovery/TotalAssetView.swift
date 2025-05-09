@@ -10,6 +10,7 @@ import UIKit
 class TotalAssetView: UIView {
     
     static let height: CGFloat = 111
+    private var bShowBottomLine = true
     
     lazy var label1: UILabel = {
         let label = UILabel()
@@ -34,10 +35,24 @@ class TotalAssetView: UIView {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
+        commonInit()
+    }
+    
+    init(frame: CGRect, bShowBottomLine: Bool) {
+        super.init(frame: frame)
+        self.bShowBottomLine = bShowBottomLine
+        commonInit()
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func commonInit() {
         backgroundColor = .systemBackground
         self.addSubview(label1)
         self.addSubview(label2)
-        self.addSubview(line)
+        
         
         label1.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(25)
@@ -53,16 +68,15 @@ class TotalAssetView: UIView {
             make.height.equalTo(36)
         }
         
-        line.snp.makeConstraints { make in
-            make.top.equalTo(label2.snp.bottom).offset(25)
-            make.left.equalToSuperview()
-            make.height.equalTo(1)
-            make.right.equalToSuperview()
-            make.bottom.equalToSuperview()
+        if bShowBottomLine {
+            self.addSubview(line)
+            line.snp.makeConstraints { make in
+                make.top.equalTo(label2.snp.bottom).offset(25)
+                make.left.equalToSuperview()
+                make.height.equalTo(1)
+                make.right.equalToSuperview()
+                make.bottom.equalToSuperview()
+            }
         }
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 }
