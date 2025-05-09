@@ -35,8 +35,8 @@ class DiscoveryViewController: SFBaseViewController {
         navBar.backgroundColor = .systemBackground
         navBar.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.left.equalToSuperview()
+            make.right.equalToSuperview()
             make.height.equalTo(UIConstants.navBarHeight)
         }
         
@@ -55,6 +55,10 @@ class DiscoveryViewController: SFBaseViewController {
             assetHeader = TotalAssetView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: TotalAssetView.height))
             tableView.tableHeaderView = assetHeader
         }
+    }
+    
+    override func updateLocalizedText() {
+        self.tableView.reloadData()
     }
 }
 

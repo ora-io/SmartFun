@@ -12,48 +12,78 @@ class AppNavigationBar: UIView {
     enum BarType {
         case search
         case justBack
+        case profile
     }
     
     let titleLabel = UILabel()
-    let leftButton = UIButton(type: .custom)
-    let rightButton = UIButton(type: .custom)
+    var leftButton: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.tintColor = .label
+        return btn
+    }()
+    var rightButton: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.tintColor = .label
+        return btn
+    }()
     let searchBar = UISearchBar()
 
     init(type: BarType, title: String? = "") {
         super.init(frame: .zero)
-
         backgroundColor = .systemBackground
         
-        addSubview(leftButton)
-        addSubview(rightButton)
-        leftButton.snp.makeConstraints { make in
-            make.left.equalToSuperview().offset(0)
-            make.centerY.equalTo(self)
-            make.width.equalTo(24)
-            make.height.equalTo(24)
-        }
-        rightButton.snp.makeConstraints { make in
-            make.right.equalToSuperview().inset(0)
-            make.centerY.equalTo(self)
-            make.width.equalTo(24)
-            make.height.equalTo(24)
-        }
-        
         if type == .search {
-            leftButton.setImage(UIImage(named: "icon_history"), for: .normal)
-            rightButton.setImage(UIImage(named: "icon_more"), for: .normal)
+            addSubview(leftButton)
+            addSubview(rightButton)
+            leftButton.snp.makeConstraints { make in
+                make.left.equalToSuperview().offset(UIConstants.marginLeft)
+                make.centerY.equalTo(self)
+                make.width.equalTo(24)
+                make.height.equalTo(24)
+            }
+            rightButton.snp.makeConstraints { make in
+                make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+                make.centerY.equalTo(self)
+                make.width.equalTo(24)
+                make.height.equalTo(24)
+            }
+            
+            
+            leftButton.setImage(UIImage(named: "icon_history")?.withRenderingMode(.alwaysTemplate), for: .normal)
+            rightButton.setImage(UIImage(named: "icon_more")?.withRenderingMode(.alwaysTemplate), for: .normal)
+            
             addSubview(searchBar)
             searchBar.placeholder = "Search".localized()
-//            searchBar.searchTextField.borderStyle = .none
             searchBar.layer.borderWidth = 0
-            
             searchBar.snp.makeConstraints { make in
                 make.height.equalTo(UIConstants.navBarHeight)
                 make.left.equalTo(leftButton.snp.right).offset(10)
                 make.right.equalTo(rightButton.snp.left).offset(-10)
                 make.centerY.equalToSuperview()
             }
-        } else {
+        }
+        else if type == .profile {
+            addSubview(leftButton)
+            addSubview(rightButton)
+
+            leftButton.setImage(UIImage(named: "ora_logo"), for: .normal)
+            rightButton.setImage(UIImage(named: "icon_more")?.withRenderingMode(.alwaysTemplate), for: .normal)
+            
+            rightButton.snp.makeConstraints { make in
+                make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+                make.centerY.equalTo(self)
+                make.width.equalTo(24)
+                make.height.equalTo(24)
+            }
+            
+            leftButton.snp.makeConstraints { make in
+                make.right.equalTo(rightButton.snp.left).offset(-10)
+                make.centerY.equalTo(self)
+                make.width.equalTo(24)
+                make.height.equalTo(24)
+            }
+        }
+        else {
             addSubview(titleLabel)
             
             titleLabel.text = title

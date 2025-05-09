@@ -17,6 +17,7 @@ class MainTabViewController: UITabBarController {
         ]
         tabBar.tintColor = .systemBlue
         tabBar.backgroundColor = .systemBackground
+        tabBar.delegate = self
         
         // 强制关闭系统默认样式
         tabBar.standardAppearance = {
@@ -39,5 +40,14 @@ class MainTabViewController: UITabBarController {
         nav.setNavigationBarHidden(true, animated: false)
         rootVC.title = title
         return nav
+    }
+}
+
+extension MainTabViewController: UITabBarControllerDelegate {
+    func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
+        if let nav = viewController as? UINavigationController,
+           let top = nav.topViewController {
+            print("切换到了 tab：\(type(of: top))")
+        }
     }
 }
