@@ -6,7 +6,7 @@
 	<integer>11</integer>
 	<key>logs</key>
 	<dict>
-		<key>2814F5C2-0435-4D33-8714-41B21F265993</key>
+		<key>28C0EEBB-F068-4243-8A7A-5674DDD16A2E</key>
 		<dict>
 			<key>className</key>
 			<string>IDEActivityLogSection</string>
@@ -15,43 +15,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.PackageLog</string>
 			<key>fileName</key>
-			<string>2814F5C2-0435-4D33-8714-41B21F265993.xcactivitylog</string>
-			<key>hasPrimaryLog</key>
-			<true/>
-			<key>primaryObservable</key>
-			<dict>
-				<key>highLevelStatus</key>
-				<string>S</string>
-				<key>totalNumberOfAnalyzerIssues</key>
-				<integer>0</integer>
-				<key>totalNumberOfErrors</key>
-				<integer>0</integer>
-				<key>totalNumberOfTestFailures</key>
-				<integer>0</integer>
-				<key>totalNumberOfWarnings</key>
-				<integer>0</integer>
-			</dict>
-			<key>signature</key>
-			<string>Add Package</string>
-			<key>timeStartedRecording</key>
-			<real>768443899.08560002</real>
-			<key>timeStoppedRecording</key>
-			<real>768443915.25766802</real>
-			<key>title</key>
-			<string>Add Package</string>
-			<key>uniqueIdentifier</key>
-			<string>2814F5C2-0435-4D33-8714-41B21F265993</string>
-		</dict>
-		<key>7AD52958-6D91-4ED9-9BCA-4F79D9F323C8</key>
-		<dict>
-			<key>className</key>
-			<string>IDEActivityLogSection</string>
-			<key>documentTypeString</key>
-			<string>&lt;nil&gt;</string>
-			<key>domainType</key>
-			<string>Xcode.IDEActivityLogDomainType.PackageLog</string>
-			<key>fileName</key>
-			<string>7AD52958-6D91-4ED9-9BCA-4F79D9F323C8.xcactivitylog</string>
+			<string>28C0EEBB-F068-4243-8A7A-5674DDD16A2E.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -70,15 +34,15 @@
 			<key>signature</key>
 			<string>Resolve Packages</string>
 			<key>timeStartedRecording</key>
-			<real>768423159.61666799</real>
+			<real>768453316.36354101</real>
 			<key>timeStoppedRecording</key>
-			<real>768423159.82961094</real>
+			<real>768453325.71822703</real>
 			<key>title</key>
 			<string>Resolve Packages</string>
 			<key>uniqueIdentifier</key>
-			<string>7AD52958-6D91-4ED9-9BCA-4F79D9F323C8</string>
+			<string>28C0EEBB-F068-4243-8A7A-5674DDD16A2E</string>
 		</dict>
-		<key>95CC313A-A783-4879-B2B6-14DD0694EF63</key>
+		<key>54E815D4-379D-41DD-8047-7C3D915BA038</key>
 		<dict>
 			<key>className</key>
 			<string>IDEActivityLogSection</string>
@@ -87,43 +51,7 @@
 			<key>domainType</key>
 			<string>Xcode.IDEActivityLogDomainType.PackageLog</string>
 			<key>fileName</key>
-			<string>95CC313A-A783-4879-B2B6-14DD0694EF63.xcactivitylog</string>
-			<key>hasPrimaryLog</key>
-			<true/>
-			<key>primaryObservable</key>
-			<dict>
-				<key>highLevelStatus</key>
-				<string>W</string>
-				<key>totalNumberOfAnalyzerIssues</key>
-				<integer>0</integer>
-				<key>totalNumberOfErrors</key>
-				<integer>0</integer>
-				<key>totalNumberOfTestFailures</key>
-				<integer>0</integer>
-				<key>totalNumberOfWarnings</key>
-				<integer>2</integer>
-			</dict>
-			<key>signature</key>
-			<string>Resolve Packages</string>
-			<key>timeStartedRecording</key>
-			<real>768443954.52046597</real>
-			<key>timeStoppedRecording</key>
-			<real>768443954.91261494</real>
-			<key>title</key>
-			<string>Resolve Packages</string>
-			<key>uniqueIdentifier</key>
-			<string>95CC313A-A783-4879-B2B6-14DD0694EF63</string>
-		</dict>
-		<key>FCF35DD4-F02C-477D-9569-3A72017A958F</key>
-		<dict>
-			<key>className</key>
-			<string>IDEActivityLogSection</string>
-			<key>documentTypeString</key>
-			<string>&lt;nil&gt;</string>
-			<key>domainType</key>
-			<string>Xcode.IDEActivityLogDomainType.PackageLog</string>
-			<key>fileName</key>
-			<string>FCF35DD4-F02C-477D-9569-3A72017A958F.xcactivitylog</string>
+			<string>54E815D4-379D-41DD-8047-7C3D915BA038.xcactivitylog</string>
 			<key>hasPrimaryLog</key>
 			<true/>
 			<key>primaryObservable</key>
@@ -142,13 +70,13 @@
 			<key>signature</key>
 			<string>Resolve Packages</string>
 			<key>timeStartedRecording</key>
-			<real>768439157.62434995</real>
+			<real>768453312.16644704</real>
 			<key>timeStoppedRecording</key>
-			<real>768439159.81467903</real>
+			<real>768453315.32025504</real>
 			<key>title</key>
 			<string>Resolve Packages</string>
 			<key>uniqueIdentifier</key>
-			<string>FCF35DD4-F02C-477D-9569-3A72017A958F</string>
+			<string>54E815D4-379D-41DD-8047-7C3D915BA038</string>
 		</dict>
 	</dict>
 </dict>

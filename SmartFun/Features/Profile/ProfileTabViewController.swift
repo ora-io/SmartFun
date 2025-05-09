@@ -23,7 +23,7 @@ class ProfileTabViewController: TabmanViewController {
         let bar = TMBar.ButtonBar()
         bar.layout.transitionStyle = .snap
         bar.indicator.weight = .custom(value: 2)
-        bar.indicator.tintColor = .systemBlue
+        bar.indicator.tintColor = .label
         bar.layout.contentMode = .fit
         bar.backgroundView.style = .flat(color: .clear)
         bar.buttons.customize { btn in
