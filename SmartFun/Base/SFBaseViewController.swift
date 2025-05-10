@@ -9,7 +9,7 @@ import UIKit
 import Localize_Swift
 import SnapKit
 
-class SFBaseViewController: UIViewController {
+class SFBaseViewController: UIViewController, UIGestureRecognizerDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
@@ -20,6 +20,19 @@ class SFBaseViewController: UIViewController {
         
         setupViews()
         updateLocalizedText()
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+
+        // 启用系统右滑返回手势
+        self.navigationController?.interactivePopGestureRecognizer?.delegate = self
+        self.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+    }
+
+    // 只允许非根控制器右滑返回
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        return self.navigationController?.viewControllers.count ?? 0 > 1
     }
     
     deinit {

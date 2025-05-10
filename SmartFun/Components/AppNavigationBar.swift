@@ -45,13 +45,13 @@ class AppNavigationBar: UIView {
             addSubview(rightButton)
             leftButton.snp.makeConstraints { make in
                 make.left.equalToSuperview().offset(UIConstants.marginLeft)
-                make.centerY.equalTo(self)
+                make.centerY.equalToSuperview()
                 make.width.equalTo(24)
                 make.height.equalTo(24)
             }
             rightButton.snp.makeConstraints { make in
                 make.right.equalToSuperview().offset(-UIConstants.marginLeft)
-                make.centerY.equalTo(self)
+                make.centerY.equalToSuperview()
                 make.width.equalTo(24)
                 make.height.equalTo(24)
             }
@@ -112,6 +112,16 @@ class AppNavigationBar: UIView {
                 make.height.equalTo(40)
                 make.centerY.equalToSuperview()
                 make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            }
+        }
+        else if type == .justBack {
+            addSubview(leftButton)
+            leftButton.setImage(UIImage(named: "icon_back"), for: .normal)
+            leftButton.snp.makeConstraints { make in
+                make.left.equalToSuperview().offset(UIConstants.marginLeft)
+                make.centerY.equalTo(self)
+                make.width.equalTo(24)
+                make.height.equalTo(24)
             }
         }
         else {
