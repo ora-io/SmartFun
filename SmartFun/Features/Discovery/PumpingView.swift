@@ -58,7 +58,7 @@ class PumpingView: UIView {
         for i in 0...10 {
             let v = PumpingTokenView(frame: CGRect(x: offx, y: offy, width: PumpingTokenView.width, height: PumpingTokenView.height))
             scrollView.addSubview(v)
-            offx += PumpingTokenView.width + 10
+            offx += PumpingTokenView.width + 10.0
         }
         print("offx = \(offx)")
         scrollView.contentSize = CGSize(width: offx, height: scrollView.frame.size.height)

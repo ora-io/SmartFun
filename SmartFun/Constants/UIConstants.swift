@@ -19,4 +19,7 @@ enum UIConstants {
     static let seperatorLineColor = UIColor.quaternaryLabel
     
     static let mediumBtnRadius: CGFloat = 10.0
+    
+    static let colorUpGreen: UIColor = UIColor(hex: "#00C853") ?? .green
+    static let colorDownRed: UIColor = UIColor(hex: "#FF3B30") ?? .red
 }
