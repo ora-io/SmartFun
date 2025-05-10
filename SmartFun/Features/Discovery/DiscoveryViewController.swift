@@ -39,6 +39,10 @@ class DiscoveryViewController: SFBaseViewController {
             make.right.equalToSuperview()
             make.height.equalTo(UIConstants.navBarHeight)
         }
+        navBar.onSearchBarTapped = {
+            let dst = SearchResultsViewController()
+            self.navigationController?.pushViewController(dst, animated: true)
+        }
         
         view.addSubview(tableView)
         tableView.snp.makeConstraints { make in

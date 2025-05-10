@@ -7,7 +7,7 @@
 
 import UIKit
 
-class AppNavigationBar: UIView {
+class AppNavigationBar: UIView, UISearchBarDelegate {
     
     enum BarType {
         case search
@@ -35,6 +35,7 @@ class AppNavigationBar: UIView {
         return btn
     }()
     let searchBar = UISearchBar()
+    var onSearchBarTapped: (() -> Void)?
 
     init(type: BarType, title: String? = "") {
         super.init(frame: .zero)
@@ -75,6 +76,7 @@ class AppNavigationBar: UIView {
             }
             searchBar.placeholder = "Search".localized()
             searchBar.layer.borderWidth = 0
+            searchBar.delegate = self
             searchBar.snp.makeConstraints { make in
                 make.top.bottom.equalToSuperview()
                 make.left.equalTo(leftButton.snp.right).offset(10)
@@ -151,5 +153,11 @@ class AppNavigationBar: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+    
+    //
+    func searchBarShouldBeginEditing(_ searchBar: UISearchBar) -> Bool {
+        onSearchBarTapped?()
+        return false
     }
 }
