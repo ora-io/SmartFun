@@ -6,11 +6,18 @@
 //
 
 import UIKit
+import LightweightCharts
 
 class TokenDetailViewController: SFBaseViewController {
     
     private lazy var navBar = AppNavigationBar(type: .justBack, title: "")
     private lazy var tokenHeaderView = IconTitleSubtitleView()
+    private lazy var scrollView: UIScrollView = {
+        let sc = UIScrollView()
+        sc.showsVerticalScrollIndicator = false
+        return sc
+    }()
+    private lazy var contentView = UIView()
     
     private lazy var priceLabel: UILabel = {
         let l = UILabel()
@@ -27,6 +34,32 @@ class TokenDetailViewController: SFBaseViewController {
         l.textColor = UIConstants.colorUpGreen
         return l
     }()
+    
+    private lazy var chart = LightweightCharts()
+    
+    private lazy var balanceTitleLabel: UILabel = {
+        let l = UILabel()
+        l.font = UIFont.appTitle
+        l.textColor = .label
+        return l
+    }()
+    private lazy var balanceValueLabel: UILabel = {
+        let l = UILabel()
+        l.font = UIFont.appBody
+        l.textColor = .label
+        return l
+    }()
+    
+    private lazy var aboutLabel: UILabel = {
+        let l = UILabel()
+        l.font = UIFont.appTitle
+        l.textColor = .label
+        return l
+    }()
+    private lazy var marketcapView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
+    private lazy var fdvView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
+    private lazy var hodersView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
+    private lazy var createdView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -50,32 +83,113 @@ class TokenDetailViewController: SFBaseViewController {
             make.height.equalTo(UIConstants.navBarHeight)
         }
         
+        // scrollview container
+        view.addSubview(scrollView)
+        scrollView.snp.makeConstraints { make in
+            make.top.equalTo(navBar.snp.bottom).offset(gap)
+            make.left.right.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
+        }
+        // contentView 决定 scrollView 的 contentSize
+        scrollView.addSubview(contentView)
+        contentView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+            make.width.equalToSuperview()
+        }
+        
         //
-        view.addSubview(tokenHeaderView)
+        contentView.addSubview(tokenHeaderView)
         tokenHeaderView.titleLabel.font = UIFont.appFont(size: 16, weight: .semibold)
         tokenHeaderView.subtitleLabel.font = UIFont.appCaption
         tokenHeaderView.snp.makeConstraints { make in
-            make.top.equalTo(navBar.snp.bottom).offset(gap)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.top.equalToSuperview()
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(44)
         }
         
         // price label
-        view.addSubview(priceLabel)
+        contentView.addSubview(priceLabel)
         priceLabel.snp.makeConstraints { make in
             make.top.equalTo(tokenHeaderView.snp.bottom).offset(gap)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(50)
         }
         
-        view.addSubview(changeLabel)
+        contentView.addSubview(changeLabel)
         changeLabel.snp.makeConstraints { make in
             make.top.equalTo(priceLabel.snp.bottom).offset(10)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(20)
+        }
+        
+        // chart
+        contentView.addSubview(chart)
+        chart.backgroundColor = .yellow
+        chart.snp.makeConstraints { make in
+            make.top.equalTo(changeLabel.snp.bottom).offset(gap)
+            make.left.right.equalToSuperview().inset(0)
+            make.height.equalTo(chart.snp.width)
+        }
+        
+        // balance
+        contentView.addSubview(balanceTitleLabel)
+        balanceTitleLabel.snp.makeConstraints { make in
+            make.top.equalTo(chart.snp.bottom).offset(gap)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(24)
+        }
+        contentView.addSubview(balanceValueLabel)
+        balanceValueLabel.snp.makeConstraints { make in
+            make.top.equalTo(balanceTitleLabel.snp.bottom).offset(10)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(20)
+        }
+        
+        // seperator line
+        let line = UIView()
+        line.backgroundColor = .secondarySystemBackground
+        contentView.addSubview(line)
+        line.snp.makeConstraints { make in
+            make.top.equalTo(balanceValueLabel.snp.bottom).offset(30)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(1)
+        }
+        
+        //
+        contentView.addSubview(aboutLabel)
+        aboutLabel.snp.makeConstraints { make in
+            make.top.equalTo(line.snp.bottom).offset(30)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(24)
+        }
+        // 市值
+        contentView.addSubview(marketcapView)
+        marketcapView.snp.makeConstraints { make in
+            make.top.equalTo(aboutLabel.snp.bottom).offset(gap)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(20)
+        }
+        // FDV
+        contentView.addSubview(fdvView)
+        fdvView.snp.makeConstraints { make in
+            make.top.equalTo(marketcapView.snp.bottom).offset(gap)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(20)
+        }
+        contentView.addSubview(hodersView)
+        hodersView.snp.makeConstraints { make in
+            make.top.equalTo(fdvView.snp.bottom).offset(gap)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(20)
+        }
+        contentView.addSubview(createdView)
+        createdView.snp.makeConstraints { make in
+            make.top.equalTo(hodersView.snp.bottom).offset(gap)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(20)
+            
+            // 👇 关键：最后一个元素要撑 contentView 的底部
+            make.bottom.equalToSuperview().offset(-gap)
         }
     }
     
@@ -83,5 +197,22 @@ class TokenDetailViewController: SFBaseViewController {
         super.updateLocalizedText()
         tokenHeaderView.titleLabel.text = "BRO Coin"
         tokenHeaderView.subtitleLabel.text = "BRO"
+        
+        balanceTitleLabel.text = "Your balance"
+        balanceValueLabel.text = "1000 BRO ($12345.67)"
+        
+        aboutLabel.text = "About"
+        
+        marketcapView.titleLabel.text = "Market cap"
+        marketcapView.subtitleLabel.text = "$1.4B"
+        
+        fdvView.titleLabel.text = "FDV"
+        fdvView.subtitleLabel.text = "$112M"
+        
+        hodersView.titleLabel.text = "Holders"
+        hodersView.subtitleLabel.text = "9k"
+        
+        createdView.titleLabel.text = "Created"
+        createdView.subtitleLabel.text = "6mo ago"
     }
 }

@@ -10,14 +10,21 @@ import SnapKit
 
 class IconTitleSubtitleView: UIView {
     
+    enum LabelType {
+        case vertical    // 两个label垂直
+        case horizontal
+    }
+    
     let imageView = UIImageView()
     let titleLabel = UILabel()
     let subtitleLabel = UILabel()
     
     private let imageWidth: CGFloat
+    private var type: LabelType = .vertical
     
-    init(imageWidth: CGFloat = 44) {
+    init(imageWidth: CGFloat = 44, type: LabelType = .vertical) {
         self.imageWidth = imageWidth
+        self.type = type
         super.init(frame: .zero)
         setupViews()
     }
@@ -51,16 +58,36 @@ class IconTitleSubtitleView: UIView {
             make.width.height.equalTo(imageWidth)
         }
         
-        titleLabel.snp.makeConstraints { make in
-            make.left.equalTo(imageView.snp.right).offset(12)
-            make.top.equalTo(imageView.snp.top)
-            make.right.equalToSuperview()
-        }
-        
-        subtitleLabel.snp.makeConstraints { make in
-            make.left.equalTo(titleLabel)
-            make.top.equalTo(titleLabel.snp.bottom).offset(4)
-            make.right.equalToSuperview()
+        if type == .vertical {
+            titleLabel.snp.makeConstraints { make in
+                make.left.equalTo(imageView.snp.right).offset(12)
+                make.top.equalTo(imageView.snp.top)
+                make.right.equalToSuperview()
+            }
+            
+            subtitleLabel.snp.makeConstraints { make in
+                make.left.equalTo(titleLabel)
+                make.top.equalTo(titleLabel.snp.bottom).offset(4)
+                make.right.equalToSuperview()
+            }
+        } else {
+            titleLabel.snp.makeConstraints { make in
+                make.left.equalTo(imageView.snp.right).offset(12)
+                make.top.equalTo(imageView.snp.top)
+                make.bottom.equalTo(imageView.snp.bottom)
+                make.width.equalTo(150)
+            }
+            
+            subtitleLabel.snp.makeConstraints { make in
+                make.top.equalTo(imageView.snp.top)
+                make.bottom.equalTo(imageView.snp.bottom)
+                make.left.equalTo(titleLabel.snp.right).offset(5)
+                make.right.equalToSuperview()
+            }
+            
+            titleLabel.font = UIFont.appFont(size: 14, weight: .semibold)
+            subtitleLabel.font = UIFont.appFont(size: 14, weight: .semibold)
+            subtitleLabel.textAlignment = .right
         }
     }
 }
