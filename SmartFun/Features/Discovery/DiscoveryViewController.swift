@@ -8,7 +8,7 @@
 import UIKit
 
 class DiscoveryViewController: SFBaseViewController {
-    private var searchController: UISearchController!
+    
     private let navBar = AppNavigationBar(type: .search)
     private var assetHeader: TotalAssetView!
     

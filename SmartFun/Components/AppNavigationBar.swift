@@ -61,13 +61,24 @@ class AppNavigationBar: UIView {
             rightButton.setImage(UIImage(named: "icon_more")?.withRenderingMode(.alwaysTemplate), for: .normal)
             
             addSubview(searchBar)
+            searchBar.backgroundImage = UIImage() // ✅ 去除上下边框线
+            if let textField = searchBar.value(forKey: "searchField") as? UITextField {
+                textField.borderStyle = .none
+                textField.backgroundColor = .secondarySystemBackground
+                textField.layer.cornerRadius = 16
+                textField.clipsToBounds = true
+                textField.leftView?.tintColor = .secondaryLabel
+                
+                // 可选：调整文本上下内边距
+//                let paddingView = UIView(frame: CGRect(x: 0, y: 0, width: 8, height: 44))
+//                textField.leftView = paddingView
+            }
             searchBar.placeholder = "Search".localized()
             searchBar.layer.borderWidth = 0
             searchBar.snp.makeConstraints { make in
-                make.height.equalTo(UIConstants.navBarHeight)
+                make.top.bottom.equalToSuperview()
                 make.left.equalTo(leftButton.snp.right).offset(10)
                 make.right.equalTo(rightButton.snp.left).offset(-10)
-                make.centerY.equalToSuperview()
             }
         }
         else if type == .profile {
