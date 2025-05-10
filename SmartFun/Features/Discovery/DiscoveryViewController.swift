@@ -72,7 +72,7 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
             var cell = tableView.dequeueReusableCell(withIdentifier: "pumping cell")
             if cell == nil {
                 cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
-                let view = PumpingView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: PumpingView.height))
+                let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: LabelScrollView.height))
                 cell!.contentView.addSubview(view)
             }
             
@@ -105,7 +105,7 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if indexPath.section == 0 { return PumpingView.height }
+        if indexPath.section == 0 { return LabelScrollView.height }
         else if indexPath.section == 1 { return 50 }
         else { return TokenCell.height }
     }
@@ -115,7 +115,7 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        tableView.deselectRow(at: indexPath, animated: true)
+        tableView.deselectRow(at: indexPath, animated: false)
         
         let dst = TokenDetailViewController()
         self.navigationController?.pushViewController(dst, animated: true)
