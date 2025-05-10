@@ -9,24 +9,12 @@ import UIKit
 
 class TopupViewController: SFBaseViewController {
     
-//    private lazy var closeBtn: UIButton = {
-//        let btn = UIButton(type: .custom)
-//        btn.backgroundColor = .quaternaryLabel
-//        btn.layer.masksToBounds = true
-//        btn.layer.cornerRadius = 20
-//        btn.addAction(UIAction { _ in
-//            self.dismiss(animated: true)
-//        }, for: .touchUpInside)
-//        return btn
-//    }()
-//    
-//    private lazy var titleLabel: UILabel = {
-//        let label = UILabel()
-//        label.textColor = .label
-//        label.font = UIFont.appTitle
-//        label.textAlignment = .center
-//        return label
-//    }()
+    enum OpType {
+        case topup
+        case buy
+        case sell
+    }
+    var opType: OpType = .topup
     
     private lazy var navBar: AppNavigationBar = {
         let view = AppNavigationBar(type: .presentModal, title: "Top Up")
@@ -60,29 +48,11 @@ class TopupViewController: SFBaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
     }
     
     override func setupViews() {
         super.setupViews()
-        
-        //
-//        view.addSubview(closeBtn)
-//        closeBtn.snp.makeConstraints { make in
-//            make.width.equalTo(40)
-//            make.height.equalTo(40)
-//            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(20)
-//            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
-//        }
-//        
-//        //
-//        view.addSubview(titleLabel)
-//        titleLabel.snp.makeConstraints { make in
-//            make.width.equalTo(120)
-//            make.height.equalTo(40)
-//            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(20)
-//            make.centerX.equalToSuperview()
-//        }
+
         //
         view.addSubview(navBar)
         navBar.rightButton.addAction(UIAction { _ in
@@ -149,8 +119,18 @@ class TopupViewController: SFBaseViewController {
     
     override func updateLocalizedText() {
         super.updateLocalizedText()
-        self.navBar.titleLabel.text = "Top Up".localized()
-        slider.labelText = "Swipe to Top Up".localized()
+        if self.opType == .topup {
+            self.navBar.titleLabel.text = "Top Up".localized()
+            slider.labelText = "Swipe to Top Up".localized()
+        }
+        else if self.opType == .buy {
+            self.navBar.titleLabel.text = "Buy".localized()
+            slider.labelText = "Swipe to Buy".localized()
+        }
+        else if self.opType == .sell {
+            self.navBar.titleLabel.text = "Sell".localized()
+            slider.labelText = "Swipe to Sell".localized()
+        }
     }
 }
 

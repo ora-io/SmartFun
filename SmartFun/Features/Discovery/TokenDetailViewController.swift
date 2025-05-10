@@ -61,6 +61,25 @@ class TokenDetailViewController: SFBaseViewController {
     private lazy var hodersView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
     private lazy var createdView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
     
+    private lazy var buyBtn: UIButton = {
+        let btn = UIButton()
+        btn.backgroundColor = UIConstants.colorUpGreen
+        btn.setTitleColor(.white, for: .normal)
+        btn.titleLabel?.font = UIFont.appBody
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 8.0
+        return btn
+    }()
+    private lazy var sellBtn: UIButton = {
+        let btn = UIButton()
+        btn.backgroundColor = UIConstants.colorDownRed
+        btn.setTitleColor(.white, for: .normal)
+        btn.titleLabel?.font = UIFont.appBody
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 10.0
+        return btn
+    }()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -189,8 +208,42 @@ class TokenDetailViewController: SFBaseViewController {
             make.height.equalTo(20)
             
             // 👇 关键：最后一个元素要撑 contentView 的底部
-            make.bottom.equalToSuperview().offset(-gap)
+            make.bottom.equalToSuperview().offset(-gap - 15 - 40)
         }
+        
+        // buttons
+        let btnsView = UIView()
+        view.addSubview(btnsView)
+        btnsView.snp.makeConstraints { make in
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
+            make.left.right.equalToSuperview()
+            make.height.equalTo(15 + 40)    // 底部距离+按钮高度+顶部
+        }
+        btnsView.addSubview(buyBtn)
+        btnsView.addSubview(sellBtn)
+        buyBtn.snp.makeConstraints { make in
+            make.left.equalToSuperview().offset(UIConstants.marginLeft)
+            make.top.equalToSuperview()
+            make.height.equalTo(40)
+        }
+        sellBtn.snp.makeConstraints { make in
+            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.top.equalToSuperview()
+            make.height.equalTo(40)
+            make.left.equalTo(buyBtn.snp.right).offset(20)
+            make.width.equalTo(buyBtn)
+        }
+        
+        buyBtn.addAction(UIAction { _ in
+            let dst = TopupViewController()
+            dst.opType = .buy
+            self.present(dst, animated: true)
+        }, for: .touchUpInside)
+        sellBtn.addAction(UIAction { _ in
+            let dst = TopupViewController()
+            dst.opType = .sell
+            self.present(dst, animated: true)
+        }, for: .touchUpInside)
     }
     
     override func updateLocalizedText() {
@@ -214,5 +267,10 @@ class TokenDetailViewController: SFBaseViewController {
         
         createdView.titleLabel.text = "Created"
         createdView.subtitleLabel.text = "6mo ago"
+        
+        buyBtn.setTitle("Buy".localized(), for: .normal)
+        sellBtn.setTitle("Sell".localized(), for: .normal)
     }
+    
+    
 }
