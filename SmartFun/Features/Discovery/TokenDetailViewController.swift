@@ -143,6 +143,7 @@ class TokenDetailViewController: SFBaseViewController {
         
         // chart
         contentView.addSubview(chart)
+        setupChart()
         chart.backgroundColor = .yellow
         chart.snp.makeConstraints { make in
             make.top.equalTo(changeLabel.snp.bottom).offset(gap)
@@ -272,5 +273,50 @@ class TokenDetailViewController: SFBaseViewController {
         sellBtn.setTitle("Sell".localized(), for: .normal)
     }
     
-    
+    private func setupChart() {
+        let gridOptions = GridOptions(
+            verticalLines: GridLineOptions(visible: false),
+            horizontalLines: GridLineOptions(visible: false)
+        )
+
+        chart.applyOptions(options: ChartOptions(
+            layout: LayoutOptions(
+                background: .solid(color: "white"),
+                textColor: "black"
+            ),
+            rightPriceScale: VisiblePriceScaleOptions(visible: false),
+            timeScale: TimeScaleOptions(visible: false),
+            grid: gridOptions
+        ))
+
+        let areaSeries = chart.addAreaSeries(options: AreaSeriesOptions(
+            topColor: "rgba(0, 200, 5, 0.4)",
+            bottomColor: "rgba(0, 200, 5, 0.0)",
+            lineColor: "rgb(0, 200, 5)",
+            lineWidth: LineWidth(rawValue: 2),
+            crosshairMarkerVisible: true
+        ))
+
+        // 🟩 构造过去 7 天内，每小时一条数据（168 条）
+        let calendar = Calendar.current
+        let now = Date()
+        var data: [AreaData] = []
+        
+        var baseValue: Double = 1.30  // 初始价格
+        for i in 0..<168 {
+            if let date = calendar.date(byAdding: .hour, value: -i, to: now) {
+                let time = Time.utc(timestamp: date.timeIntervalSince1970)
+                
+                // 模拟价格变化：加入轻微上下波动和周期性趋势
+                let noise = Double.random(in: -0.01...0.01)
+                let trend = sin(Double(i) / 24.0 * .pi) * 0.02  // 每天一个小周期
+                baseValue += noise + trend * 0.1  // 控制变化幅度
+                baseValue = max(0.5, min(5.0, baseValue)) // 限制价格在合理范围内
+
+                data.append(AreaData(time: time, value: baseValue))
+            }
+        }
+
+        areaSeries.setData(data: data.reversed())
+    }
 }
