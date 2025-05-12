@@ -190,8 +190,11 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: false)
         
-        let dst = TokenDetailViewController()
-        self.navigationController?.pushViewController(dst, animated: true)
+        if indexPath.row < self.tokenList.count {
+            let dst = TokenDetailViewController()
+            dst.currentToken = self.tokenList[indexPath.row]
+            self.navigationController?.pushViewController(dst, animated: true)
+        }
     }
     
     //

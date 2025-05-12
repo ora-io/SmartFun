@@ -10,6 +10,8 @@ import LightweightCharts
 
 class TokenDetailViewController: SFBaseViewController {
     
+    var currentToken: TokenItem!
+    
     private lazy var navBar = AppNavigationBar(type: .justBack, title: "")
     private lazy var tokenHeaderView = IconTitleSubtitleView()
     private lazy var scrollView: UIScrollView = {
@@ -83,6 +85,7 @@ class TokenDetailViewController: SFBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        TokenManager.shared.fetchTokenDetail(currentToken.address)
     }
     
     override func setupViews() {

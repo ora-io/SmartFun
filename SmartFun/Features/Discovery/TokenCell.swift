@@ -102,8 +102,12 @@ class TokenCell: UITableViewCell {
     
     func updateCell(_ token: TokenItem) {
         nameLabel.text = token.name
-        captionLabel.text = "$\(token.market_cap_usd) MKT CAP"
-        rightLabel1.text = "$\(token.coin_price_usd)"
+        if let cap = token.market_cap_usd {
+            captionLabel.text = "$\(cap) MKT CAP"
+        }
+        if let price = token.coin_price_usd {
+            rightLabel1.text = "$\(price)"
+        }
     }
     
     required init?(coder: NSCoder) {

@@ -9,12 +9,12 @@ import Foundation
 import Alamofire
 
 enum API {
-    case getTokenDetail(address: String)
+    case getTokenDetail(address: String, chainId: Int = 8453)
     case getTokenList(page: Int, pageSize: Int)
     
     var path: String {
         switch self {
-        case .getTokenDetail(let address):
+        case .getTokenDetail(let address, let chainId):
             return "/coin/\(address)"
         case .getTokenList:
             return "/coin"
@@ -32,8 +32,10 @@ enum API {
         switch self {
         case .getTokenList(let page, let pageSize):
             return ["page": page, "page_size": pageSize]
-        default:
-            return nil
+        case .getTokenDetail(let address, let chainId):
+            return ["address": address, "chain_id": chainId]
+//        default:
+//            return nil
         }
     }
     
@@ -52,4 +54,8 @@ enum Environment {
     #else
     static let baseURL = "https://api.smart.fun"
     #endif
+}
+
+enum Chain: Int {
+    case BASE = 8453
 }

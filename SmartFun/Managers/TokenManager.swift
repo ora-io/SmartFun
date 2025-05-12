@@ -13,23 +13,35 @@ class TokenManager {
 
     ///
     func fetchTokenList(page: Int = 1, pageSize: Int = 10, completion: @escaping (TokenListData?, Error?) -> Void) {
-        NetworkManager.shared.request(.getTokenList(page: page, pageSize: pageSize), type: TokenListResponse.self) { result in
+        NetworkManager.shared.request(.getTokenList(page: page, pageSize: pageSize), type: ResponseObj<TokenListData>.self) { result in
             switch result {
             case .success(let response):
-                let tokens = response.data.items
                 completion(response.data, nil)
             case .failure(let error):
                 completion(nil, error)
             }
         }
     }
+    
+    func fetchTokenDetail(_ address: String) {
+        NetworkManager.shared.request(.getTokenDetail(address: address), type: ResponseObj<TokenDetail>.self) { result in
+            switch result {
+            case .success(let response):
+                print()
+//                completion(response.data, nil)
+            case .failure(let error):
+//                completion(nil, error)
+                print()
+            }
+        }
+    }
 }
 
 
-struct TokenListResponse: Decodable {
+struct ResponseObj<T: Decodable>: Decodable {
     let code: Int
     let message: String
-    let data: TokenListData
+    let data: T
 }
 
 struct TokenListData: Decodable {
@@ -40,10 +52,10 @@ struct TokenListData: Decodable {
 }
 
 struct TokenItem: Decodable {
-    let address: String?
-    let name: String?
-    let symbol: String?
-    let ticker: String?
+    let address: String
+    let name: String
+    let symbol: String
+    let ticker: String
     let total_supply: String?
     let token_decimal: Int?
     let chain_id: Int?
@@ -58,5 +70,24 @@ struct TokenItem: Decodable {
 struct Creator: Decodable {
     let address: String?
     let name: String?
+    let avatar: String?
+}
+
+struct TokenDetail: Decodable {
+    let address: String
+    let name: String
+    let symbol: String
+    let ticker: String
+    let total_supply: String?
+    let token_decimal: Int?
+    let chain_id: Int?
+    let creator: Creator?
+    let market_cap: String?
+    let coin_price: String?
+    let latest_trade_time: String?
+    let description: String?
+    let telegram: String?
+    let twitter: String?
+    let website: String?
     let avatar: String?
 }
