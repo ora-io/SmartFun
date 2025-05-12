@@ -13,6 +13,11 @@ class DiscoveryViewController: SFBaseViewController {
     private var assetHeader: TotalAssetView!
     private var tokenList = Array<TokenItem>()
     
+    private var currentPage = 1
+    private var pageSize = 10
+    private var isLoading = false
+    private var hasMoreData = true
+    
     private lazy var refreshControl: UIRefreshControl = {
         let rc = UIRefreshControl()
         rc.addTarget(self, action: #selector(onPullToRefresh), for: .valueChanged)
@@ -32,7 +37,7 @@ class DiscoveryViewController: SFBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         LoadingManager.show(in: self.view)
-        TokenManager.shared.fetchTokenList { [weak self] data, error in
+        TokenManager.shared.fetchTokenList(page: currentPage, pageSize: pageSize)  { [weak self] data, error in
             guard let self = self else { return }
             LoadingManager.hide(from: self.view)
             if error != nil {
@@ -87,16 +92,45 @@ class DiscoveryViewController: SFBaseViewController {
     }
     
     @objc private func onPullToRefresh() {
-        TokenManager.shared.fetchTokenList { [weak self] data, error in
+        fetchTokenList(reset: true)
+    }
+    
+    private func fetchTokenList(reset: Bool = false) {
+        if isLoading { return }
+        isLoading = true
+
+        if reset {
+            currentPage = 1
+            hasMoreData = true
+        } else {
+            currentPage += 1
+        }
+
+        TokenManager.shared.fetchTokenList(page: currentPage, pageSize: pageSize) { [weak self] data, error in
             guard let self = self else { return }
-            self.refreshControl.endRefreshing() // 结束动画
-            if error != nil {
-                self.view.makeToast(error?.localizedDescription)
-            } else {
-                guard let list = data?.items else { return }
-                self.tokenList = list
-                self.tableView.reloadData()
+            self.isLoading = false
+            self.tableView.refreshControl?.endRefreshing()
+   
+            if let error = error {
+                self.view.makeToast(error.localizedDescription)
+                return
             }
+
+            guard let list = data?.items else { return }
+
+            if reset {
+                self.tokenList = list
+            } else {
+                self.tokenList += list
+            }
+
+            // 检查是否还有更多
+            self.hasMoreData = list.count >= pageSize  // 根据 pageSize 判断是否还有下一页
+//            if self.hasMoreData {
+//                self.currentPage += 1
+//            }
+
+            self.tableView.reloadData()
         }
     }
 }
@@ -158,5 +192,18 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
         
         let dst = TokenDetailViewController()
         self.navigationController?.pushViewController(dst, animated: true)
+    }
+    
+    //
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offsetY = scrollView.contentOffset.y
+        let contentHeight = scrollView.contentSize.height
+        let frameHeight = scrollView.frame.size.height
+
+        if offsetY > contentHeight - frameHeight - 100 {
+            if hasMoreData && !isLoading {
+                fetchTokenList(reset: false)
+            }
+        }
     }
 }
