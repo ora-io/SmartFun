@@ -100,6 +100,13 @@ class TokenCell: UITableViewCell {
         }
     }
     
+    func updateCell(_ token: TokenItem) {
+        print(token)
+        nameLabel.text = token.name
+        captionLabel.text = "$\(token.market_cap_usd) MKT CAP"
+        rightLabel1.text = "$\(token.coin_price_usd)"
+    }
+    
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }

@@ -11,13 +11,18 @@ class DiscoveryViewController: SFBaseViewController {
     
     private let navBar = AppNavigationBar(type: .search)
     private var assetHeader: TotalAssetView!
+    private var tokenList = Array<TokenItem>()
+    
+    private lazy var refreshControl: UIRefreshControl = {
+        let rc = UIRefreshControl()
+        rc.addTarget(self, action: #selector(onPullToRefresh), for: .valueChanged)
+        return rc
+    }()
     
     private lazy var tableView: UITableView = {
         let v = UITableView()
         v.separatorStyle = .none
         v.backgroundColor = .systemBackground
-        v.delegate = self
-        v.dataSource = self
         v.showsHorizontalScrollIndicator = false
         v.showsVerticalScrollIndicator = false
         v.register(TokenCell.self, forCellReuseIdentifier: "token cell")
@@ -26,8 +31,22 @@ class DiscoveryViewController: SFBaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        TokenManager.shared.fetchTokenList()
+        LoadingManager.show(in: self.view)
+        TokenManager.shared.fetchTokenList { [weak self] data, error in
+            guard let self = self else { return }
+            LoadingManager.hide(from: self.view)
+            if error != nil {
+                self.view.makeToast(error?.localizedDescription)
+            }
+            else {
+                guard let list = data?.items else { return }
+                self.tokenList = list
+                tableView.refreshControl = refreshControl
+                self.tableView.delegate = self
+                self.tableView.dataSource = self
+                self.tableView.reloadData()
+            }
+        }
     }
     
     override func setupViews() {
@@ -66,6 +85,20 @@ class DiscoveryViewController: SFBaseViewController {
     override func updateLocalizedText() {
         self.tableView.reloadData()
     }
+    
+    @objc private func onPullToRefresh() {
+        TokenManager.shared.fetchTokenList { [weak self] data, error in
+            guard let self = self else { return }
+            self.refreshControl.endRefreshing() // 结束动画
+            if error != nil {
+                self.view.makeToast(error?.localizedDescription)
+            } else {
+                guard let list = data?.items else { return }
+                self.tokenList = list
+                self.tableView.reloadData()
+            }
+        }
+    }
 }
 
 extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
@@ -94,6 +127,10 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
         }
         else {
             let cell = tableView.dequeueReusableCell(withIdentifier: "token cell", for: indexPath) as! TokenCell
+            if indexPath.row < self.tokenList.count {
+                let token = self.tokenList[indexPath.row]
+                cell.updateCell(token)
+            }
             return cell
         }
     }
@@ -103,7 +140,7 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return section == 2 ? 10 : 1
+        return section == 2 ? self.tokenList.count : 1
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {

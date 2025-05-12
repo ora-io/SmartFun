@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		0A4022C72DD24C9C00D9C07D /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 0A4022C62DD24C9C00D9C07D /* Alamofire */; };
+		0A4022D42DD2610300D9C07D /* MBProgressHUD in Frameworks */ = {isa = PBXBuildFile; productRef = 0A4022D32DD2610300D9C07D /* MBProgressHUD */; };
+		0A4022D72DD2661B00D9C07D /* Toast in Frameworks */ = {isa = PBXBuildFile; productRef = 0A4022D62DD2661B00D9C07D /* Toast */; };
 		0A5295382DCEBE380042781B /* YPImagePicker in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5295372DCEBE380042781B /* YPImagePicker */; };
 		0A5295452DCF03410042781B /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5295442DCF03410042781B /* LightweightCharts */; };
 		0A52A8E52DCD863100EE32A5 /* Tabman in Frameworks */ = {isa = PBXBuildFile; productRef = 0A52A8E42DCD863100EE32A5 /* Tabman */; };
@@ -79,10 +81,12 @@
 				0A5295452DCF03410042781B /* LightweightCharts in Frameworks */,
 				0A4022C72DD24C9C00D9C07D /* Alamofire in Frameworks */,
 				0A6F6DBF2DCEB19E000C39B2 /* IQKeyboardManagerSwift in Frameworks */,
+				0A4022D42DD2610300D9C07D /* MBProgressHUD in Frameworks */,
 				0A5295382DCEBE380042781B /* YPImagePicker in Frameworks */,
 				0ACFE44F2DCD132D009FAEE5 /* Privy in Frameworks */,
 				0A52A8E52DCD863100EE32A5 /* Tabman in Frameworks */,
 				0ACFE4332DCD03CF009FAEE5 /* SnapKit in Frameworks */,
+				0A4022D72DD2661B00D9C07D /* Toast in Frameworks */,
 				0ACFE4362DCD0483009FAEE5 /* Localize_Swift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -152,6 +156,8 @@
 				0A5295372DCEBE380042781B /* YPImagePicker */,
 				0A5295442DCF03410042781B /* LightweightCharts */,
 				0A4022C62DD24C9C00D9C07D /* Alamofire */,
+				0A4022D32DD2610300D9C07D /* MBProgressHUD */,
+				0A4022D62DD2661B00D9C07D /* Toast */,
 			);
 			productName = SmartFun;
 			productReference = 0ACFE3FD2DCCFD9F009FAEE5 /* SmartFun.app */;
@@ -245,6 +251,8 @@
 				0A5295362DCEBE380042781B /* XCRemoteSwiftPackageReference "YPImagePicker" */,
 				0A5295432DCF03410042781B /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */,
 				0A4022C52DD24C9C00D9C07D /* XCRemoteSwiftPackageReference "Alamofire" */,
+				0A4022D22DD2610300D9C07D /* XCRemoteSwiftPackageReference "MBProgressHUD" */,
+				0A4022D52DD2661B00D9C07D /* XCRemoteSwiftPackageReference "Toast-Swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0ACFE3FE2DCCFD9F009FAEE5 /* Products */;
@@ -619,6 +627,22 @@
 				minimumVersion = 5.10.2;
 			};
 		};
+		0A4022D22DD2610300D9C07D /* XCRemoteSwiftPackageReference "MBProgressHUD" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jdg/MBProgressHUD";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.2.0;
+			};
+		};
+		0A4022D52DD2661B00D9C07D /* XCRemoteSwiftPackageReference "Toast-Swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/scalessec/Toast-Swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.1.1;
+			};
+		};
 		0A5295362DCEBE380042781B /* XCRemoteSwiftPackageReference "YPImagePicker" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Yummypets/YPImagePicker.git";
@@ -682,6 +706,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0A4022C52DD24C9C00D9C07D /* XCRemoteSwiftPackageReference "Alamofire" */;
 			productName = Alamofire;
+		};
+		0A4022D32DD2610300D9C07D /* MBProgressHUD */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A4022D22DD2610300D9C07D /* XCRemoteSwiftPackageReference "MBProgressHUD" */;
+			productName = MBProgressHUD;
+		};
+		0A4022D62DD2661B00D9C07D /* Toast */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A4022D52DD2661B00D9C07D /* XCRemoteSwiftPackageReference "Toast-Swift" */;
+			productName = Toast;
 		};
 		0A5295372DCEBE380042781B /* YPImagePicker */ = {
 			isa = XCSwiftPackageProductDependency;

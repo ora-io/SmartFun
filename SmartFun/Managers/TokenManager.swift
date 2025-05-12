@@ -11,15 +11,15 @@ class TokenManager {
     
     private init() {}
 
-    func fetchTokenList(page: Int = 1, pageSize: Int = 10) {
-
+    ///
+    func fetchTokenList(page: Int = 1, pageSize: Int = 10, completion: @escaping (TokenListData?, Error?) -> Void) {
         NetworkManager.shared.request(.getTokenList(page: page, pageSize: pageSize), type: TokenListResponse.self) { result in
             switch result {
             case .success(let response):
                 let tokens = response.data.items
-                print("共获取 \(tokens.count) 个 token")
+                completion(response.data, nil)
             case .failure(let error):
-                print("请求失败: \(error.localizedDescription)")
+                completion(nil, error)
             }
         }
     }
@@ -51,6 +51,8 @@ struct TokenItem: Decodable {
     let market_cap: String
     let coin_price: String
     let latest_trade_time: String?
+    let market_cap_usd: String
+    let coin_price_usd: String
 }
 
 struct Creator: Decodable {

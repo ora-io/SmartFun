@@ -8,6 +8,7 @@
 import UIKit
 import Localize_Swift
 import SnapKit
+import Toast
 
 class SFBaseViewController: UIViewController, UIGestureRecognizerDelegate {
     override func viewDidLoad() {
