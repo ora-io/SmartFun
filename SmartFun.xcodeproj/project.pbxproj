@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A4022C72DD24C9C00D9C07D /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 0A4022C62DD24C9C00D9C07D /* Alamofire */; };
 		0A5295382DCEBE380042781B /* YPImagePicker in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5295372DCEBE380042781B /* YPImagePicker */; };
 		0A5295452DCF03410042781B /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5295442DCF03410042781B /* LightweightCharts */; };
 		0A52A8E52DCD863100EE32A5 /* Tabman in Frameworks */ = {isa = PBXBuildFile; productRef = 0A52A8E42DCD863100EE32A5 /* Tabman */; };
@@ -76,6 +77,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0A5295452DCF03410042781B /* LightweightCharts in Frameworks */,
+				0A4022C72DD24C9C00D9C07D /* Alamofire in Frameworks */,
 				0A6F6DBF2DCEB19E000C39B2 /* IQKeyboardManagerSwift in Frameworks */,
 				0A5295382DCEBE380042781B /* YPImagePicker in Frameworks */,
 				0ACFE44F2DCD132D009FAEE5 /* Privy in Frameworks */,
@@ -149,6 +151,7 @@
 				0A6F6DBE2DCEB19E000C39B2 /* IQKeyboardManagerSwift */,
 				0A5295372DCEBE380042781B /* YPImagePicker */,
 				0A5295442DCF03410042781B /* LightweightCharts */,
+				0A4022C62DD24C9C00D9C07D /* Alamofire */,
 			);
 			productName = SmartFun;
 			productReference = 0ACFE3FD2DCCFD9F009FAEE5 /* SmartFun.app */;
@@ -241,6 +244,7 @@
 				0A6F6DBD2DCEB19E000C39B2 /* XCRemoteSwiftPackageReference "IQKeyboardManager" */,
 				0A5295362DCEBE380042781B /* XCRemoteSwiftPackageReference "YPImagePicker" */,
 				0A5295432DCF03410042781B /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */,
+				0A4022C52DD24C9C00D9C07D /* XCRemoteSwiftPackageReference "Alamofire" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0ACFE3FE2DCCFD9F009FAEE5 /* Products */;
@@ -607,6 +611,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		0A4022C52DD24C9C00D9C07D /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.10.2;
+			};
+		};
 		0A5295362DCEBE380042781B /* XCRemoteSwiftPackageReference "YPImagePicker" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Yummypets/YPImagePicker.git";
@@ -666,6 +678,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0A4022C62DD24C9C00D9C07D /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A4022C52DD24C9C00D9C07D /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
 		0A5295372DCEBE380042781B /* YPImagePicker */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 0A5295362DCEBE380042781B /* XCRemoteSwiftPackageReference "YPImagePicker" */;

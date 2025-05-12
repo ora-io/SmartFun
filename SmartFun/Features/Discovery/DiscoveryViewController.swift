@@ -26,6 +26,8 @@ class DiscoveryViewController: SFBaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        TokenManager.shared.fetchTokenList()
     }
     
     override func setupViews() {
