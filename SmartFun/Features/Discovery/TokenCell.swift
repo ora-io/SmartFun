@@ -116,7 +116,6 @@ class TokenCell: UITableViewCell {
     override func layoutSubviews() {
         super.layoutSubviews()
         self.contentView.layoutIfNeeded()
-        print("Skeleton height: \(self.frame.height), contentView: \(contentView.frame.height)")
     }
     
     func updateCell(_ token: TokenItem) {

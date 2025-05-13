@@ -12,6 +12,7 @@ final class PrivyManager {
     
     static let shared = PrivyManager()
     var privy: Privy!
+    var privyUser: PrivyUser!
     
     private init() {}
     
@@ -31,10 +32,13 @@ final class PrivyManager {
     
     func awaitReady() async {
         await privy.awaitReady()
-        print()
     }
 
     var authState: AuthState {
         return privy.authState
     }
+    
+//    var func embeddedWalletAddress() -> String {
+//        let tmp = privyUser.linkedAccounts[1]
+//    }
 }

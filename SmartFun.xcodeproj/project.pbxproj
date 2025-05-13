@@ -11,6 +11,7 @@
 		0A4022D42DD2610300D9C07D /* MBProgressHUD in Frameworks */ = {isa = PBXBuildFile; productRef = 0A4022D32DD2610300D9C07D /* MBProgressHUD */; };
 		0A4022D72DD2661B00D9C07D /* Toast in Frameworks */ = {isa = PBXBuildFile; productRef = 0A4022D62DD2661B00D9C07D /* Toast */; };
 		0A4022DA2DD2BC0A00D9C07D /* SkeletonView in Frameworks */ = {isa = PBXBuildFile; productRef = 0A4022D92DD2BC0A00D9C07D /* SkeletonView */; };
+		0A4802632DD3C70300665723 /* BigInt in Frameworks */ = {isa = PBXBuildFile; productRef = 0A4802622DD3C70300665723 /* BigInt */; };
 		0A5295382DCEBE380042781B /* YPImagePicker in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5295372DCEBE380042781B /* YPImagePicker */; };
 		0A5295452DCF03410042781B /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0A5295442DCF03410042781B /* LightweightCharts */; };
 		0A52A8E52DCD863100EE32A5 /* Tabman in Frameworks */ = {isa = PBXBuildFile; productRef = 0A52A8E42DCD863100EE32A5 /* Tabman */; };
@@ -80,6 +81,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A4802632DD3C70300665723 /* BigInt in Frameworks */,
 				0A96BAE92DD314D700539AB4 /* Kingfisher in Frameworks */,
 				0A4022DA2DD2BC0A00D9C07D /* SkeletonView in Frameworks */,
 				0A5295452DCF03410042781B /* LightweightCharts in Frameworks */,
@@ -164,6 +166,7 @@
 				0A4022D62DD2661B00D9C07D /* Toast */,
 				0A4022D92DD2BC0A00D9C07D /* SkeletonView */,
 				0A96BAE82DD314D700539AB4 /* Kingfisher */,
+				0A4802622DD3C70300665723 /* BigInt */,
 			);
 			productName = SmartFun;
 			productReference = 0ACFE3FD2DCCFD9F009FAEE5 /* SmartFun.app */;
@@ -261,6 +264,7 @@
 				0A4022D52DD2661B00D9C07D /* XCRemoteSwiftPackageReference "Toast-Swift" */,
 				0A4022D82DD2BC0A00D9C07D /* XCRemoteSwiftPackageReference "SkeletonView" */,
 				0A96BAE72DD314D700539AB4 /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				0A4802612DD3C70300665723 /* XCRemoteSwiftPackageReference "BigInt" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0ACFE3FE2DCCFD9F009FAEE5 /* Products */;
@@ -659,6 +663,14 @@
 				minimumVersion = 1.31.0;
 			};
 		};
+		0A4802612DD3C70300665723 /* XCRemoteSwiftPackageReference "BigInt" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/attaswift/BigInt";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.1.0;
+			};
+		};
 		0A5295362DCEBE380042781B /* XCRemoteSwiftPackageReference "YPImagePicker" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Yummypets/YPImagePicker.git";
@@ -745,6 +757,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0A4022D82DD2BC0A00D9C07D /* XCRemoteSwiftPackageReference "SkeletonView" */;
 			productName = SkeletonView;
+		};
+		0A4802622DD3C70300665723 /* BigInt */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A4802612DD3C70300665723 /* XCRemoteSwiftPackageReference "BigInt" */;
+			productName = BigInt;
 		};
 		0A5295372DCEBE380042781B /* YPImagePicker */ = {
 			isa = XCSwiftPackageProductDependency;

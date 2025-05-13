@@ -105,6 +105,8 @@ class DiscoveryViewController: SFBaseViewController {
         self.tableView.reloadData()
     }
     
+    
+    // MARK: - smart.fun interface
     @objc private func onPullToRefresh() {
         fetchTokenList(reset: true)
     }
@@ -141,6 +143,20 @@ class DiscoveryViewController: SFBaseViewController {
             // 检查是否还有更多
             self.hasMoreData = list.count >= pageSize  // 根据 pageSize 判断是否还有下一页
             self.tableView.reloadData()
+        }
+    }
+    
+    // MARK: - web3
+    private func fetchAsset() {
+        //0x0629F68B96248931E5dB692d0F0CEC2db5d954dE  - metamask
+        //0x654b18992E5d286F2A6Dce2389e849FeC420502c  - privy
+        TokenAssetService.shared.fetchRawTokenBalances(for: "0x0629F68B96248931E5dB692d0F0CEC2db5d954dE") { result in
+            switch result {
+            case .failure(let error):
+                print(error.localizedDescription)
+            case .success(let obj):
+                print(obj)
+            }
         }
     }
 }
