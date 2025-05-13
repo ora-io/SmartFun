@@ -63,4 +63,12 @@ class SFBaseViewController: UIViewController, UIGestureRecognizerDelegate {
     @objc private func dismissKeyboard() {
         view.endEditing(true)
     }
+    
+    func showLoading() {
+        
+    }
+    
+    func hideLoading() {
+        
+    }
 }

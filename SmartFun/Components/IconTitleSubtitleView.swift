@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-class IconTitleSubtitleView: UIView {
+class IconTitleSubtitleView: SFBaseView {
     
     enum LabelType {
         case vertical    // 两个label垂直
@@ -39,14 +39,17 @@ class IconTitleSubtitleView: UIView {
         imageView.contentMode = .scaleAspectFill
         imageView.layer.cornerRadius = imageWidth / 2
         imageView.clipsToBounds = true
-//        imageView.backgroundColor = .secondarySystemBackground
-        imageView.backgroundColor = .red
+        imageView.isSkeletonable = true
         
         titleLabel.font = UIFont.appBody
         titleLabel.textColor = .label
+        titleLabel.numberOfLines = 1
+        titleLabel.isSkeletonable = true
         
         subtitleLabel.font = UIFont.appCaption
         subtitleLabel.textColor = .label
+        subtitleLabel.numberOfLines = 1
+        subtitleLabel.isSkeletonable = true
         
         addSubview(imageView)
         addSubview(titleLabel)
@@ -70,6 +73,8 @@ class IconTitleSubtitleView: UIView {
                 make.top.equalTo(titleLabel.snp.bottom).offset(4)
                 make.right.equalToSuperview()
             }
+            titleLabel.font = UIFont.appFont(size: 20, weight: .semibold)
+            subtitleLabel.font = UIFont.appCaption
         } else {
             titleLabel.snp.makeConstraints { make in
                 make.left.equalTo(imageView.snp.right).offset(12)

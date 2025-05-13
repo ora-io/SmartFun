@@ -7,6 +7,7 @@
 
 import UIKit
 import LightweightCharts
+import SkeletonView
 
 class TokenDetailViewController: SFBaseViewController {
     
@@ -25,15 +26,17 @@ class TokenDetailViewController: SFBaseViewController {
         let l = UILabel()
         l.textColor = .label
         l.font = UIFont.appFont(size: 44, weight: .semibold)
-        l.text = "$123456.78"
+        l.numberOfLines = 1
+        l.isSkeletonable = true
         return l
     }()
-    private lazy var changeLabel: UILabel = {
+    private var changeLabel: UILabel = {
         let l = UILabel()
         l.textColor = .label
         l.font = UIFont.appCaption
-        l.text = "▲ $100.13(1.13%)"
         l.textColor = UIConstants.colorUpGreen
+        l.numberOfLines = 1
+        l.isSkeletonable = true
         return l
     }()
     
@@ -43,12 +46,16 @@ class TokenDetailViewController: SFBaseViewController {
         let l = UILabel()
         l.font = UIFont.appTitle
         l.textColor = .label
+        l.numberOfLines = 1
+        l.isSkeletonable = true
         return l
     }()
     private lazy var balanceValueLabel: UILabel = {
         let l = UILabel()
         l.font = UIFont.appBody
         l.textColor = .label
+        l.numberOfLines = 1
+        l.isSkeletonable = true
         return l
     }()
     
@@ -56,6 +63,7 @@ class TokenDetailViewController: SFBaseViewController {
         let l = UILabel()
         l.font = UIFont.appTitle
         l.textColor = .label
+        l.isSkeletonable = true
         return l
     }()
     private lazy var marketcapView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
@@ -84,8 +92,19 @@ class TokenDetailViewController: SFBaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        self.view.isSkeletonable = true
+        
+        self.tokenHeaderView.titleLabel.text = self.currentToken.name
+        self.tokenHeaderView.subtitleLabel.text = self.currentToken.symbol
+        self.priceLabel.text = "$\(self.currentToken.coin_price_usd ?? "")"
+        self.changeLabel.text = "0.001% - mock data"
         
         TokenManager.shared.fetchTokenDetail(currentToken.address)
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+//        self.showLoading()
     }
     
     override func setupViews() {
@@ -146,8 +165,8 @@ class TokenDetailViewController: SFBaseViewController {
         
         // chart
         contentView.addSubview(chart)
+        chart.isSkeletonable = true
         setupChart()
-        chart.backgroundColor = .yellow
         chart.snp.makeConstraints { make in
             make.top.equalTo(changeLabel.snp.bottom).offset(gap)
             make.left.right.equalToSuperview().inset(0)
@@ -321,5 +340,33 @@ class TokenDetailViewController: SFBaseViewController {
         }
 
         areaSeries.setData(data: data.reversed())
+    }
+    
+    override func showLoading() {
+        contentView.isSkeletonable = true
+        contentView.showAnimatedGradientSkeleton()
+        
+        tokenHeaderView.isSkeletonable = true
+        tokenHeaderView.showSkeleton()
+        
+        marketcapView.isSkeletonable = true
+        fdvView.isSkeletonable = true
+        hodersView.isSkeletonable = true
+        createdView.isSkeletonable = true
+        
+        marketcapView.showAnimatedSkeleton()
+        fdvView.showAnimatedSkeleton()
+        hodersView.showAnimatedSkeleton()
+        createdView.showAnimatedSkeleton()
+    }
+    
+    override func hideLoading() {
+        tokenHeaderView.hideSkeleton()
+        contentView.hideSkeleton()
+        
+        marketcapView.hideSkeleton()
+        fdvView.hideSkeleton()
+        hodersView.hideSkeleton()
+        createdView.hideSkeleton()
     }
 }
