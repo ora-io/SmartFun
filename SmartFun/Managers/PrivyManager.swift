@@ -38,7 +38,13 @@ final class PrivyManager {
         return privy.authState
     }
     
-//    var func embeddedWalletAddress() -> String {
-//        let tmp = privyUser.linkedAccounts[1]
-//    }
+    func embeddedWalletAddress() -> String? {
+        for account in privyUser.linkedAccounts {
+            if case .embeddedWallet(let wallet) = account {
+                let walletAddress = wallet.address
+                return walletAddress
+            }
+        }
+        return nil
+    }
 }

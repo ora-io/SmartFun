@@ -8,51 +8,32 @@
 import Foundation
 
 class TokenAssetService {
-    
-    enum TokenChain: Int {
-        case base = 8453
-        case ethereum = 1
         
-        var name: String {
-            switch self {
-            case .base: return "Base"
-            case .ethereum: return "Ethereum"
-            }
-        }
-        
-        var alchemyRPC: String {
-            switch self {
-            case .ethereum: return "https://eth-mainnet.g.alchemy.com/v2/Es8xxYV4E6G3III3hVkfgVA7f2zFoo3G"
-            case .base: return "https://base-mainnet.g.alchemy.com/v2/Es8xxYV4E6G3III3hVkfgVA7f2zFoo3G"
-            }
-        }
-    }
-    
     static let shared = TokenAssetService()
-    
-    private let address_ORA_ETH = "0x33333333FEde34409Fb7f67c6585047E1F653333"
-    private let address_ORA_BASE = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
-    
-    private let address_USDC_BASE = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
 
     private init() {}
 
     /// 查询钱包地址的 Token 余额（ERC-20），返回原始 JSON
-    func fetchRawTokenBalances(for walletAddress: String, chain: TokenChain = .base, completion: @escaping (Result<[String: Any], Error>) -> Void) {
+    /// bETH: 是否查询ETH
+    func fetchRawTokenBalances(for walletAddress: String, chain: TokenChain = .base, bETH: Bool = false, completion: @escaping (Result<[HoldingTokenModel], Error>) -> Void) {
         let url = URL(string: chain.alchemyRPC)!
-        print("alchemey url: \(url.absoluteString)")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
-        let body: [String: Any] = [
-            "jsonrpc": "2.0",
-            "id": 1,
-//            "method": "alchemy_getTokenBalances",
-//            "params": [walletAddress, [oraETH]]
-            "method": "eth_getBalance",
-            "params": [walletAddress, "latest"]
-        ]
+        let otherTokenList =  [TokenAttr.ora.address(for: .base), TokenAttr.usdc.address(for: .base)]
+        let body: [String: Any]
+        if bETH {
+            body = ["jsonrpc": "2.0", "id": 1,
+                    "method": "eth_getBalance",
+                    "params": [walletAddress, "latest"]
+            ]
+        } else {
+            body = ["jsonrpc": "2.0", "id": 1,
+                    "method": "alchemy_getTokenBalances",
+                    "params": [walletAddress, otherTokenList]
+            ]
+        }
 
         do {
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -74,7 +55,27 @@ class TokenAssetService {
 
             do {
                 if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
-                    completion(.success(json))
+                    if bETH {
+                        if let hex = json["result"] as? String {
+                            let obj = HoldingTokenModel(tokenAttr: .eth, hexValue: hex, readableValue: hex.convertTokenHexToDecimal())
+                            completion(.success([obj]))
+                        }
+                    }
+                    else {
+                        if let result = json["result"] as? [String: Any],
+                           let tokenBalances = result["tokenBalances"] as? [[String: Any]] {
+                            
+                            var arr = Array<HoldingTokenModel>()
+                            for (idx, token) in tokenBalances.enumerated() {
+                                if let contract = token["contractAddress"] as? String,
+                                   let balance = token["tokenBalance"] as? String {
+                                    let obj = HoldingTokenModel(tokenAttr: .ora, hexValue: balance, readableValue: balance.convertTokenHexToDecimal())
+                                    arr.append(obj)
+                                }
+                            }
+                            completion(.success(arr))
+                        }
+                    }
                 } else {
                     completion(.failure(NSError(domain: "Invalid JSON format", code: -2)))
                 }
@@ -82,5 +83,19 @@ class TokenAssetService {
                 completion(.failure(error))
             }
         }.resume()
+    }
+}
+
+/// 存放从钱包中的数字资产（非SF资产）
+class HoldingTokenModel {
+    var chain: TokenChain = .base
+    var tokenAttr: TokenAttr?
+    var hexValue: String?
+    var readableValue: String?
+    
+    init(tokenAttr: TokenAttr? = nil, hexValue: String? = nil, readableValue: String? = nil) {
+        self.tokenAttr = tokenAttr
+        self.hexValue = hexValue
+        self.readableValue = readableValue
     }
 }
