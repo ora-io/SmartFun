@@ -127,21 +127,17 @@ class TokenCell: UITableViewCell {
         if let price = token.coin_price_usd {
             rightLabel1.text = "$\(price)"
         }
-        if let tmp = token.avatar {
-            if let url = URL(string: "https://smart.mypinata.cloud/ipfs/\(tmp)?pinataGatewayToken=-3UjgcRscBvtJHj1QIgF5I9WVm9BUEkzkf8iEYhszpQuTDWVNt3Ov-bwkyWbQMpj") {
-                var request = URLRequest(url: url)
-                avatarIV.kf.setImage(with: url) { result in
-                    switch result {
-                    case .failure(let err):
-                        print("downlaod image failed: \(err.localizedDescription)")
-                    case .success(let img):
-                        print()
-                    }
-               
+
+        if let url = token.buildAvatarUrl() {
+            var request = URLRequest(url: url)
+            avatarIV.kf.setImage(with: url) { result in
+                switch result {
+                case .failure(let err):
+                    print("downlaod image failed: \(err.localizedDescription)")
+                case .success(let img):
+                    print()
                 }
-            }
-            else {
-                avatarIV.image = nil
+            
             }
         }
         else {

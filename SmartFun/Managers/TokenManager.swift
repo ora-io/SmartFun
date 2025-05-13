@@ -5,6 +5,8 @@
 //  Created by Kevin Wang on 2025-05-12.
 //
 
+import Foundation
+
 class TokenManager {
     
     static let shared = TokenManager()
@@ -66,6 +68,11 @@ struct TokenItem: Decodable {
     let latest_trade_time: String?
     let market_cap_usd: String?
     let coin_price_usd: String?
+    
+    func buildAvatarUrl() -> URL? {
+        if avatar == nil { return nil }
+        return URL(string: "https://smart.mypinata.cloud/ipfs/\(avatar!)?pinataGatewayToken=-3UjgcRscBvtJHj1QIgF5I9WVm9BUEkzkf8iEYhszpQuTDWVNt3Ov-bwkyWbQMpj")
+    }
 }
 
 struct Creator: Decodable {

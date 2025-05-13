@@ -104,6 +104,8 @@ class TokenDetailViewController: SFBaseViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 //        self.showLoading()
+        
+        tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
     }
     
     override func setupViews() {
