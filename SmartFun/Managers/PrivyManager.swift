@@ -11,7 +11,7 @@ import PrivySDK
 final class PrivyManager {
     
     static let shared = PrivyManager()
-    private var privy: Privy!
+    var privy: Privy!
     
     private init() {}
     

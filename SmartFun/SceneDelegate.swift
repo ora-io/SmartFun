@@ -64,6 +64,33 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // to restore the scene back to its current state.
     }
 
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        guard let url = URLContexts.first?.url else { return }
+
+        // 检查是不是我们期望的回调地址
+        if url.scheme == "smartfun", url.host == "auth-callback" {
+            print("✅ 收到回调 URL: \(url.absoluteString)")
+
+            Task {
+                await PrivyManager.shared.awaitReady()
+
+                if case .authenticated(let user) = PrivyManager.shared.authState {
+                    print("🎉 登录成功，用户ID")
+
+                    // 跳转主页面
+                    if let rootVC = window?.rootViewController {
+                        rootVC.dismiss(animated: true) {
+                            let mainVC = MainTabViewController()
+                            mainVC.modalPresentationStyle = .fullScreen
+                            rootVC.present(mainVC, animated: true)
+                        }
+                    }
+                } else {
+                    print("❌ 登录失败或取消")
+                }
+            }
+        }
+    }
 
 }
 

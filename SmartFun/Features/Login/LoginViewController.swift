@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SafariServices
 
 class LoginViewController: SFBaseViewController {
     
@@ -21,6 +22,9 @@ class LoginViewController: SFBaseViewController {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .label
         btn.setTitleColor(.systemBackground, for: .normal)
+        btn.addAction(UIAction { _ in
+            self.toValid()
+        }, for: .touchUpInside)
         return btn
     }()
     
@@ -85,6 +89,21 @@ class LoginViewController: SFBaseViewController {
         let vc = MainTabViewController()
         vc.modalPresentationStyle = .fullScreen
         self.present(vc, animated: true)
+    }
+    
+    @objc private func showPrivyHostedLogin() {
+//        if let url = URL(string: "https://auth.privy.io") {
+//            let safariVC = SFSafariViewController(url: url)
+//            present(safariVC, animated: true, completion: nil)
+//        }
+        if let url = URL(string: "https://auth.privy.io") {
+            UIApplication.shared.open(url) // 打开系统 Safari，而不是内嵌 WebView
+        }
+    }
+    
+    @objc private func toValid() {
+        let dst = ValidationViewController()
+        self.present(dst, animated: true)
     }
 }
 
