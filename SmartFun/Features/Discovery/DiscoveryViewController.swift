@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SkeletonView
 
 class DiscoveryViewController: SFBaseViewController {
     
@@ -30,26 +31,39 @@ class DiscoveryViewController: SFBaseViewController {
         v.backgroundColor = .systemBackground
         v.showsHorizontalScrollIndicator = false
         v.showsVerticalScrollIndicator = false
+        v.isSkeletonable = true
+        v.register(UITableViewCell.self, forCellReuseIdentifier: "pumping cell")
+        v.register(UITableViewCell.self, forCellReuseIdentifier: "popular cell")
         v.register(TokenCell.self, forCellReuseIdentifier: "token cell")
+        
         return v
     }()
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        LoadingManager.show(in: self.view)
-        TokenManager.shared.fetchTokenList(page: currentPage, pageSize: pageSize)  { [weak self] data, error in
-            guard let self = self else { return }
-            LoadingManager.hide(from: self.view)
-            if error != nil {
-                self.view.makeToast(error?.localizedDescription)
-            }
-            else {
-                guard let list = data?.items else { return }
-                self.tokenList = list
-                tableView.refreshControl = refreshControl
-                self.tableView.delegate = self
-                self.tableView.dataSource = self
-                self.tableView.reloadData()
+        isLoading = true
+        tableView.delegate = self
+        tableView.dataSource = self
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            self.tableView.showAnimatedGradientSkeleton()
+            TokenManager.shared.fetchTokenList(page: self.currentPage, pageSize: self.pageSize)  { [weak self] data, error in
+                guard let self = self else { return }
+                self.isLoading = false
+                self.tableView.hideSkeleton()
+                if error != nil {
+                    self.view.makeToast(error?.localizedDescription)
+                }
+                else {
+                    guard let list = data?.items else { return }
+                    self.tokenList = list
+                    tableView.refreshControl = refreshControl
+                    
+                    // temp
+                    assetHeader.label1.text = "Total Value".localized()
+                    assetHeader.label2.text = "$123,000,245"
+                    
+                    self.tableView.reloadData()
+                }
             }
         }
     }
@@ -126,38 +140,71 @@ class DiscoveryViewController: SFBaseViewController {
 
             // 检查是否还有更多
             self.hasMoreData = list.count >= pageSize  // 根据 pageSize 判断是否还有下一页
-//            if self.hasMoreData {
-//                self.currentPage += 1
-//            }
-
             self.tableView.reloadData()
         }
+    }
+}
+
+extension DiscoveryViewController: SkeletonTableViewDataSource {
+    func numSections(in collectionSkeletonView: UITableView) -> Int {
+        return 3
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return section == 2 ? 10 : 1
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UITableView, skeletonCellForRowAt indexPath: IndexPath) -> UITableViewCell? {
+        if indexPath.section == 0 {
+            let cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
+            cell.isSkeletonable = true
+            let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: LabelScrollView.height))
+            cell.contentView.addSubview(view)
+            return cell
+        } else if indexPath.section == 1 {
+            let cell = UITableViewCell.init(style: .default, reuseIdentifier: "popular cell")
+            cell.isSkeletonable = true
+            let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
+            label.isSkeletonable = true
+            cell.contentView.addSubview(label)
+            return cell
+        } else {
+            let cell = tableView.dequeueReusableCell(withIdentifier: "token cell", for: indexPath)
+            return cell
+        }
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
+        if indexPath.section == 0 { return "pumping cell"}
+        else if indexPath.section == 1 { return "popular cell" }
+        return "token cell"
     }
 }
 
 extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if indexPath.section == 0 {
-            var cell = tableView.dequeueReusableCell(withIdentifier: "pumping cell")
-            if cell == nil {
-                cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
-                let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: LabelScrollView.height))
-                cell!.contentView.addSubview(view)
+            let cell = tableView.dequeueReusableCell(withIdentifier: "pumping cell")!
+            let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: LabelScrollView.height))
+            if !isLoading {
+                view.label.text = "Pumping".localized()
+                view.setupData()
             }
-            
-            return cell!
+            cell.contentView.addSubview(view)
+            return cell
         }
         else if indexPath.section == 1 {
-            var cell = tableView.dequeueReusableCell(withIdentifier: "pumping cell")
-            if cell == nil {
-                cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
-                let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
+            let cell = tableView.dequeueReusableCell(withIdentifier: "popular cell")!
+            let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
+            if !isLoading {
                 label.text = "Popular".localized()
-                label.textColor = .label
-                label.font = UIFont.appTitle
-                cell!.contentView.addSubview(label)
             }
-            return cell!
+            label.isSkeletonable = true
+            label.textColor = .label
+            label.numberOfLines = 1
+            label.font = UIFont.appTitle
+            cell.contentView.addSubview(label)
+            return cell
         }
         else {
             let cell = tableView.dequeueReusableCell(withIdentifier: "token cell", for: indexPath) as! TokenCell

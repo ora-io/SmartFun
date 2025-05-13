@@ -55,6 +55,7 @@ struct TokenItem: Decodable {
     let address: String
     let name: String
     let symbol: String
+    let avatar: String?
     let ticker: String
     let total_supply: String?
     let token_decimal: Int?

@@ -15,7 +15,8 @@ class TotalAssetView: UIView {
     lazy var label1: UILabel = {
         let label = UILabel()
         label.textColor = .label
-        label.text = "Total Value".localized()
+//        label.text = "Total Value".localized()
+        label.isSkeletonable = true
         return label
     }()
     
@@ -23,7 +24,8 @@ class TotalAssetView: UIView {
         let label = UILabel()
         label.textColor = .label
         label.font = UIFont.appFont(size: 30, weight: .semibold)
-        label.text = "$123,000,245"
+//        label.text = "$123,000,245"
+        label.isSkeletonable = true
         return label
     }()
     
@@ -50,6 +52,7 @@ class TotalAssetView: UIView {
     
     private func commonInit() {
         backgroundColor = .systemBackground
+        self.isSkeletonable = true
         self.addSubview(label1)
         self.addSubview(label2)
         

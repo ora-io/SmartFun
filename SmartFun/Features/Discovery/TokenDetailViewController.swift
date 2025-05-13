@@ -7,7 +7,6 @@
 
 import UIKit
 import LightweightCharts
-import SkeletonView
 
 class TokenDetailViewController: SFBaseViewController {
     

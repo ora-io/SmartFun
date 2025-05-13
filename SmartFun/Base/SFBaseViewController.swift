@@ -9,6 +9,7 @@ import UIKit
 import Localize_Swift
 import SnapKit
 import Toast
+import SkeletonView
 
 class SFBaseViewController: UIViewController, UIGestureRecognizerDelegate {
     override func viewDidLoad() {

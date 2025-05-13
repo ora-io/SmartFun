@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import Kingfisher
 
 class TokenCell: UITableViewCell {
     
@@ -15,24 +16,29 @@ class TokenCell: UITableViewCell {
         let iv = UIImageView()
         iv.layer.masksToBounds = true
         iv.layer.cornerRadius = 44 / 2
-        iv.backgroundColor = .red
+//        iv.backgroundColor = .red
+        iv.isSkeletonable = true
         return iv
     }()
     
     var nameLabel: UILabel = {
         let label = UILabel()
         label.textColor = .label
-        label.text = "Fartcoin"
+//        label.text = "Fartcoin"
         label.font = UIFont.appFont(size: 16, weight: .semibold)
+        label.isSkeletonable = true
+        label.numberOfLines = 1
         return label
     }()
     
     var captionLabel: UILabel = {
         let label = UILabel()
         label.textColor = .label
-        label.text = "$1.2B MKT CAP"
+//        label.text = "$1.2B MKT CAP"
         label.font = UIFont.appCaption
         label.textColor = .secondaryLabel
+        label.numberOfLines = 1
+        label.isSkeletonable = true
         return label
     }()
     
@@ -40,8 +46,10 @@ class TokenCell: UITableViewCell {
         let label = UILabel()
         label.textColor = .label
         label.font = UIFont.appFont(size: 16, weight: .semibold)
-        label.text = "▲ $1.20"
+//        label.text = "▲ $1.20"
         label.textAlignment = .right
+        label.numberOfLines = 1
+        label.isSkeletonable = true
         return label
     }()
     
@@ -49,15 +57,18 @@ class TokenCell: UITableViewCell {
         let label = UILabel()
         label.textColor = .label
         label.font = UIFont.appFont(size: 13)
-        label.text = "15.73%"
+//        label.text = "15.73%"
         label.textAlignment = .right
+        label.numberOfLines = 1
+        label.isSkeletonable = true
         return label
     }()
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         self.backgroundColor = .systemBackground
-        
+        self.isSkeletonable = true
+        contentView.isSkeletonable = true
         contentView.addSubview(avatarIV)
         contentView.addSubview(nameLabel)
         contentView.addSubview(captionLabel)
@@ -98,6 +109,14 @@ class TokenCell: UITableViewCell {
             make.width.equalTo(150)
             make.height.equalTo(20)
         }
+        layoutIfNeeded()
+        self.contentView.layoutIfNeeded()
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        self.contentView.layoutIfNeeded()
+        print("Skeleton height: \(self.frame.height), contentView: \(contentView.frame.height)")
     }
     
     func updateCell(_ token: TokenItem) {
@@ -107,6 +126,26 @@ class TokenCell: UITableViewCell {
         }
         if let price = token.coin_price_usd {
             rightLabel1.text = "$\(price)"
+        }
+        if let tmp = token.avatar {
+            if let url = URL(string: "https://smart.mypinata.cloud/ipfs/\(tmp)?pinataGatewayToken=-3UjgcRscBvtJHj1QIgF5I9WVm9BUEkzkf8iEYhszpQuTDWVNt3Ov-bwkyWbQMpj") {
+                var request = URLRequest(url: url)
+                avatarIV.kf.setImage(with: url) { result in
+                    switch result {
+                    case .failure(let err):
+                        print("downlaod image failed: \(err.localizedDescription)")
+                    case .success(let img):
+                        print()
+                    }
+               
+                }
+            }
+            else {
+                avatarIV.image = nil
+            }
+        }
+        else {
+            avatarIV.image = nil
         }
     }
     

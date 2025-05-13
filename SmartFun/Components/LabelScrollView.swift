@@ -14,8 +14,9 @@ class LabelScrollView: UIView {
     var label: UILabel = {
         let l = UILabel()
         l.textColor = .label
-        l.text = "Pumping"
         l.font = UIFont.appTitle
+        l.numberOfLines = 1
+        l.isSkeletonable = true
         return l
     }()
     
@@ -23,12 +24,14 @@ class LabelScrollView: UIView {
         let sc = UIScrollView()
         sc.showsVerticalScrollIndicator = false
         sc.showsHorizontalScrollIndicator = false
+        sc.isSkeletonable = true
         return sc
     }()
     
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .systemBackground
+        self.isSkeletonable = true
         self.addBottomLine()
         
         self.addSubview(label)
@@ -48,8 +51,6 @@ class LabelScrollView: UIView {
             make.bottom.equalToSuperview()
             make.height.equalTo(LabelScrollView.height - 20 - 30)
         }
-        
-        setupData()
     }
     
     func setupData() {
