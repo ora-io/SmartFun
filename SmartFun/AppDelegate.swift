@@ -20,7 +20,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         IQKeyboardManager.shared.isEnabled = true
         
         // init Privy.io
-//        PrivyManager.shared.initPrivy()
+        PrivyManager.shared.initPrivy()
         
         
         return true

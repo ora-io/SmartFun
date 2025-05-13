@@ -98,7 +98,7 @@ class TokenDetailViewController: SFBaseViewController {
         self.priceLabel.text = "$\(self.currentToken.coin_price_usd ?? "")"
         self.changeLabel.text = "0.001% - mock data"
         
-        TokenManager.shared.fetchTokenDetail(currentToken.address)
+//        TokenManager.shared.fetchTokenDetail(currentToken.address)
     }
     
     override func viewDidLayoutSubviews() {

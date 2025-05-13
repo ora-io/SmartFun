@@ -18,10 +18,22 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
         guard let scene = (scene as? UIWindowScene) else { return }
         
-        let window = UIWindow(windowScene: scene)
-        window.rootViewController = UINavigationController(rootViewController: LoginViewController()) // ✅ 设置你的主页面
-        self.window = window
-        window.makeKeyAndVisible()
+        Task {
+            await PrivyManager.shared.awaitReady()
+            print("Privy SDK is ready!")
+            
+            let rootVC: UIViewController
+            if case .authenticated(let privyUser) = PrivyManager.shared.authState {
+                rootVC = MainTabViewController()
+            } else {
+                rootVC = LoginViewController()
+            }
+            
+            let window = UIWindow(windowScene: scene)
+            window.rootViewController = UINavigationController(rootViewController: rootVC)
+            self.window = window
+            window.makeKeyAndVisible()
+        }
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

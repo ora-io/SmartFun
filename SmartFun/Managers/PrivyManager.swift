@@ -11,7 +11,7 @@ import PrivySDK
 final class PrivyManager {
     
     static let shared = PrivyManager()
-    private var privy: Any!
+    private var privy: Privy!
     
     private init() {}
     
@@ -24,8 +24,17 @@ final class PrivyManager {
 #endif
         
         let config = PrivyConfig(appId: "cm982zto600a7jp0l8xaamuw3",
-                                 appClientId: "client-WY5iji5t5ivA6Rg2Z6zt7v8Pn27Egzcph9ZFn8xe1G617",
+                                 appClientId: "client-WY5iji5t5ivA6Rg2Z6zt7v8Pn27Egzcph9gnNf3KLsiXb",
                                  loggingConfig: logConf)
         privy = PrivySdk.initialize(config: config)
+    }
+    
+    func awaitReady() async {
+        await privy.awaitReady()
+        print()
+    }
+
+    var authState: AuthState {
+        return privy.authState
     }
 }
