@@ -10,6 +10,11 @@ import UIKit
 class SearchResultsViewController: SFBaseViewController {
     
     private lazy var searchBar = CustomSearchBar()
+    private var results = Array<TokenItem>()
+    private var bLoading = false
+    
+    private var searchTask: DispatchWorkItem?
+    private var latestSearchToken: UUID?
     
     private lazy var tableView: UITableView = {
         let tv = UITableView()
@@ -55,6 +60,46 @@ class SearchResultsViewController: SFBaseViewController {
         super.updateLocalizedText()
         searchBar.textField.placeholder = "Search token name or address".localized()
     }
+    
+    // MARK: -
+    private func debounceSearch(keyword: String) {
+        // 取消前一个任务
+        searchTask?.cancel()
+
+        let token = UUID()
+        latestSearchToken = token
+
+        // 延迟执行新任务
+        let task = DispatchWorkItem { [weak self] in
+            self?.performSearch(keyword, token: token)
+        }
+
+        searchTask = task
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: task)
+    }
+    
+    private func performSearch(_ keyword: String, token: UUID) {
+        print("开始搜索：\(keyword)")
+        // 模拟异步网络搜索
+        TokenManager.shared.searchByName(keyword) { [weak self] results, error in
+            guard let self = self else { return }
+            DispatchQueue.main.async {
+                if token == self.latestSearchToken {
+                    if error != nil {
+                        self.view.makeToast(error?.localizedDescription)
+                    }
+                    else {
+                        if let items = results?.items {
+                            self.results = items
+                        }
+                        self.tableView.reloadData()
+                    }
+                } else {
+                    print("忽略过时的结果：\(keyword)")
+                }
+            }
+        }
+    }
 }
 
 extension SearchResultsViewController: UITextFieldDelegate {
@@ -65,7 +110,7 @@ extension SearchResultsViewController: UITextFieldDelegate {
         // 执行搜索逻辑
         let query = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !query.isEmpty {
-            performSearch(query)
+            
         }
         return true
     }
@@ -78,10 +123,20 @@ extension SearchResultsViewController: UITextFieldDelegate {
         // 用户点击清除按钮时触发
         return true
     }
-        
-    private func performSearch(_ keyword: String) {
-        print("搜索关键词：\(keyword)")
-        // TODO: 你可以在这里更新数据源并刷新 tableView
+    
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        let currentText = textField.text ?? ""
+        if let stringRange = Range(range, in: currentText) {
+            let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+            print("当前输入内容：\(updatedText)")
+            if !updatedText.isEmpty {
+                self.debounceSearch(keyword: updatedText)
+            } else {
+                self.results = Array<TokenItem>()
+                self.tableView.reloadData()
+            }
+        }
+        return true
     }
 }
 
@@ -91,7 +146,7 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return section == 0 ? 1 : 10
+        return section == 0 ? 1 : results.count
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
@@ -112,7 +167,10 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
             return cell!
         }
         else {
-            let cell = tableView.dequeueReusableCell(withIdentifier: "result token cell", for: indexPath)
+            let cell = tableView.dequeueReusableCell(withIdentifier: "result token cell", for: indexPath) as! TokenCell
+            if indexPath.row < self.results.count {
+                cell.updateCell(self.results[indexPath.row])
+            }
             return cell
         }
     }

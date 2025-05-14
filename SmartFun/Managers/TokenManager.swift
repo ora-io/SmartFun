@@ -37,6 +37,17 @@ class TokenManager {
             }
         }
     }
+    
+    func searchByName(_ name: String, completion: @escaping (TokenListData?, Error?) -> Void) {
+        NetworkManager.shared.request(.searchToken(keyword: name), type: ResponseObj<TokenListData>.self) { result in
+            switch result {
+            case .success(let response):
+                completion(response.data, nil)
+            case .failure(let error):
+                completion(nil, error)
+            }
+        }
+    }
 }
 
 

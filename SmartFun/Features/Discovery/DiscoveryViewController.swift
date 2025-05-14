@@ -74,9 +74,8 @@ class DiscoveryViewController: SFBaseViewController {
         view.addSubview(navBar)
         navBar.backgroundColor = .systemBackground
         navBar.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
-            make.left.equalToSuperview()
-            make.right.equalToSuperview()
+            make.top.equalTo(view.safeAreaLayoutGuide)
+            make.left.right.equalToSuperview()
             make.height.equalTo(UIConstants.navBarHeight)
         }
         navBar.onSearchBarTapped = {

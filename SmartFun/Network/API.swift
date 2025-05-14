@@ -11,6 +11,7 @@ import Alamofire
 enum API {
     case getTokenDetail(address: String, chainId: Int = 8453)
     case getTokenList(page: Int, pageSize: Int)
+    case searchToken(keyword: String)
     
     var path: String {
         switch self {
@@ -18,13 +19,14 @@ enum API {
             return "/coin/\(address)"
         case .getTokenList:
             return "/coin"
+        case .searchToken(let keyword):
+            return "/coin"
         }
     }
     
     var method: HTTPMethod {
         switch self {
-        case .getTokenDetail: return .get
-        case .getTokenList: return .get
+        case .getTokenDetail, .getTokenList, .searchToken: return .get
         }
     }
     
@@ -34,8 +36,8 @@ enum API {
             return ["page": page, "page_size": pageSize]
         case .getTokenDetail(let address, let chainId):
             return ["address": address, "chain_id": chainId]
-//        default:
-//            return nil
+        case .searchToken(let keyword):
+            return ["search": keyword]
         }
     }
     

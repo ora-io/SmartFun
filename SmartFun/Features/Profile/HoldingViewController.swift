@@ -36,37 +36,37 @@ class HoldingViewController: SFBaseViewController {
 //        }
         
   
-        if let user = PrivyManager.shared.privyUser {
-            if let walletAddr = PrivyManager.shared.embeddedWalletAddress() {
-                
-                // 先单独查ETH
-                TokenAssetService.shared.fetchRawTokenBalances(for: walletAddr, bETH: true) { [weak self] result in
-                    guard let self = self else { return }
-                    switch result {
-                    case .success(let obj):
-                        self.holdingAssets.append(obj[0])
-                        
-                        // 再查其他合约
-                        TokenAssetService.shared.fetchRawTokenBalances(for: walletAddr, bETH: false) { [weak self] result in
-                            guard let self = self else { return }
-                            switch result {
-                            case .success(let obj):
-                                for tmp in obj {
-                                    self.holdingAssets.append(tmp)
-                                }
-                                print(self.holdingAssets)
-                                
-                            case .failure(let error):
-                                self.view.makeToast(error.localizedDescription)
-                            }
-                        }
-                        
-                    case .failure(let error):
-                        self.view.makeToast(error.localizedDescription)
-                    }
-                }
-            }
-        }
+//        if let user = PrivyManager.shared.privyUser {
+//            if let walletAddr = PrivyManager.shared.embeddedWalletAddress() {
+//                
+//                // 先单独查ETH
+//                TokenAssetService.shared.fetchRawTokenBalances(for: walletAddr, bETH: true) { [weak self] result in
+//                    guard let self = self else { return }
+//                    switch result {
+//                    case .success(let obj):
+//                        self.holdingAssets.append(obj[0])
+//                        
+//                        // 再查其他合约
+//                        TokenAssetService.shared.fetchRawTokenBalances(for: walletAddr, bETH: false) { [weak self] result in
+//                            guard let self = self else { return }
+//                            switch result {
+//                            case .success(let obj):
+//                                for tmp in obj {
+//                                    self.holdingAssets.append(tmp)
+//                                }
+//                                print(self.holdingAssets)
+//                                
+//                            case .failure(let error):
+//                                self.view.makeToast(error.localizedDescription)
+//                            }
+//                        }
+//                        
+//                    case .failure(let error):
+//                        self.view.makeToast(error.localizedDescription)
+//                    }
+//                }
+//            }
+//        }
         
         
     }
