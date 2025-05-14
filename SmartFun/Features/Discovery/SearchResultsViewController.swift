@@ -30,6 +30,8 @@ class SearchResultsViewController: SFBaseViewController {
     }
     private var bLoading = false
     
+    private var bShowRecent = false
+    
     /// 搜索结果
     private lazy var resultTableView: UITableView = {
         let tv = UITableView()
@@ -206,55 +208,90 @@ extension SearchResultsViewController: UITextFieldDelegate {
 
 extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSource {
     func numberOfSections(in tableView: UITableView) -> Int {
-        if tableView == self.recTableView { return 3 }
+        if tableView == self.recTableView {
+            return bShowRecent ? 3 : 2
+        }
         return 1
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         if tableView == self.recTableView {
-            return section == 2 ? recList.count : 1
+            if bShowRecent { return section == 2 ? recList.count : 1 }
+            return section == 0 ? 1 : recList.count
         }
         return resultList.count
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         if tableView == self.recTableView {
-            if indexPath.section == 0 { return LabelScrollView.height }
-            else if indexPath.section == 1 { return 50 }
-            else { return TokenCell.height }
+            if bShowRecent {
+                if indexPath.section == 0 { return LabelScrollView.height }
+                else if indexPath.section == 1 { return 50 }
+                else { return TokenCell.height }
+            }
+            else {
+                return indexPath.section == 0 ? 50 : TokenCell.height
+            }
         }
         return TokenCell.height
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if tableView == self.recTableView {
-            if indexPath.section == 0 {
-                let cell = tableView.dequeueReusableCell(withIdentifier: "history cell")!
-                let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: LabelScrollView.height))
-                view.label.text = "Recents".localized()
-                cell.contentView.addSubview(view)
-                return cell
-            }
-            else if indexPath.section == 1 {
-                let cell = tableView.dequeueReusableCell(withIdentifier: "top traded cell")!
-                let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
-                if !bLoading {
-                    label.text = "Top Traded".localized()
+            
+            if bShowRecent {
+                if indexPath.section == 0 {
+                    let cell = tableView.dequeueReusableCell(withIdentifier: "history cell")!
+                    let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: LabelScrollView.height))
+                    view.label.text = "Recents".localized()
+                    cell.contentView.addSubview(view)
+                    return cell
                 }
-                label.isSkeletonable = true
-                label.textColor = .label
-                label.numberOfLines = 1
-                label.font = UIFont.appTitle
-                cell.contentView.addSubview(label)
-                return cell
+                else if indexPath.section == 1 {
+                    let cell = tableView.dequeueReusableCell(withIdentifier: "top traded cell")!
+                    let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
+                    if !bLoading {
+                        label.text = "Top Traded".localized()
+                    }
+                    label.isSkeletonable = true
+                    label.textColor = .label
+                    label.numberOfLines = 1
+                    label.font = UIFont.appTitle
+                    cell.contentView.addSubview(label)
+                    return cell
+                }
+                else {
+                    let cell = tableView.dequeueReusableCell(withIdentifier: "rec token cell", for: indexPath) as! TokenCell
+                    if indexPath.row < self.recList.count {
+                        cell.updateCell(self.recList[indexPath.row])
+                    }
+                    return cell
+                }
             }
+            
             else {
-                let cell = tableView.dequeueReusableCell(withIdentifier: "rec token cell", for: indexPath) as! TokenCell
-                if indexPath.row < self.recList.count {
-                    cell.updateCell(self.recList[indexPath.row])
+                if indexPath.section == 0 {
+                    let cell = tableView.dequeueReusableCell(withIdentifier: "top traded cell")!
+                    let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
+                    if !bLoading {
+                        label.text = "Top Traded".localized()
+                    }
+                    label.isSkeletonable = true
+                    label.textColor = .label
+                    label.numberOfLines = 1
+                    label.font = UIFont.appTitle
+                    cell.contentView.addSubview(label)
+                    return cell
                 }
-                return cell
+                else {
+                    let cell = tableView.dequeueReusableCell(withIdentifier: "rec token cell", for: indexPath) as! TokenCell
+                    if indexPath.row < self.recList.count {
+                        cell.updateCell(self.recList[indexPath.row])
+                    }
+                    return cell
+                }
             }
+            
         }
         else {
             let cell = tableView.dequeueReusableCell(withIdentifier: "result token cell", for: indexPath) as! TokenCell
