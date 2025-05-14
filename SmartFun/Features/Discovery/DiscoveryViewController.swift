@@ -13,6 +13,8 @@ class DiscoveryViewController: SFBaseViewController {
     private let navBar = AppNavigationBar(type: .search)
     private var assetHeader: TotalAssetView!
     private var tokenList = Array<TokenItem>()
+    /// 顶部的推荐列表
+    private var recTokenList = Array<TokenItem>()
     
     private var currentPage = 1
     private var pageSize = 10
@@ -31,25 +33,25 @@ class DiscoveryViewController: SFBaseViewController {
         v.backgroundColor = .systemBackground
         v.showsHorizontalScrollIndicator = false
         v.showsVerticalScrollIndicator = false
-        v.isSkeletonable = true
         v.register(UITableViewCell.self, forCellReuseIdentifier: "pumping cell")
         v.register(UITableViewCell.self, forCellReuseIdentifier: "popular cell")
         v.register(TokenCell.self, forCellReuseIdentifier: "token cell")
-        
+        v.delegate = self
+        v.dataSource = self
+        v.isHidden = true
+        v.isSkeletonable = true
         return v
     }()
 
     override func viewDidLoad() {
         super.viewDidLoad()
         isLoading = true
-        tableView.delegate = self
-        tableView.dataSource = self
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             self.tableView.showAnimatedGradientSkeleton()
+            self.tableView.isHidden = false
             TokenManager.shared.fetchTokenList(page: self.currentPage, pageSize: self.pageSize)  { [weak self] data, error in
                 guard let self = self else { return }
-                self.isLoading = false
-                self.tableView.hideSkeleton()
+                
                 if error != nil {
                     self.view.makeToast(error?.localizedDescription)
                 }
@@ -57,12 +59,26 @@ class DiscoveryViewController: SFBaseViewController {
                     guard let list = data?.items else { return }
                     self.tokenList = list
                     tableView.refreshControl = refreshControl
-                    
-                    // temp
-                    assetHeader.label1.text = "Total Value".localized()
-                    assetHeader.label2.text = "$123,000,245"
-                    
-                    self.tableView.reloadData()
+                     
+                    // 继续请求顶部的推荐列表
+                    TokenManager.shared.fetchRecList(pageSize: 5, recType: .marketcap) { data, error in
+                        // remove loading effect
+                        self.isLoading = false
+                        self.tableView.hideSkeleton()
+                        
+                        // temp
+                        self.assetHeader.label1.text = "Total Value".localized()
+                        self.assetHeader.label2.text = "$123,000,245"
+                        
+                        if error != nil {
+                            self.view.makeToast(error?.localizedDescription)
+                        }
+                        else {
+                            guard let list = data?.items else { return }
+                            self.recTokenList = list
+                        }
+                        self.tableView.reloadData()
+                    }
                 }
             }
         }
@@ -144,20 +160,6 @@ class DiscoveryViewController: SFBaseViewController {
             self.tableView.reloadData()
         }
     }
-    
-    // MARK: - web3
-    private func fetchAsset() {
-        //0x0629F68B96248931E5dB692d0F0CEC2db5d954dE  - metamask
-        //0x654b18992E5d286F2A6Dce2389e849FeC420502c  - privy
-        TokenAssetService.shared.fetchRawTokenBalances(for: "0x0629F68B96248931E5dB692d0F0CEC2db5d954dE") { result in
-            switch result {
-            case .failure(let error):
-                print(error.localizedDescription)
-            case .success(let obj):
-                print(obj)
-            }
-        }
-    }
 }
 
 extension DiscoveryViewController: SkeletonTableViewDataSource {
@@ -198,17 +200,17 @@ extension DiscoveryViewController: SkeletonTableViewDataSource {
 
 extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        if indexPath.section == 0 {
+        if indexPath.section == 0 {    // 推荐列表
             let cell = tableView.dequeueReusableCell(withIdentifier: "pumping cell")!
             let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: LabelScrollView.height))
             if !isLoading {
-                view.label.text = "Pumping".localized()
-                view.setupData()
+                view.label.text = "Top Market Caps".localized()
+                view.setupData(self.recTokenList)
             }
             cell.contentView.addSubview(view)
             return cell
         }
-        else if indexPath.section == 1 {
+        else if indexPath.section == 1 {    // 显示 Title 的 Label
             let cell = tableView.dequeueReusableCell(withIdentifier: "popular cell")!
             let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
             if !isLoading {

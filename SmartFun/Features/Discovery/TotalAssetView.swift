@@ -32,6 +32,7 @@ class TotalAssetView: UIView {
     private lazy var line: UIView = {
         let v = UIView()
         v.backgroundColor = UIConstants.seperatorLineColor
+        v.isSkeletonable = true
         return v
     }()
     

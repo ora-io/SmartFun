@@ -63,11 +63,12 @@ class LabelScrollView: UIView {
         }
     }
     
-    func setupData() {
+    func setupData(_ list: [TokenItem]) {
         var offx = 0.0
         let offy = (LabelScrollView.height - 20 - 30 - PumpingTokenView.height) / 2
-        for i in 0...10 {
+        for token in list {
             let v = PumpingTokenView(frame: CGRect(x: offx, y: offy, width: PumpingTokenView.width, height: PumpingTokenView.height))
+            v.setupTokenData(token)
             scrollView.addSubview(v)
             offx += PumpingTokenView.width + 10.0
         }

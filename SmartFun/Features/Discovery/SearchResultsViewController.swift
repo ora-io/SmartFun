@@ -77,11 +77,6 @@ class SearchResultsViewController: SFBaseViewController {
         }
     }
     
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        self.navigationController?.setNavigationBarHidden(true, animated: false)
-    }
-    
     override func setupViews() {
         super.setupViews()
         
@@ -97,8 +92,6 @@ class SearchResultsViewController: SFBaseViewController {
         }
         
         //
-//        resultTableView.delegate = self
-//        resultTableView.dataSource = self
         view.addSubview(resultTableView)
         resultTableView.snp.makeConstraints { make in
             make.top.equalTo(searchBar.snp.bottom)
@@ -333,7 +326,7 @@ extension SearchResultsViewController: SkeletonTableViewDataSource {
             if indexPath.section == 0 {
                 let cell = UITableViewCell.init(style: .default, reuseIdentifier: "history cell")
                 cell.isSkeletonable = true
-                let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: LabelScrollView.height), bShowBottomLine: false)
+                let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: 50), bShowBottomLine: false)
                 cell.contentView.addSubview(view)
                 return cell
             }
@@ -351,7 +344,7 @@ extension SearchResultsViewController: SkeletonTableViewDataSource {
             }
         }
     }
-    
+
     func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
         return bSearchMode ? "result token cell" : "rec token cell"
     }
