@@ -6,28 +6,78 @@
 //
 
 import UIKit
+import SkeletonView
 
 class SearchResultsViewController: SFBaseViewController {
     
     private lazy var searchBar = CustomSearchBar()
-    private var results = Array<TokenItem>()
-    private var bLoading = false
+    
+    private var resultList = Array<TokenItem>()
+    private var recList = Array<TokenItem>()
     
     private var searchTask: DispatchWorkItem?
     private var latestSearchToken: UUID?
     
-    private lazy var tableView: UITableView = {
+    /// 区分使用哪个tableview
+    private lazy var bSearchMode: Bool = false {
+        didSet {
+            self.resultTableView.isHidden = !bSearchMode
+            self.recTableView.isHidden = bSearchMode
+            
+            self.recTableView.reloadData()
+            self.resultTableView.reloadData()
+        }
+    }
+    private var bLoading = false
+    
+    /// 搜索结果
+    private lazy var resultTableView: UITableView = {
         let tv = UITableView()
         tv.showsVerticalScrollIndicator = false
         tv.delegate = self
         tv.dataSource = self
         tv.separatorStyle = .none
+        tv.isSkeletonable = true
         tv.register(TokenCell.self, forCellReuseIdentifier: "result token cell")
+        return tv
+    }()
+    
+    /// 默认tableview：2个section，recent & top traded
+    private lazy var recTableView: UITableView = {
+        let tv = UITableView()
+        tv.showsVerticalScrollIndicator = false
+        tv.separatorStyle = .none
+        tv.delegate = self
+        tv.dataSource = self
+        tv.isSkeletonable = true
+        tv.register(UITableViewCell.self, forCellReuseIdentifier: "history cell")
+        tv.register(UITableViewCell.self, forCellReuseIdentifier: "top traded cell")
+        tv.register(TokenCell.self, forCellReuseIdentifier: "rec token cell")
         return tv
     }()
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        bLoading = true
+        self.recTableView.showAnimatedGradientSkeleton()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            TokenManager.shared.fetchRecList(recType: .topTraded) { [weak self] result, error in
+                guard let self = self else { return }
+                self.recTableView.hideSkeleton()
+                self.bLoading = false
+                
+                if let items = result?.items {
+                    self.recList = items
+                    self.recTableView.reloadData()
+                }
+            }
+        }
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        self.navigationController?.setNavigationBarHidden(true, animated: false)
     }
     
     override func setupViews() {
@@ -45,15 +95,24 @@ class SearchResultsViewController: SFBaseViewController {
         }
         
         //
-        view.addSubview(tableView)
-        tableView.snp.makeConstraints { make in
+//        resultTableView.delegate = self
+//        resultTableView.dataSource = self
+        view.addSubview(resultTableView)
+        resultTableView.snp.makeConstraints { make in
             make.top.equalTo(searchBar.snp.bottom)
-            make.left.right.equalToSuperview()
-            make.bottom.equalToSuperview()
+            make.left.right.bottom.equalToSuperview()
+        }
+        
+        view.addSubview(recTableView)
+        recTableView.snp.makeConstraints { make in
+            make.top.equalTo(searchBar.snp.bottom)
+            make.left.right.bottom.equalToSuperview()
         }
         
         self.addDismissKeyboard()
         searchBar.textField.becomeFirstResponder()
+        
+        self.bSearchMode = false
     }
     
     override func updateLocalizedText() {
@@ -79,20 +138,23 @@ class SearchResultsViewController: SFBaseViewController {
     }
     
     private func performSearch(_ keyword: String, token: UUID) {
-        print("开始搜索：\(keyword)")
-        // 模拟异步网络搜索
+        
+        self.resultTableView.showAnimatedGradientSkeleton()
+        
         TokenManager.shared.searchByName(keyword) { [weak self] results, error in
             guard let self = self else { return }
             DispatchQueue.main.async {
+                self.resultTableView.hideSkeleton()
+                
                 if token == self.latestSearchToken {
                     if error != nil {
                         self.view.makeToast(error?.localizedDescription)
                     }
                     else {
                         if let items = results?.items {
-                            self.results = items
+                            self.resultList = items
                         }
-                        self.tableView.reloadData()
+                        self.resultTableView.reloadData()
                     }
                 } else {
                     print("忽略过时的结果：\(keyword)")
@@ -130,10 +192,12 @@ extension SearchResultsViewController: UITextFieldDelegate {
             let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
             print("当前输入内容：\(updatedText)")
             if !updatedText.isEmpty {
+                self.bSearchMode = true
                 self.debounceSearch(keyword: updatedText)
             } else {
-                self.results = Array<TokenItem>()
-                self.tableView.reloadData()
+                self.bSearchMode = false
+                self.resultList = Array<TokenItem>()
+                self.resultTableView.reloadData()
             }
         }
         return true
@@ -142,34 +206,60 @@ extension SearchResultsViewController: UITextFieldDelegate {
 
 extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSource {
     func numberOfSections(in tableView: UITableView) -> Int {
-        return 2
+        if tableView == self.recTableView { return 3 }
+        return 1
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return section == 0 ? 1 : results.count
+        if tableView == self.recTableView {
+            return section == 2 ? recList.count : 1
+        }
+        return resultList.count
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if indexPath.section == 0 { return LabelScrollView.height }
-        else { return TokenCell.height }
+        if tableView == self.recTableView {
+            if indexPath.section == 0 { return LabelScrollView.height }
+            else if indexPath.section == 1 { return 50 }
+            else { return TokenCell.height }
+        }
+        return TokenCell.height
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        if indexPath.section == 0 {
-            var cell = tableView.dequeueReusableCell(withIdentifier: "history cell")
-            if cell == nil {
-                cell = UITableViewCell.init(style: .default, reuseIdentifier: "history cell")
+        if tableView == self.recTableView {
+            if indexPath.section == 0 {
+                var cell = tableView.dequeueReusableCell(withIdentifier: "history cell")!
                 let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: LabelScrollView.height))
-                view.label.text = "Recents"
-                cell!.contentView.addSubview(view)
+                view.label.text = "Recents".localized()
+                cell.contentView.addSubview(view)
+                return cell
             }
-            
-            return cell!
+            else if indexPath.section == 1 {
+                let cell = tableView.dequeueReusableCell(withIdentifier: "top traded cell")!
+                let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
+                if !bLoading {
+                    label.text = "Top Traded".localized()
+                }
+                label.isSkeletonable = true
+                label.textColor = .label
+                label.numberOfLines = 1
+                label.font = UIFont.appTitle
+                cell.contentView.addSubview(label)
+                return cell
+            }
+            else {
+                let cell = tableView.dequeueReusableCell(withIdentifier: "rec token cell", for: indexPath) as! TokenCell
+                if indexPath.row < self.recList.count {
+                    cell.updateCell(self.recList[indexPath.row])
+                }
+                return cell
+            }
         }
         else {
             let cell = tableView.dequeueReusableCell(withIdentifier: "result token cell", for: indexPath) as! TokenCell
-            if indexPath.row < self.results.count {
-                cell.updateCell(self.results[indexPath.row])
+            if indexPath.row < self.resultList.count {
+                cell.updateCell(self.resultList[indexPath.row])
             }
             return cell
         }
@@ -184,5 +274,48 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
     
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         view.endEditing(true)
+    }
+}
+
+extension SearchResultsViewController: SkeletonTableViewDataSource {
+    func numSections(in collectionSkeletonView: UITableView) -> Int {
+        return self.bSearchMode ? 1 : 3
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        if self.bSearchMode { return 10 }
+        return section == 2 ? 10 : 1
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UITableView, skeletonCellForRowAt indexPath: IndexPath) -> UITableViewCell? {
+        if bSearchMode {
+            let cell = resultTableView.dequeueReusableCell(withIdentifier: "result token cell", for: indexPath)
+            return cell
+        }
+        else {
+            if indexPath.section == 0 {
+                let cell = UITableViewCell.init(style: .default, reuseIdentifier: "history cell")
+                cell.isSkeletonable = true
+                let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: LabelScrollView.height), bShowBottomLine: false)
+                cell.contentView.addSubview(view)
+                return cell
+            }
+            else if indexPath.section == 1 {
+                let cell = UITableViewCell.init(style: .default, reuseIdentifier: "top traded cell")
+                cell.isSkeletonable = true
+                let label = UILabel(frame: CGRect(x: UIConstants.marginLeft, y: 20, width: 200, height: 30))
+                label.isSkeletonable = true
+                cell.contentView.addSubview(label)
+                return cell
+            }
+            else {
+                let cell = recTableView.dequeueReusableCell(withIdentifier: "rec token cell", for: indexPath)
+                return cell
+            }
+        }
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
+        return bSearchMode ? "result token cell" : "rec token cell"
     }
 }

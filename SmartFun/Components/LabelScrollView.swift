@@ -30,9 +30,19 @@ class LabelScrollView: UIView {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
+        self.commonInit(bShowLine: false)
+    }
+    
+    init(frame: CGRect, bShowBottomLine: Bool) {
+        super.init(frame: frame)
+        self.commonInit(bShowLine: true)
+    }
+    
+    private func commonInit(bShowLine: Bool) {
         backgroundColor = .systemBackground
         self.isSkeletonable = true
-        self.addBottomLine()
+        
+        if bShowLine { self.addBottomLine() }
         
         self.addSubview(label)
         self.addSubview(scrollView)

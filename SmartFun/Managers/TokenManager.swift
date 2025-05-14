@@ -12,6 +12,11 @@ class TokenManager {
     static let shared = TokenManager()
     
     private init() {}
+    
+    enum TokenRecType {
+        case marketcap
+        case topTraded
+    }
 
     ///
     func fetchTokenList(page: Int = 1, pageSize: Int = 10, completion: @escaping (TokenListData?, Error?) -> Void) {
@@ -40,6 +45,20 @@ class TokenManager {
     
     func searchByName(_ name: String, completion: @escaping (TokenListData?, Error?) -> Void) {
         NetworkManager.shared.request(.searchToken(keyword: name), type: ResponseObj<TokenListData>.self) { result in
+            switch result {
+            case .success(let response):
+                completion(response.data, nil)
+            case .failure(let error):
+                completion(nil, error)
+            }
+        }
+    }
+    
+    func fetchRecList(page: Int = 1, pageSize: Int = 10,
+                      recType: TokenManager.TokenRecType,
+                      completion: @escaping (TokenListData?, Error?) -> Void)
+    {
+        NetworkManager.shared.request(.getRecList(page: page, pageSize: pageSize, recType: recType), type: ResponseObj<TokenListData>.self) { result in
             switch result {
             case .success(let response):
                 completion(response.data, nil)

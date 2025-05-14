@@ -173,7 +173,7 @@ extension DiscoveryViewController: SkeletonTableViewDataSource {
         if indexPath.section == 0 {
             let cell = UITableViewCell.init(style: .default, reuseIdentifier: "pumping cell")
             cell.isSkeletonable = true
-            let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: LabelScrollView.height))
+            let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: LabelScrollView.height), bShowBottomLine: false)
             cell.contentView.addSubview(view)
             return cell
         } else if indexPath.section == 1 {

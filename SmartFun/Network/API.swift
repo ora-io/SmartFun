@@ -12,6 +12,7 @@ enum API {
     case getTokenDetail(address: String, chainId: Int = 8453)
     case getTokenList(page: Int, pageSize: Int)
     case searchToken(keyword: String)
+    case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
     
     var path: String {
         switch self {
@@ -21,12 +22,14 @@ enum API {
             return "/coin"
         case .searchToken(let keyword):
             return "/coin"
+        case .getRecList(_, _, _):
+            return "/coin"
         }
     }
     
     var method: HTTPMethod {
         switch self {
-        case .getTokenDetail, .getTokenList, .searchToken: return .get
+        case .getTokenDetail, .getTokenList, .searchToken, .getRecList: return .get
         }
     }
     
@@ -38,6 +41,9 @@ enum API {
             return ["address": address, "chain_id": chainId]
         case .searchToken(let keyword):
             return ["search": keyword]
+        case .getRecList(let page, let pageSize, let recType):
+            if recType == .marketcap { return ["page": page, "page_size": pageSize, "market_cap": "-1"] }
+            else { return ["page": page, "page_size": pageSize, "trade_count": "-1"] }
         }
     }
     
