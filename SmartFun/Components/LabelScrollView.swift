@@ -30,12 +30,12 @@ class LabelScrollView: UIView {
     
     override init(frame: CGRect) {
         super.init(frame: frame)
-        self.commonInit(bShowLine: false)
+        self.commonInit(bShowLine: true)
     }
     
     init(frame: CGRect, bShowBottomLine: Bool) {
         super.init(frame: frame)
-        self.commonInit(bShowLine: true)
+        self.commonInit(bShowLine: bShowBottomLine)
     }
     
     private func commonInit(bShowLine: Bool) {

@@ -229,7 +229,7 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if tableView == self.recTableView {
             if indexPath.section == 0 {
-                var cell = tableView.dequeueReusableCell(withIdentifier: "history cell")!
+                let cell = tableView.dequeueReusableCell(withIdentifier: "history cell")!
                 let view = LabelScrollView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: LabelScrollView.height))
                 view.label.text = "Recents".localized()
                 cell.contentView.addSubview(view)
