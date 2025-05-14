@@ -206,6 +206,14 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
             if !isLoading {
                 view.label.text = "Top Market Caps".localized()
                 view.setupData(self.recTokenList)
+                
+                view.onSubviewTapped = { idx in
+                    if idx < self.recTokenList.count {
+                        let dst = TokenDetailViewController()
+                        dst.currentToken = self.recTokenList[idx]
+                        self.navigationController?.pushViewController(dst, animated: true)
+                    }
+                }
             }
             cell.contentView.addSubview(view)
             return cell
