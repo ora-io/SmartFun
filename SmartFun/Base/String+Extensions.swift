@@ -23,6 +23,13 @@ extension String {
         
         return String(format: "%.\(precision)f", (result as NSDecimalNumber).doubleValue)
     }
+    
+    var isValidEmail: Bool {
+        let pattern = #"^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
+        let regex = try! NSRegularExpression(pattern: pattern, options: [])
+        let range = NSRange(location: 0, length: self.utf16.count)
+        return regex.firstMatch(in: self, range: range) != nil
+    }
 }
 
 

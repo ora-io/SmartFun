@@ -109,7 +109,7 @@ class AppNavigationBar: UIView, UISearchBarDelegate {
             addSubview(rightButton)
             
             titleLabel.snp.makeConstraints { make in
-                make.width.equalTo(120)
+                make.width.equalTo(200)
                 make.height.equalTo(40)
                 make.centerY.equalToSuperview()
                 make.centerX.equalToSuperview()

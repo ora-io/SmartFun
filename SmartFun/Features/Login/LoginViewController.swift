@@ -102,7 +102,7 @@ class LoginViewController: SFBaseViewController {
     }
     
     @objc private func toValid() {
-        let dst = ValidationViewController()
+        let dst = AuthMethodsViewController()
         self.present(dst, animated: true)
     }
 }
