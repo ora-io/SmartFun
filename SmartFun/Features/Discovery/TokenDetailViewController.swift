@@ -7,6 +7,7 @@
 
 import UIKit
 import LightweightCharts
+import WebKit
 
 class TokenDetailViewController: SFBaseViewController {
     
@@ -40,6 +41,7 @@ class TokenDetailViewController: SFBaseViewController {
     }()
     
     private lazy var chart = LightweightCharts()
+    private var webView = WKWebView()
     
     private lazy var balanceTitleLabel: UILabel = {
         let l = UILabel()
@@ -165,19 +167,29 @@ class TokenDetailViewController: SFBaseViewController {
         }
         
         // chart
-        contentView.addSubview(chart)
-        chart.isSkeletonable = true
-        setupChart()
-        chart.snp.makeConstraints { make in
+//        contentView.addSubview(chart)
+//        chart.isSkeletonable = true
+//        setupChart()
+//        chart.snp.makeConstraints { make in
+//            make.top.equalTo(changeLabel.snp.bottom).offset(gap)
+//            make.left.right.equalToSuperview().inset(0)
+//            make.height.equalTo(chart.snp.width)
+//        }
+        contentView.addSubview(webView)
+        webView.snp.makeConstraints { make in
             make.top.equalTo(changeLabel.snp.bottom).offset(gap)
-            make.left.right.equalToSuperview().inset(0)
-            make.height.equalTo(chart.snp.width)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(webView.snp.width)
+        }
+        let urlStr = "https://www.geckoterminal.com/base/pools/\(self.currentToken.address)?embed=1&info=0&swaps=0&grayscale=0&chart=1&light_chart=1"
+        if let url = URL(string: urlStr) {
+            webView.load(URLRequest(url: url))
         }
         
         // balance
         contentView.addSubview(balanceTitleLabel)
         balanceTitleLabel.snp.makeConstraints { make in
-            make.top.equalTo(chart.snp.bottom).offset(gap)
+            make.top.equalTo(webView.snp.bottom).offset(gap)
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(24)
         }
