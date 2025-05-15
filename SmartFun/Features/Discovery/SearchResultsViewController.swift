@@ -299,6 +299,22 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
         tableView.deselectRow(at: indexPath, animated: false)
         
         let dst = TokenDetailViewController()
+        if tableView == self.recTableView {
+            if indexPath.row < self.recList.count {
+                dst.currentToken = self.recList[indexPath.row]
+            } else {
+                self.view.makeToast("Out of idx")
+                return
+            }
+        } else {
+            if indexPath.row < self.resultList.count {
+                dst.currentToken = self.resultList[indexPath.row]
+            } else {
+                self.view.makeToast("Out of idx")
+                return
+            }
+        }
+        
         self.navigationController?.pushViewController(dst, animated: true)
     }
     
