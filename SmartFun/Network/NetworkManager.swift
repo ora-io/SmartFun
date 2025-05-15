@@ -15,6 +15,7 @@ class NetworkManager {
     
     /// 通用请求方法
     func request<T: Decodable>(_ api: API, type: T.Type, completion: @escaping (Result<T, AFError>) -> Void) {
+        print("requeset: \(api.url) \n \(api.parameters)")
         AF.request(api.url, method: api.method, parameters: api.parameters)
             .validate()
             .responseData { rawResponse in

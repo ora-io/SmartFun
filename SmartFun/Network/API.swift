@@ -10,7 +10,7 @@ import Alamofire
 
 enum API {
     case getTokenDetail(address: String, chainId: Int = 8453)
-    case getTokenList(page: Int, pageSize: Int)
+    case getTokenList(page: Int, pageSize: Int, creatorAddr: String?)
     case searchToken(keyword: String)
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
     case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)
@@ -38,7 +38,8 @@ enum API {
     
     var parameters: Parameters? {
         switch self {
-        case .getTokenList(let page, let pageSize):
+        case .getTokenList(let page, let pageSize, let creatorAddr):
+            if creatorAddr != nil { return ["page": page, "page_size": pageSize, "creator": creatorAddr] }
             return ["page": page, "page_size": pageSize]
         case .getTokenDetail(let address, let chainId):
             return ["address": address, "chain_id": chainId]

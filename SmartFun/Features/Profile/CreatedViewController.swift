@@ -6,11 +6,96 @@
 //
 
 import UIKit
+import SkeletonView
 
 class CreatedViewController: SFBaseViewController {
+    
+    private var myList = Array<TokenItem>()
+    
+    private lazy var tableView: UITableView = {
+        let v = UITableView()
+        v.showsVerticalScrollIndicator = false
+        v.separatorStyle = .none
+        v.delegate = self
+        v.dataSource = self
+        v.register(TokenCell.self, forCellReuseIdentifier: "token cell")
+        v.isSkeletonable = true
+        return v
+    }()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
+    }
+    
+    override func setupViews() {
         self.view.backgroundColor = .systemBackground
+        self.view.isSkeletonable = true
+        view.addSubview(tableView)
+        tableView.snp.makeConstraints { make in
+            make.edges.equalTo(view.safeAreaLayoutGuide)
+        }
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            self.tableView.showAnimatedGradientSkeleton()
+            
+            if let addr = PrivyManager.shared.embeddedWalletAddress() {
+                TokenManager.shared.fetchTokenList(pageSize: 100, creatorAddr: "0xD371D7ABDd7514cbF1C8fc06F26B73341bCCaa91") { [weak self] data, error in
+                    guard let self = self else { return }
+                    self.tableView.hideSkeleton()
+                    
+                    if error != nil {
+                        self.view.makeToast(error?.localizedDescription)
+                    } else {
+                        if let list = data?.items {
+                            self.myList = list
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+extension CreatedViewController: UITableViewDelegate, UITableViewDataSource {
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return 1
+    }
+    
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return self.myList.count
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "token cell", for: indexPath) as! TokenCell
+        if indexPath.row < self.myList.count {
+            let token = self.myList[indexPath.row]
+            cell.updateCell(token)
+        }
+        return cell
+    }
+    
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        return TokenCell.height
+    }
+}
+
+extension CreatedViewController: SkeletonTableViewDataSource {
+    
+    func numSections(in collectionSkeletonView: UITableView) -> Int {
+        return 1
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return 10
+    }
+    
+    func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
+        return "token cell"
     }
 }

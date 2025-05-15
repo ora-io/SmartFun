@@ -19,8 +19,9 @@ class TokenManager {
     }
 
     ///
-    func fetchTokenList(page: Int = 1, pageSize: Int = 10, completion: @escaping (TokenListData?, Error?) -> Void) {
-        NetworkManager.shared.request(.getTokenList(page: page, pageSize: pageSize), type: ResponseObj<TokenListData>.self) { result in
+    func fetchTokenList(page: Int = 1, pageSize: Int = 10, creatorAddr: String? = nil, completion: @escaping (TokenListData?, Error?) -> Void) {
+        NetworkManager.shared.request(.getTokenList(page: page, pageSize: pageSize, creatorAddr: creatorAddr),
+                                      type: ResponseObj<TokenListData>.self) { result in
             switch result {
             case .success(let response):
                 completion(response.data, nil)
