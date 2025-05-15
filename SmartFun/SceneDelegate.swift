@@ -22,16 +22,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             await PrivyManager.shared.awaitReady()
             print("Privy SDK is ready!")
             
-            let rootVC: UIViewController
+            let window = UIWindow(windowScene: scene)
             if case .authenticated(let session) = PrivyManager.shared.authState {
                 PrivyManager.shared.privyUser = session.user
-                rootVC = MainTabViewController()
+                window.rootViewController = MainTabViewController()
             } else {
-                rootVC = LoginViewController()
+                window.rootViewController = UINavigationController(rootViewController: LoginViewController())
             }
-            
-            let window = UIWindow(windowScene: scene)
-            window.rootViewController = UINavigationController(rootViewController: rootVC)
             self.window = window
             window.makeKeyAndVisible()
         }
