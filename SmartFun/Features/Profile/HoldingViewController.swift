@@ -80,9 +80,8 @@ class HoldingViewController: SFBaseViewController {
         super.viewWillAppear(animated)
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            self.tableView.showAnimatedGradientSkeleton()
-            
             if let addr = PrivyManager.shared.embeddedWalletAddress() {
+                self.tableView.showAnimatedGradientSkeleton()
                 TokenManager.shared.fetchTokenList(pageSize: 100, creatorAddr: "0xD371D7ABDd7514cbF1C8fc06F26B73341bCCaa91") { [weak self] data, error in
                     guard let self = self else { return }
                     self.tableView.hideSkeleton()

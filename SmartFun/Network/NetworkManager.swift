@@ -22,7 +22,7 @@ class NetworkManager {
                 if let data = rawResponse.data,
                    let jsonString = String(data: data, encoding: .utf8) {
                     #if DEBUG
-                    print("📦 Raw JSON:\n\(jsonString)")
+//                    print("📦 Raw JSON:\n\(jsonString)")
                     #endif
                 }
             }

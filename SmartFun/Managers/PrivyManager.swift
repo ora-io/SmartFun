@@ -39,6 +39,7 @@ final class PrivyManager {
     }
     
     func embeddedWalletAddress() -> String? {
+        if privyUser == nil || privy == nil { return nil }
         for account in privyUser.linkedAccounts {
             if case .embeddedWallet(let wallet) = account {
                 let walletAddress = wallet.address

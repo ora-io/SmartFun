@@ -13,7 +13,7 @@ class TokenDetailViewController: SFBaseViewController {
     
     var currentToken: TokenItem!
     
-    private lazy var navBar = AppNavigationBar(type: .justBack, title: "")
+    private lazy var navBar = AppNavigationBar(type: .back, title: "")
     private lazy var tokenHeaderView = IconTitleSubtitleView()
     private lazy var scrollView: UIScrollView = {
         let sc = UIScrollView()

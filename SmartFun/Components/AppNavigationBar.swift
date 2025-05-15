@@ -11,7 +11,7 @@ class AppNavigationBar: UIView, UISearchBarDelegate {
     
     enum BarType {
         case search
-        case justBack
+        case back
         case profile
         case presentModal    // 弹出菜单式
     }
@@ -127,7 +127,7 @@ class AppNavigationBar: UIView, UISearchBarDelegate {
                 make.right.equalToSuperview().offset(-UIConstants.marginLeft)
             }
         }
-        else if type == .justBack {
+        else if type == .back {
             addSubview(leftButton)
             leftButton.setImage(UIImage(named: "icon_back"), for: .normal)
             leftButton.snp.makeConstraints { make in
@@ -135,6 +135,17 @@ class AppNavigationBar: UIView, UISearchBarDelegate {
                 make.centerY.equalTo(self)
                 make.width.equalTo(24)
                 make.height.equalTo(24)
+            }
+            
+            addSubview(titleLabel)
+            
+            titleLabel.text = title
+            titleLabel.font = UIFont.boldSystemFont(ofSize: 18)
+            titleLabel.textAlignment = .center
+            titleLabel.snp.makeConstraints { make in
+                make.centerX.equalToSuperview()
+                make.width.equalTo(200)
+                make.top.bottom.equalToSuperview()
             }
         }
         else {

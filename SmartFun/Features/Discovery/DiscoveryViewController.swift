@@ -88,7 +88,6 @@ class DiscoveryViewController: SFBaseViewController {
         super.setupViews()
         
         view.addSubview(navBar)
-        navBar.backgroundColor = .systemBackground
         navBar.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide)
             make.left.right.equalToSuperview()
@@ -98,6 +97,10 @@ class DiscoveryViewController: SFBaseViewController {
             let dst = SearchResultsViewController()
             self.navigationController?.pushViewController(dst, animated: true)
         }
+        navBar.rightButton.addAction(UIAction { _ in
+            let dst = SettingsViewController()
+            self.navigationController?.pushViewController(dst, animated: true)
+        }, for: .touchUpInside)
         
         view.addSubview(tableView)
         tableView.snp.makeConstraints { make in
