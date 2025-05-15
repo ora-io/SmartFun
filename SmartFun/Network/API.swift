@@ -13,6 +13,7 @@ enum API {
     case getTokenList(page: Int, pageSize: Int)
     case searchToken(keyword: String)
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
+    case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)
     
     var path: String {
         switch self {
@@ -24,12 +25,14 @@ enum API {
             return "/coin"
         case .getRecList(_, _, _):
             return "/coin"
+        case .getCoinMartketHolders(_, _, _):
+            return "/coin/market/holds"
         }
     }
     
     var method: HTTPMethod {
         switch self {
-        case .getTokenDetail, .getTokenList, .searchToken, .getRecList: return .get
+        case .getTokenDetail, .getTokenList, .searchToken, .getRecList, .getCoinMartketHolders: return .get
         }
     }
     
@@ -44,6 +47,8 @@ enum API {
         case .getRecList(let page, let pageSize, let recType):
             if recType == .marketcap { return ["page": page, "page_size": pageSize, "market_cap": "-1"] }
             else { return ["page": page, "page_size": pageSize, "trade_count": "-1"] }
+        case .getCoinMartketHolders(let address, let chainId, let limit):
+            return ["address": address, "chain_id": chainId, "limit": limit]
         }
     }
     

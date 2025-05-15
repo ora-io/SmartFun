@@ -110,6 +110,11 @@ class TokenDetailViewController: SFBaseViewController {
         tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        TokenManager.shared.fetchCoinMarketHolders(address: self.currentToken.address)
+    }
+    
     override func setupViews() {
         super.setupViews()
         let gap: CGFloat = 20

@@ -67,8 +67,29 @@ class TokenManager {
             }
         }
     }
+    
+    func fetchCoinMarketHolders(address: String, chainId: Int = 8453, limit: Int = 500) {
+        NetworkManager.shared.request(.getCoinMartketHolders(address: address, chainId: chainId, limit: limit),
+                                      type: ResponseObj<CoinMarketHoldersResponse>.self) { result in
+            switch result {
+                case .success(let response):
+                    print()
+                case .failure(let error):
+                    print("❌ Error: \(error.localizedDescription)")
+                }
+        }
+    }
 }
 
+struct CoinMarketHoldersResponse: Decodable {
+    let coin: TokenItem
+    let balance_info: [HolderBalanceInfo]
+}
+
+struct HolderBalanceInfo: Decodable {
+    let maker: Creator
+    let token_amount: String
+}
 
 struct ResponseObj<T: Decodable>: Decodable {
     let code: Int
@@ -76,6 +97,7 @@ struct ResponseObj<T: Decodable>: Decodable {
     let data: T
 }
 
+/// 首页列表用
 struct TokenListData: Decodable {
     let total_count: Int?
     let page: Int?
@@ -83,6 +105,7 @@ struct TokenListData: Decodable {
     let items: [TokenItem]?
 }
 
+/// 首页列表项
 struct TokenItem: Decodable {
     let address: String
     let name: String
