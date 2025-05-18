@@ -25,6 +25,9 @@ extension String {
     }
     
     var isValidEmail: Bool {
+        guard !self.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return false
+        }
         let pattern = #"^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
         let regex = try! NSRegularExpression(pattern: pattern, options: [])
         let range = NSRange(location: 0, length: self.utf16.count)

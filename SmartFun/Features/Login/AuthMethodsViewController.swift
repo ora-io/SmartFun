@@ -12,6 +12,7 @@ class AuthMethodsViewController: SFBaseViewController {
     private var navBar = AppNavigationBar(type: .presentModal)
     
     private var emailView = IconLabelButtonView(frame: .zero, image: UIImage(named: "icon_mail"))
+    private var emailAddr: String?
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -22,6 +23,9 @@ class AuthMethodsViewController: SFBaseViewController {
         
         view.addSubview(navBar)
         navBar.titleLabel.font = UIFont.appBody
+        navBar.rightButton.addAction(UIAction { _ in
+            self.dismiss(animated: true)
+        }, for: .touchUpInside)
         navBar.snp.makeConstraints { make in
             make.left.right.equalToSuperview()
             make.top.equalTo(view.safeAreaLayoutGuide).offset(20)
@@ -34,6 +38,7 @@ class AuthMethodsViewController: SFBaseViewController {
         configView(emailView)
         emailView.textField.placeholder = "your@email.com"
         emailView.textField.isEnabled = true
+        emailView.textField.delegate = self
         emailView.button.addAction(UIAction { _ in
             Task {
                 await self.sendEmailOTP()
@@ -61,16 +66,45 @@ class AuthMethodsViewController: SFBaseViewController {
     
     // MARK: - email
     private func sendEmailOTP() async {
-        if let email = emailView.textField.text?.isValidEmail {
-            let success = await PrivyManager.shared.privy.email.sendCode(to: "bossa.lee@gmail.com")
-            if !success {
-                self.view.makeToast("Failed to send OTP") }
+        if let email = emailView.textField.text {
+            if email.isValidEmail {
+                self.emailAddr = email
+                let success = await PrivyManager.shared.privy.email.sendCode(to: email)
+                if !success {
+                    await MainActor.run {
+                        self.view.makeToast("Failed to send OTP") }
+                    }
+                else {
+                    await MainActor.run {
+                        self.toValidation()
+                    }
+                }
+            }
             else {
-                
+                await MainActor.run {
+                    self.view.makeToast("Invalid Email", position: .center)
+                }
             }
         }
         else {
-            self.view.makeToast("Invalid Email")
+            await MainActor.run {
+                self.view.makeToast("Invalid Email", position: .center)
+            }
         }
+    }
+    
+    private func toValidation() {
+        let dst = ValidationViewController()
+        dst.emailAddr = self.emailAddr
+        self.present(dst, animated: true)
+    }
+}
+
+extension AuthMethodsViewController: UITextFieldDelegate {
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        Task {
+            await self.sendEmailOTP()
+        }
+        return true
     }
 }

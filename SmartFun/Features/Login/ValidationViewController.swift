@@ -8,6 +8,28 @@
 import UIKit
 
 class ValidationViewController: SFBaseViewController {
+    private var navBar = AppNavigationBar(type: .presentModal)
+    
+    var emailAddr: String?
+    
+    private var titleLabel: UILabel = {
+        let l = UILabel()
+        l.font = UIFont.appTitle
+        l.numberOfLines = 1
+        l.textAlignment = .center
+        l.textColor = .label
+        return l
+    }()
+    
+    private var descLabel: UILabel = {
+        let l = UILabel()
+        l.font = UIFont.appBody
+        l.numberOfLines = 2
+        l.textAlignment = .center
+        l.textColor = .label
+        return l
+    }()
+    
     private lazy var textField: UITextField = {
         let tf = UITextField()
         tf.keyboardType = .numberPad
@@ -21,12 +43,9 @@ class ValidationViewController: SFBaseViewController {
         btn.backgroundColor = .label
         btn.titleLabel?.textColor = .systemBackground
         btn.addAction(UIAction { _ in
-            
             Task {
                 await self.emailLogin()
             }
-            
-            
         }, for: .touchUpInside)
         return btn
     }()
@@ -34,20 +53,43 @@ class ValidationViewController: SFBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        Task {
-            await self.sendEmailOTP()
-        }
     }
     
     override func setupViews() {
         super.setupViews()
         
+        view.addSubview(navBar)
+        navBar.titleLabel.font = UIFont.appBody
+        navBar.rightButton.addAction(UIAction { _ in
+            self.dismiss(animated: true)
+        }, for: .touchUpInside)
+        navBar.snp.makeConstraints { make in
+            make.left.right.equalToSuperview()
+            make.top.equalTo(view.safeAreaLayoutGuide).offset(20)
+            make.height.equalTo(44)
+        }
+        
+        view.addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(50)
+            make.top.equalTo(navBar.snp.bottom).offset(30)
+        }
+        
+        view.addSubview(descLabel)
+        descLabel.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(50)
+            make.top.equalTo(titleLabel.snp.bottom).offset(40)
+        }
+        
         view.addSubview(textField)
         textField.snp.makeConstraints { make in
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(50)
-            make.top.equalTo(view.safeAreaLayoutGuide).offset(50)
+            make.top.equalTo(descLabel.snp.bottom).offset(50)
         }
+        textField.addBottomLine()
         
         view.addSubview(submitBtn)
         submitBtn.snp.makeConstraints { make in
@@ -61,29 +103,35 @@ class ValidationViewController: SFBaseViewController {
     }
     
     override func updateLocalizedText() {
+        titleLabel.text = "Enter confirmation code".localized()
+        descLabel.text = "Please check \(emailAddr ?? "") for an email from privy.io and enter your code below."
         textField.placeholder = "Code".localized()
         submitBtn.setTitle("Submit".localized(), for: .normal)
     }
     
-    // MARK: -
-    private func sendEmailOTP() async {
-        
-        let success = await PrivyManager.shared.privy.email.sendCode(to: "bossa.lee@gmail.com")
-            
-        if !success {
-            print("❌ 发送验证码失败")
-        }
-    }
-    
+    // MARK: -    
     private func emailLogin() async {
         if let code = self.textField.text {
             do {
-                let user = try await PrivyManager.shared.privy.email.loginWithCode(code, sentTo: "bossa.lee@gmail.com")
-                // ✅ 登录成功，user 是 PrivyUser 对象
+                let user = try await PrivyManager.shared.privy.email.loginWithCode(code, sentTo: emailAddr)
                 print("登录成功: \(user)")
+                await MainActor.run {
+                    self.toMain()
+                }
             } catch {
-                print("❌ 验证码错误或登录失败: \(error)")
-                // 提示用户“验证码无效”或“请重新获取验证码”
+                await MainActor.run {
+                    self.view.makeToast(error.localizedDescription)
+                }
+            }
+        }
+    }
+    
+    private func toMain() {
+        if let presentingVC = self.presentingViewController?.presentingViewController {
+            presentingVC.dismiss(animated: false) {
+                let mainVC = MainTabViewController()
+                mainVC.modalPresentationStyle = .fullScreen
+                presentingVC.present(mainVC, animated: true)
             }
         }
     }

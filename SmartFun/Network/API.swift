@@ -39,8 +39,8 @@ enum API {
     var parameters: Parameters? {
         switch self {
         case .getTokenList(let page, let pageSize, let creatorAddr):
-            if creatorAddr != nil { return ["page": page, "page_size": pageSize, "creator": creatorAddr] }
-            return ["page": page, "page_size": pageSize]
+            if creatorAddr != nil { return ["chain_id": 8453, "page": page, "page_size": pageSize, "creator": creatorAddr] }
+            return ["chain_id": 8453, "page": page, "page_size": pageSize]
         case .getTokenDetail(let address, let chainId):
             return ["address": address, "chain_id": chainId]
         case .searchToken(let keyword):
