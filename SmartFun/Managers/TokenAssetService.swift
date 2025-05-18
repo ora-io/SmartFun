@@ -140,6 +140,7 @@ class TokenAssetService {
     }
 }
 
+// MARK: - CoinGecko
 extension TokenAssetService {
     /// 查询多个 Token 的 USD 价格（支持 base 网络）
     /// - Parameter tokenAddresses: Token 的合约地址列表
@@ -209,6 +210,104 @@ extension TokenAssetService {
         return nil
     }
 }
+
+// MARK: - DexScreener
+
+extension TokenAssetService {
+    
+    func fetchDexScreenerPrices(for tokenAddresses: [String], chain: String = "base") async -> [String: Double] {
+        var result = [String: Double]()
+
+        await withTaskGroup(of: (String, Double?).self) { group in
+            for address in tokenAddresses {
+                group.addTask {
+                    let price = await self.fetchDexScreenerPrice(for: address, chain: chain)
+                    return (address.lowercased(), price)
+                }
+            }
+
+            for await (address, price) in group {
+                if let price = price {
+                    result[address] = price
+                }
+            }
+        }
+
+        return result
+    }
+    
+    private func fetchDexScreenerPrice(for address: String, chain: String = "base") async -> Double? {
+        let urlStr = "https://api.dexscreener.com/latest/dex/search?q=\(address)"
+        guard let url = URL(string: urlStr) else { return nil }
+
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let pairs = json["pairs"] as? [[String: Any]] else { return nil }
+
+            let targetSymbols = ["USDC", "WETH", "USDT", "DAI"]
+
+            let filteredPairs = pairs.filter {
+                guard
+                    let pairChain = $0["chainId"] as? String,
+                    let quoteToken = $0["quoteToken"] as? [String: Any],
+                    let quoteSymbol = quoteToken["symbol"] as? String,
+                    let _ = $0["priceUsd"] as? String,
+                    let liquidity = $0["liquidity"] as? [String: Any],
+                    let liquidityUsd = liquidity["usd"] as? Double
+                else {
+                    return false
+                }
+
+                return pairChain.lowercased() == chain.lowercased()
+                    && targetSymbols.contains(quoteSymbol.uppercased())
+                    && liquidityUsd > 0
+            }
+
+            guard let bestPair = filteredPairs.max(by: {
+                let a = ($0["liquidity"] as? [String: Any])?["usd"] as? Double ?? 0
+                let b = ($1["liquidity"] as? [String: Any])?["usd"] as? Double ?? 0
+                return a < b
+            }),
+            let priceStr = bestPair["priceUsd"] as? String,
+            let price = Double(priceStr)
+            else { return nil }
+
+            return price
+        } catch {
+            print("DexScreener fetch error: \(error.localizedDescription)")
+            return nil
+        }
+    }
+}
+
+// MARK: - Model
+struct DexScreenerSearchResponse: Decodable {
+    let pairs: [DexScreenerPair]
+}
+
+struct DexScreenerPair: Decodable {
+    let chainId: String
+    let dexId: String
+    let pairAddress: String
+    let priceUsd: Double?
+    let liquidity: DexLiquidity
+    let baseToken: DexToken
+    let quoteToken: DexToken
+}
+
+struct DexLiquidity: Decodable {
+    let usd: Double?
+    let base: Double?
+    let quote: Double?
+}
+
+struct DexToken: Decodable {
+    let address: String
+    let name: String
+    let symbol: String
+}
+
 
 /// 存放从钱包中的数字资产（非SF资产）
 class HoldingTokenModel {

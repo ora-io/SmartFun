@@ -35,13 +35,13 @@ class HoldingViewController: SFBaseViewController {
                 self.holdingAssets = assets
                 var baseAddressList = Array<String>()
                 var ethAddressList = Array<String>()
-                var hasETH = false
+//                var hasETH = false
                 
                 for token in assets {
-                    if token.tokenAttr == .eth {
-                        hasETH = true  // 标记需要额外查 ETH 价格
-                        continue
-                    }
+//                    if token.tokenAttr == .eth {
+//                        hasETH = true  // 标记需要额外查 ETH 价格
+//                        continue
+//                    }
                     if token.chain == .base {
                         if let addr = token.tokenAttr?.address(for: .base) {
                             baseAddressList.append(addr)
@@ -53,23 +53,23 @@ class HoldingViewController: SFBaseViewController {
                     }
                 }
                 
-                let basePrices = await TokenAssetService.shared.fetchPrices(for: baseAddressList, chain: .base)
-                let ethPrices = await TokenAssetService.shared.fetchPrices(for: ethAddressList, chain: .ethereum)
-                let ethPrice = hasETH ? await TokenAssetService.shared.fetchNativeETHPrice() : nil
+                let basePrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: baseAddressList, chain: "base")
+                let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
+//                let basePrices = await TokenAssetService.shared.fetchPrices(for: baseAddressList, chain: .base)
+//                let ethPrices = await TokenAssetService.shared.fetchPrices(for: ethAddressList, chain: .ethereum)
+//                let ethPrice = hasETH ? await TokenAssetService.shared.fetchNativeETHPrice() : nil
                 
                 print(basePrices)
                 print(ethPrices)
-                print(ethPrice)
+//                print(ethPrice)
                 
                 
-                let (baseMap, ethMap, nativeEthPrice) = (basePrices, ethPrices, ethPrice)
+                let (baseMap, ethMap) = (basePrices, ethPrices)
                 
                 // 更新资产价格
                 for asset in self.holdingAssets {
                     let key = asset.tokenAttr?.address(for: asset.chain).lowercased()
-                    if asset.tokenAttr == .eth {
-                        asset.price = nativeEthPrice
-                    } else if asset.chain == .base {
+                    if asset.chain == .base {
                         asset.price = key.flatMap { baseMap[$0] }
                     } else {
                         asset.price = key.flatMap { ethMap[$0] }
