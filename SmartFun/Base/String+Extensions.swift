@@ -21,7 +21,14 @@ extension String {
         let balanceDecimal = Decimal(string: bigInt.description) ?? 0
         let result = balanceDecimal / base
         
-        return String(format: "%.\(precision)f", (result as NSDecimalNumber).doubleValue)
+        // 自动移除尾部多余 0 的格式器
+        let formatter = NumberFormatter()
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = precision
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = false
+
+        return formatter.string(for: result)
     }
     
     var isValidEmail: Bool {

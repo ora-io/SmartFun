@@ -16,8 +16,16 @@ class TokenCell: UITableViewCell {
         let iv = UIImageView()
         iv.layer.masksToBounds = true
         iv.layer.cornerRadius = 44 / 2
-//        iv.backgroundColor = .red
         iv.isSkeletonable = true
+        return iv
+    }()
+    
+    var subIV: UIImageView = {    // 用于显示网络
+        let iv = UIImageView()
+//        iv.layer.masksToBounds = true
+//        iv.layer.cornerRadius = 20 / 2
+//        iv.isSkeletonable = true
+        iv.isHidden = true
         return iv
     }()
     
@@ -70,6 +78,7 @@ class TokenCell: UITableViewCell {
         self.isSkeletonable = true
         contentView.isSkeletonable = true
         contentView.addSubview(avatarIV)
+        contentView.addSubview(subIV)
         contentView.addSubview(nameLabel)
         contentView.addSubview(captionLabel)
         contentView.addSubview(rightLabel1)
@@ -82,15 +91,24 @@ class TokenCell: UITableViewCell {
             make.height.equalTo(44)
         }
         
+        subIV.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(20 - 8)
+            make.right.equalTo(avatarIV.snp.right).offset(4)
+            make.width.equalTo(16)
+            make.height.equalTo(16)
+        }
+        
+        //
+        
         nameLabel.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(20)
-            make.left.equalTo(avatarIV.snp.right).offset(10)
+            make.left.equalTo(avatarIV.snp.right).offset(15)
             make.width.equalTo(150)
             make.height.equalTo(24)
         }
         
         captionLabel.snp.makeConstraints { make in
-            make.left.equalTo(avatarIV.snp.right).offset(10)
+            make.left.equalTo(avatarIV.snp.right).offset(15)
             make.width.equalTo(150)
             make.height.equalTo(20)
             make.bottom.equalToSuperview().offset(-20)
@@ -148,6 +166,19 @@ class TokenCell: UITableViewCell {
     /// 通用资产
     func updateCellWithHoldingToken(_ asset: HoldingTokenModel) {
         nameLabel.text = "\(asset.readableValue ?? "") \(asset.tokenAttr?.nameAndSymbol().0 ?? "")"
+        if let symbol = asset.tokenAttr?.nameAndSymbol().1.lowercased() {
+            avatarIV.image = UIImage(named: "\(symbol)")
+            
+            if asset.chain == .base {
+                subIV.isHidden = false
+                subIV.image = UIImage(named: "base")
+            } else {
+                subIV.isHidden = true
+            }
+            
+        } else {
+            avatarIV.image = nil
+        }
     }
     
     required init?(coder: NSCoder) {
