@@ -179,6 +179,18 @@ class TokenCell: UITableViewCell {
         } else {
             avatarIV.image = nil
         }
+        
+        if let price = asset.price {
+            rightLabel1.text = "$\(price)"
+            if let amount = Double(asset.readableValue ?? "0") {
+                captionLabel.text = String(format: "$%.2f", price * amount)
+            } else {
+                captionLabel.text = ""
+            }
+        } else {
+            rightLabel1.text = ""
+            captionLabel.text = ""
+        }
     }
     
     required init?(coder: NSCoder) {

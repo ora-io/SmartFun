@@ -140,12 +140,83 @@ class TokenAssetService {
     }
 }
 
+extension TokenAssetService {
+    /// 查询多个 Token 的 USD 价格（支持 base 网络）
+    /// - Parameter tokenAddresses: Token 的合约地址列表
+    /// - Returns: [合约地址: 当前价格]，小写地址为 key
+    func fetchPrices(for tokenAddresses: [String], chain: TokenChain) async -> [String: Double] {
+        guard !tokenAddresses.isEmpty else { return [:] }
+
+        var result = [String: Double]()
+
+        await withTaskGroup(of: (String, Double?).self) { group in
+            for address in tokenAddresses {
+                group.addTask {
+                    let price: Double?
+                    if chain == .base {
+                        price = await self.fetchSinglePrice(for: address, chain: "base")
+                    } else {
+                        price = await self.fetchSinglePrice(for: address, chain: "ethereum")
+                    }
+                    return (address.lowercased(), price)
+                }
+            }
+
+            for await (address, price) in group {
+                if let price = price {
+                    result[address] = price
+                }
+            }
+        }
+
+        return result
+    }
+
+    /// 查询单个 Token 的 USD 价格（base 网络）
+    private func fetchSinglePrice(for address: String, chain: String) async -> Double? {
+        let urlStr = "https://api.coingecko.com/api/v3/simple/token_price/\(chain)?contract_addresses=\(address)&vs_currencies=usd"
+        guard let url = URL(string: urlStr) else { return nil }
+
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            if let dict = json?[address.lowercased()] as? [String: Any],
+               let price = dict["usd"] as? Double {
+                return price
+            }
+        } catch {
+            print("价格获取失败（\(address): \(error.localizedDescription)")
+        }
+
+        return nil
+    }
+    
+    func fetchNativeETHPrice() async -> Double? {
+        let urlStr = "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd"
+        guard let url = URL(string: urlStr) else { return nil }
+
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            if let eth = json?["ethereum"] as? [String: Any],
+               let price = eth["usd"] as? Double {
+                return price
+            }
+        } catch {
+            print("获取 ETH 价格失败: \(error.localizedDescription)")
+        }
+
+        return nil
+    }
+}
+
 /// 存放从钱包中的数字资产（非SF资产）
 class HoldingTokenModel {
     var chain: TokenChain = .base
     var tokenAttr: TokenAttr?
     var hexValue: String?
     var readableValue: String?
+    var price: Double?
     
     init(chain: TokenChain, tokenAttr: TokenAttr? = nil, hexValue: String? = nil, readableValue: String? = nil) {
         self.chain = chain
