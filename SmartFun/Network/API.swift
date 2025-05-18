@@ -13,7 +13,8 @@ enum API {
     case getTokenList(page: Int, pageSize: Int, creatorAddr: String?)
     case searchToken(keyword: String)
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
-    case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)
+    case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)    // 指定代币的所有持有者
+    case getUserHolding(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10)
     
     var path: String {
         switch self {
@@ -27,12 +28,14 @@ enum API {
             return "/coin"
         case .getCoinMartketHolders(_, _, _):
             return "/coin/market/holds"
+        case .getUserHolding(let address, _, _, _):
+            return "/user/\(address)/hold"
         }
     }
     
     var method: HTTPMethod {
         switch self {
-        case .getTokenDetail, .getTokenList, .searchToken, .getRecList, .getCoinMartketHolders: return .get
+        case .getTokenDetail, .getTokenList, .searchToken, .getRecList, .getCoinMartketHolders, .getUserHolding: return .get
         }
     }
     
@@ -50,6 +53,8 @@ enum API {
             else { return ["page": page, "page_size": pageSize, "trade_count": "-1"] }
         case .getCoinMartketHolders(let address, let chainId, let limit):
             return ["address": address, "chain_id": chainId, "limit": limit]
+        case .getUserHolding(let address, let chainId, let page, let pageSize):
+            return ["address": address, "chain_id": chainId, "page": page, "page_size": pageSize]
         }
     }
     

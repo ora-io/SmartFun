@@ -73,15 +73,59 @@ class TokenManager {
         NetworkManager.shared.request(.getCoinMartketHolders(address: address, chainId: chainId, limit: limit),
                                       type: ResponseObj<CoinMarketHoldersResponse>.self) { result in
             switch result {
-                case .success(let response):
-                    print()
-                case .failure(let error):
-                    print("❌ Error: \(error.localizedDescription)")
-                }
+            case .success(let response):
+                print()
+            case .failure(let error):
+                print("❌ Error: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    func fetchUserHolding(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10) {
+        NetworkManager.shared.request(.getUserHolding(address: address, chainId: chainId, page: page, pageSize: pageSize),
+                                      type: ResponseObj<UserHoldingData>.self) { result in
+            switch result {
+            case .success(let response):
+                print()
+            case .failure(let error):
+                print("❌ Error: \(error.localizedDescription)")
+            }
         }
     }
 }
 
+struct ResponseObj<T: Decodable>: Decodable {
+    let code: Int
+    let message: String
+    let data: T
+}
+
+// MARK: -
+/// 用户持有的仓位
+struct UserHoldingData: Decodable {
+    let total_count: Int
+    let page: Int?
+    let page_size: Int?
+    let items: [UserHoldingItem]
+}
+
+struct UserHoldingItem: Decodable {
+    let address: String
+    let name: String
+    let symbol: String
+    let ticker: String
+    let total_supply: String
+    let token_decimal: Int
+    let market_cap: String
+    let market_cap_usd: String
+    let coin_price: String
+    let coin_price_usd: String
+    let creator: Creator
+}
+
+// MARK: -
+
+/// 指定代币的所有持有者
 struct CoinMarketHoldersResponse: Decodable {
     let coin: TokenItem
     let balance_info: [HolderBalanceInfo]
@@ -92,11 +136,7 @@ struct HolderBalanceInfo: Decodable {
     let token_amount: String
 }
 
-struct ResponseObj<T: Decodable>: Decodable {
-    let code: Int
-    let message: String
-    let data: T
-}
+// MARK: -
 
 /// 首页列表用
 struct TokenListData: Decodable {

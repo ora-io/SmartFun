@@ -77,7 +77,14 @@ class HoldingViewController: SFBaseViewController {
                 }
 
                 await MainActor.run {
+                    
+                    TokenManager.shared.fetchUserHolding(address: walletAddr)
+                    
+                    
                     self.tableView.reloadData()
+                    
+                    
+                    
                 }
             }
         }
