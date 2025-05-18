@@ -141,10 +141,12 @@ class TokenAssetService {
 }
 
 // MARK: - CoinGecko
+
 extension TokenAssetService {
     /// 查询多个 Token 的 USD 价格（支持 base 网络）
     /// - Parameter tokenAddresses: Token 的合约地址列表
     /// - Returns: [合约地址: 当前价格]，小写地址为 key
+    @available(*, deprecated, message: "此方法已弃用，请使用 fetchDexScreenerPrices(for:) 替代")
     func fetchPrices(for tokenAddresses: [String], chain: TokenChain) async -> [String: Double] {
         guard !tokenAddresses.isEmpty else { return [:] }
 
@@ -192,6 +194,7 @@ extension TokenAssetService {
         return nil
     }
     
+    @available(*, deprecated, message: "此方法已弃用，请使用 fetchDexScreenerPrices(for:) 替代")
     func fetchNativeETHPrice() async -> Double? {
         let urlStr = "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd"
         guard let url = URL(string: urlStr) else { return nil }
