@@ -10,6 +10,8 @@ import Foundation
 class TokenAssetService {
         
     static let shared = TokenAssetService()
+    
+    let erc20TokenList: [TokenAttr] = [TokenAttr.ora, TokenAttr.usdc]
 
     private init() {}
 
@@ -21,7 +23,15 @@ class TokenAssetService {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
-        let otherTokenList =  [TokenAttr.ora.address(for: .base), TokenAttr.usdc.address(for: .base)]
+        var tokenAddressList = Array<String>()
+        for attr in erc20TokenList {
+            if chain == .ethereum {
+                tokenAddressList.append(attr.address(for: .ethereum))
+            } else {
+                tokenAddressList.append(attr.address(for: .base))
+            }
+        }
+        
         let body: [String: Any]
         if bETH {
             body = ["jsonrpc": "2.0", "id": 1,
@@ -31,7 +41,7 @@ class TokenAssetService {
         } else {
             body = ["jsonrpc": "2.0", "id": 1,
                     "method": "alchemy_getTokenBalances",
-                    "params": [walletAddress, otherTokenList]
+                    "params": [walletAddress, tokenAddressList]
             ]
         }
 
@@ -57,7 +67,7 @@ class TokenAssetService {
                 if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
                     if bETH {
                         if let hex = json["result"] as? String {
-                            let obj = HoldingTokenModel(tokenAttr: .eth, hexValue: hex, readableValue: hex.convertTokenHexToDecimal())
+                            let obj = HoldingTokenModel(chain: chain, tokenAttr: .eth, hexValue: hex, readableValue: hex.convertTokenHexToDecimal())
                             completion(.success([obj]))
                         }
                     }
@@ -69,7 +79,10 @@ class TokenAssetService {
                             for (idx, token) in tokenBalances.enumerated() {
                                 if let contract = token["contractAddress"] as? String,
                                    let balance = token["tokenBalance"] as? String {
-                                    let obj = HoldingTokenModel(tokenAttr: .ora, hexValue: balance, readableValue: balance.convertTokenHexToDecimal())
+                                    let obj = HoldingTokenModel(chain: chain,
+                                                                tokenAttr: self.erc20TokenList[idx],
+                                                                hexValue: balance,
+                                                                readableValue: balance.convertTokenHexToDecimal())
                                     arr.append(obj)
                                 }
                             }
@@ -84,6 +97,47 @@ class TokenAssetService {
             }
         }.resume()
     }
+    
+    // MARK: -
+    func fetchRawTokenBalancesAsync(for walletAddress: String, chain: TokenChain, bETH: Bool = false) async throws -> [HoldingTokenModel] {
+        try await withCheckedThrowingContinuation { continuation in
+            fetchRawTokenBalances(for: walletAddress, chain: chain, bETH: bETH) { result in
+                continuation.resume(with: result)
+            }
+        }
+    }
+    
+    func fetchAllTokenAssets(for wallet: String) async -> [HoldingTokenModel] {
+        var allAssets = [HoldingTokenModel]()
+
+        await withTaskGroup(of: [HoldingTokenModel].self) { group in
+            // ETH on Ethereum
+            group.addTask {
+                (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .ethereum, bETH: true)) ?? []
+            }
+
+            // ETH on Base
+            group.addTask {
+                (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .base, bETH: true)) ?? []
+            }
+
+            // ERC20 on Ethereum
+            group.addTask {
+                (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .ethereum, bETH: false)) ?? []
+            }
+
+            // ERC20 on Base
+            group.addTask {
+                (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .base, bETH: false)) ?? []
+            }
+
+            for await result in group {
+                allAssets.append(contentsOf: result)
+            }
+        }
+
+        return allAssets
+    }
 }
 
 /// 存放从钱包中的数字资产（非SF资产）
@@ -93,7 +147,8 @@ class HoldingTokenModel {
     var hexValue: String?
     var readableValue: String?
     
-    init(tokenAttr: TokenAttr? = nil, hexValue: String? = nil, readableValue: String? = nil) {
+    init(chain: TokenChain, tokenAttr: TokenAttr? = nil, hexValue: String? = nil, readableValue: String? = nil) {
+        self.chain = chain
         self.tokenAttr = tokenAttr
         self.hexValue = hexValue
         self.readableValue = readableValue

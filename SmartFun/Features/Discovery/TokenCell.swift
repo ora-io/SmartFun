@@ -118,6 +118,7 @@ class TokenCell: UITableViewCell {
         self.contentView.layoutIfNeeded()
     }
     
+    /// smart.fun 资产
     func updateCell(_ token: TokenItem) {
         nameLabel.text = token.name
         if let cap = token.market_cap_usd {
@@ -142,6 +143,11 @@ class TokenCell: UITableViewCell {
         else {
             avatarIV.image = nil
         }
+    }
+    
+    /// 通用资产
+    func updateCellWithHoldingToken(_ asset: HoldingTokenModel) {
+        nameLabel.text = "\(asset.readableValue ?? "") \(asset.tokenAttr?.nameAndSymbol().0 ?? "")"
     }
     
     required init?(coder: NSCoder) {
