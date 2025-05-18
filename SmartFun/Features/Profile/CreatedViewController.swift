@@ -43,17 +43,10 @@ class CreatedViewController: SFBaseViewController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             if let addr = PrivyManager.shared.embeddedWalletAddress() {
                 self.tableView.showAnimatedGradientSkeleton()
-                TokenManager.shared.fetchTokenList(pageSize: 100, creatorAddr: "0xD371D7ABDd7514cbF1C8fc06F26B73341bCCaa91") { [weak self] data, error in
+                
+                TokenManager.shared.fetchUserCreatedList(address: addr) { [weak self] data, error in
                     guard let self = self else { return }
                     self.tableView.hideSkeleton()
-                    
-                    if error != nil {
-                        self.view.makeToast(error?.localizedDescription)
-                    } else {
-                        if let list = data?.items {
-                            self.myList = list
-                        }
-                    }
                 }
             }
         }

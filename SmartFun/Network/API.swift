@@ -14,28 +14,32 @@ enum API {
     case searchToken(keyword: String)
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
     case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)    // 指定代币的所有持有者
-    case getUserHolding(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10)
+    case getUserHoldingList(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10)
+    case getUserCreatedList(address: String, chainId: Int=8453)
     
     var path: String {
         switch self {
-        case .getTokenDetail(let address, let chainId):
+        case .getTokenDetail(let address, _):
             return "/coin/\(address)"
         case .getTokenList:
             return "/coin"
-        case .searchToken(let keyword):
+        case .searchToken(_):
             return "/coin"
         case .getRecList(_, _, _):
             return "/coin"
         case .getCoinMartketHolders(_, _, _):
             return "/coin/market/holds"
-        case .getUserHolding(let address, _, _, _):
+        case .getUserHoldingList(let address, _, _, _):
             return "/user/\(address)/hold"
+        case .getUserCreatedList(_, _):
+            return "/user/creator"
         }
     }
     
     var method: HTTPMethod {
         switch self {
-        case .getTokenDetail, .getTokenList, .searchToken, .getRecList, .getCoinMartketHolders, .getUserHolding: return .get
+        case .getTokenDetail, .getTokenList, .searchToken, .getRecList, .getCoinMartketHolders,
+                .getUserHoldingList, .getUserCreatedList: return .get
         }
     }
     
@@ -53,8 +57,10 @@ enum API {
             else { return ["page": page, "page_size": pageSize, "trade_count": "-1"] }
         case .getCoinMartketHolders(let address, let chainId, let limit):
             return ["address": address, "chain_id": chainId, "limit": limit]
-        case .getUserHolding(let address, let chainId, let page, let pageSize):
+        case .getUserHoldingList(let address, let chainId, let page, let pageSize):
             return ["address": address, "chain_id": chainId, "page": page, "page_size": pageSize]
+        case .getUserCreatedList(let chainId, let address):
+            return ["chain_id": chainId, "address": address]
         }
     }
     

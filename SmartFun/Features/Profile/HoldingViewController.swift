@@ -78,7 +78,7 @@ class HoldingViewController: SFBaseViewController {
 
                 await MainActor.run {
                     
-                    TokenManager.shared.fetchUserHolding(address: walletAddr)
+                    TokenManager.shared.fetchUserHoldingList(address: walletAddr)
                     
                     
                     self.tableView.reloadData()

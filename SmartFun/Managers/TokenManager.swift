@@ -18,7 +18,7 @@ class TokenManager {
         case topTraded
     }
 
-    ///
+    /// 首页token（Pool）列表
     func fetchTokenList(page: Int = 1, pageSize: Int = 10, creatorAddr: String? = nil, completion: @escaping (TokenListData?, Error?) -> Void) {
         NetworkManager.shared.request(.getTokenList(page: page, pageSize: pageSize, creatorAddr: creatorAddr),
                                       type: ResponseObj<TokenListData>.self) { result in
@@ -44,6 +44,7 @@ class TokenManager {
         }
     }
     
+    /// 根据名字搜索token（Pool）
     func searchByName(_ name: String, completion: @escaping (TokenListData?, Error?) -> Void) {
         NetworkManager.shared.request(.searchToken(keyword: name), type: ResponseObj<TokenListData>.self) { result in
             switch result {
@@ -55,6 +56,7 @@ class TokenManager {
         }
     }
     
+    /// 首页推荐列表
     func fetchRecList(page: Int = 1, pageSize: Int = 10,
                       recType: TokenManager.TokenRecType,
                       completion: @escaping (TokenListData?, Error?) -> Void)
@@ -69,6 +71,7 @@ class TokenManager {
         }
     }
     
+    /// 指定token（pool）的持仓列表
     func fetchCoinMarketHolders(address: String, chainId: Int = 8453, limit: Int = 500) {
         NetworkManager.shared.request(.getCoinMartketHolders(address: address, chainId: chainId, limit: limit),
                                       type: ResponseObj<CoinMarketHoldersResponse>.self) { result in
@@ -81,14 +84,30 @@ class TokenManager {
         }
     }
     
-    func fetchUserHolding(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10) {
-        NetworkManager.shared.request(.getUserHolding(address: address, chainId: chainId, page: page, pageSize: pageSize),
+    /// 指定地址（用户）的持仓列表
+    func fetchUserHoldingList(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10) {
+        NetworkManager.shared.request(.getUserHoldingList(address: address, chainId: chainId, page: page, pageSize: pageSize),
                                       type: ResponseObj<UserHoldingData>.self) { result in
             switch result {
             case .success(let response):
                 print()
             case .failure(let error):
                 print("❌ Error: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    /// 指定用户创建的列表
+    func fetchUserCreatedList(address: String, chainId: Int=8453, completion: @escaping (TokenListData?, Error?) -> Void) {
+        NetworkManager.shared.request(.getUserCreatedList(address: address, chainId: chainId),
+                                      type: ResponseObj<UserHoldingData>.self) { result in
+            switch result {
+            case .success(let response):
+                print()
+                completion(nil, nil)
+            case .failure(let error):
+                print("❌ Error: \(error.localizedDescription)")
+                completion(nil, error)
             }
         }
     }
