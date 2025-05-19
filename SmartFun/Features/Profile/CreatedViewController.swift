@@ -42,13 +42,10 @@ class CreatedViewController: SFBaseViewController {
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             Task {
-                if let addr = await PrivyManager.shared.embeddedWalletAddress() {
-                    self.tableView.showAnimatedGradientSkeleton()
-                    
-                    TokenManager.shared.fetchUserCreatedList(address: addr) { [weak self] data, error in
-                        guard let self = self else { return }
-                        self.tableView.hideSkeleton()
-                    }
+                self.tableView.showAnimatedGradientSkeleton()
+                TokenManager.shared.fetchUserCreatedList() { [weak self] data, error in
+                    guard let self = self else { return }
+                    self.tableView.hideSkeleton()
                 }
             }
         }

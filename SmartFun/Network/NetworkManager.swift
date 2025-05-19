@@ -24,7 +24,12 @@ class NetworkManager {
             }
         }()
         
-        AF.request(api.url, method: api.method, parameters: api.parameters, encoding: encoding)
+        var headers = HTTPHeaders()
+        if let token = SFUserManager.shared.sfJWT?.access_token {
+            headers.add(name: "Authorization", value: "Bearer \(token)")
+        }
+        
+        AF.request(api.url, method: api.method, parameters: api.parameters, encoding: encoding, headers: headers)
             .validate()
             .responseData { rawResponse in
                 if let data = rawResponse.data,

@@ -15,7 +15,7 @@ enum API {
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
     case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)    // 指定代币的所有持有者
     case getUserHoldingList(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10)
-    case getUserCreatedList(address: String, chainId: Int=8453)
+    case getUserCreatedList(chainId: Int=8453)
     case getSignContent(address: String)
     case postJWT(address: String, message: String, signature: String)
     
@@ -33,7 +33,7 @@ enum API {
             return "/coin/market/holds"
         case .getUserHoldingList(let address, _, _, _):
             return "/user/\(address)/hold"
-        case .getUserCreatedList(_, _):
+        case .getUserCreatedList(_):
             return "/user/creator"
         case .getSignContent(let addr):
             return "/sign/\(addr)"
@@ -69,8 +69,8 @@ enum API {
             return ["address": address, "chain_id": chainId, "limit": limit]
         case .getUserHoldingList(let address, let chainId, let page, let pageSize):
             return ["address": address, "chain_id": chainId, "page": page, "page_size": pageSize]
-        case .getUserCreatedList(let chainId, let address):
-            return ["chain_id": chainId, "address": address]
+        case .getUserCreatedList(let chainId):
+            return ["chain_id": chainId]
         case .getSignContent(let address):
             return ["address": address]
             

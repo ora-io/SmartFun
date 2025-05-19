@@ -99,9 +99,9 @@ class TokenManager {
     }
     
     /// 指定用户创建的列表
-    func fetchUserCreatedList(address: String, chainId: Int=8453, completion: @escaping (TokenListData?, Error?) -> Void) {
-        NetworkManager.shared.request(.getUserCreatedList(address: address, chainId: chainId),
-                                      type: ResponseObj<UserHoldingData>.self) { result in
+    func fetchUserCreatedList(chainId: Int=8453, completion: @escaping (TokenListData?, Error?) -> Void) {
+        NetworkManager.shared.request(.getUserCreatedList(chainId: chainId),
+                                      type: ResponseObj<UserCreatedData>.self) { result in
             switch result {
             case .success(let response):
                 print()
@@ -121,6 +121,17 @@ struct ResponseObj<T: Decodable>: Decodable {
 }
 
 // MARK: -
+/// 用户创建的
+struct UserCreatedData: Decodable {
+    var balance: Balance?
+    var coins: [UserHoldingItem]?
+}
+
+struct Balance: Decodable {
+    let token_address: Int  // 或者用 String，如果后端返回的是字符串格式
+}
+
+// MARK: -
 /// 用户持有的仓位
 struct UserHoldingData: Decodable {
     let total_count: Int
@@ -136,10 +147,10 @@ struct UserHoldingItem: Decodable {
     let ticker: String
     let total_supply: String
     let token_decimal: Int
-    let market_cap: String
-    let market_cap_usd: String
-    let coin_price: String
-    let coin_price_usd: String
+    let market_cap: String?
+    let market_cap_usd: String?
+    let coin_price: String?
+    let coin_price_usd: String?
     let creator: Creator
 }
 
