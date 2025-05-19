@@ -23,11 +23,12 @@ final class PrivyManager {
 #else
         let logConf = PrivyLoggingConfig(logLevel: .none)
 #endif
-        
+        print("privy version: \(PrivySDKVersionNumber)")
         let config = PrivyConfig(appId: "cm982zto600a7jp0l8xaamuw3",
                                  appClientId: "client-WY5iji5t5ivA6Rg2Z6zt7v8Pn27Egzcph9gnNf3KLsiXb",
                                  loggingConfig: logConf)
         privy = PrivySdk.initialize(config: config)
+        
     }
     
     func awaitReady() async {
@@ -38,14 +39,19 @@ final class PrivyManager {
         return privy.authState
     }
     
-    func embeddedWalletAddress() -> String? {
+    func embeddedWalletAddress() async -> String? {
         if privyUser == nil || privy == nil { return nil }
-        for account in privyUser.linkedAccounts {
-            if case .embeddedWallet(let wallet) = account {
-                let walletAddress = wallet.address
-                return walletAddress
+        let wallets = privyUser.embeddedEthereumWallets
+        if wallets.count > 0 {
+            return wallets[0].address
+        } else {
+            do {
+                let wallet = try await privyUser.createEthereumWallet(allowAdditional: false)
+                return wallet.address
+            } catch {
+                print("创建钱包失败: \(error)")
+                return nil
             }
         }
-        return nil
     }
 }

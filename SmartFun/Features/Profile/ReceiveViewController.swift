@@ -45,9 +45,12 @@ class ReceiveViewController: SFBaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        
-        self.addressView.label.text = PrivyManager.shared.embeddedWalletAddress()
+        Task {
+            let addr = await PrivyManager.shared.embeddedWalletAddress()
+            await MainActor.run {
+                self.addressView.label.text = addr
+            }
+        }
     }
     
     override func setupViews() {

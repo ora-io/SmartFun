@@ -113,7 +113,8 @@ class ValidationViewController: SFBaseViewController {
     private func emailLogin() async {
         if let code = self.textField.text {
             do {
-                let user = try await PrivyManager.shared.privy.email.loginWithCode(code, sentTo: emailAddr)
+                let user = try await PrivyManager.shared.privy.email.loginWithCode(code, sentTo: emailAddr!)
+                PrivyManager.shared.privyUser = user
                 print("登录成功: \(user)")
                 await MainActor.run {
                     self.toMain()

@@ -17,7 +17,7 @@ class SettingsViewController: SFBaseViewController {
         btn.backgroundColor = .label
         btn.addAction(UIAction { _ in
             
-            PrivyManager.shared.privy.logout()
+            PrivyManager.shared.privy.user?.logout()
             
             guard let sceneDelegate = UIApplication.shared.connectedScenes
                 .first(where: { $0.activationState == .foregroundActive })?.delegate as? SceneDelegate else {

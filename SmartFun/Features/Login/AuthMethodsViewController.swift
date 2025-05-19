@@ -69,15 +69,16 @@ class AuthMethodsViewController: SFBaseViewController {
         if let email = emailView.textField.text {
             if email.isValidEmail {
                 self.emailAddr = email
-                let success = await PrivyManager.shared.privy.email.sendCode(to: email)
-                if !success {
-                    await MainActor.run {
-                        self.view.makeToast("Failed to send OTP") }
-                    }
-                else {
+                do {
+                     try await PrivyManager.shared.privy.email.sendCode(to: email)
+                    
                     await MainActor.run {
                         self.toValidation()
                     }
+                        
+                } catch {
+                    await MainActor.run {
+                        self.view.makeToast("Failed to send OTP: \(error.localizedDescription)") }
                 }
             }
             else {

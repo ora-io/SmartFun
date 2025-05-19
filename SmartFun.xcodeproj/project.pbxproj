@@ -17,9 +17,9 @@
 		0A52A8E52DCD863100EE32A5 /* Tabman in Frameworks */ = {isa = PBXBuildFile; productRef = 0A52A8E42DCD863100EE32A5 /* Tabman */; };
 		0A6F6DBF2DCEB19E000C39B2 /* IQKeyboardManagerSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 0A6F6DBE2DCEB19E000C39B2 /* IQKeyboardManagerSwift */; };
 		0A96BAE92DD314D700539AB4 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 0A96BAE82DD314D700539AB4 /* Kingfisher */; };
+		0AC3BF2D2DDAA8F600C28BA4 /* Privy in Frameworks */ = {isa = PBXBuildFile; productRef = 0AC3BF2C2DDAA8F600C28BA4 /* Privy */; };
 		0ACFE4332DCD03CF009FAEE5 /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0ACFE4322DCD03CF009FAEE5 /* SnapKit */; };
 		0ACFE4362DCD0483009FAEE5 /* Localize_Swift in Frameworks */ = {isa = PBXBuildFile; productRef = 0ACFE4352DCD0483009FAEE5 /* Localize_Swift */; };
-		0ACFE44F2DCD132D009FAEE5 /* Privy in Frameworks */ = {isa = PBXBuildFile; productRef = 0ACFE44E2DCD132D009FAEE5 /* Privy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,8 +89,8 @@
 				0A6F6DBF2DCEB19E000C39B2 /* IQKeyboardManagerSwift in Frameworks */,
 				0A4022D42DD2610300D9C07D /* MBProgressHUD in Frameworks */,
 				0A5295382DCEBE380042781B /* YPImagePicker in Frameworks */,
-				0ACFE44F2DCD132D009FAEE5 /* Privy in Frameworks */,
 				0A52A8E52DCD863100EE32A5 /* Tabman in Frameworks */,
+				0AC3BF2D2DDAA8F600C28BA4 /* Privy in Frameworks */,
 				0ACFE4332DCD03CF009FAEE5 /* SnapKit in Frameworks */,
 				0A4022D72DD2661B00D9C07D /* Toast in Frameworks */,
 				0ACFE4362DCD0483009FAEE5 /* Localize_Swift in Frameworks */,
@@ -156,7 +156,6 @@
 			packageProductDependencies = (
 				0ACFE4322DCD03CF009FAEE5 /* SnapKit */,
 				0ACFE4352DCD0483009FAEE5 /* Localize_Swift */,
-				0ACFE44E2DCD132D009FAEE5 /* Privy */,
 				0A52A8E42DCD863100EE32A5 /* Tabman */,
 				0A6F6DBE2DCEB19E000C39B2 /* IQKeyboardManagerSwift */,
 				0A5295372DCEBE380042781B /* YPImagePicker */,
@@ -167,6 +166,7 @@
 				0A4022D92DD2BC0A00D9C07D /* SkeletonView */,
 				0A96BAE82DD314D700539AB4 /* Kingfisher */,
 				0A4802622DD3C70300665723 /* BigInt */,
+				0AC3BF2C2DDAA8F600C28BA4 /* Privy */,
 			);
 			productName = SmartFun;
 			productReference = 0ACFE3FD2DCCFD9F009FAEE5 /* SmartFun.app */;
@@ -254,7 +254,6 @@
 			packageReferences = (
 				0ACFE4312DCD03CF009FAEE5 /* XCRemoteSwiftPackageReference "SnapKit" */,
 				0ACFE4342DCD0483009FAEE5 /* XCRemoteSwiftPackageReference "Localize-Swift" */,
-				0ACFE44D2DCD132D009FAEE5 /* XCRemoteSwiftPackageReference "privy-ios" */,
 				0A52A8E32DCD863100EE32A5 /* XCRemoteSwiftPackageReference "Tabman" */,
 				0A6F6DBD2DCEB19E000C39B2 /* XCRemoteSwiftPackageReference "IQKeyboardManager" */,
 				0A5295362DCEBE380042781B /* XCRemoteSwiftPackageReference "YPImagePicker" */,
@@ -265,6 +264,7 @@
 				0A4022D82DD2BC0A00D9C07D /* XCRemoteSwiftPackageReference "SkeletonView" */,
 				0A96BAE72DD314D700539AB4 /* XCRemoteSwiftPackageReference "Kingfisher" */,
 				0A4802612DD3C70300665723 /* XCRemoteSwiftPackageReference "BigInt" */,
+				0AC3BF2B2DDAA8F600C28BA4 /* XCRemoteSwiftPackageReference "privy-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0ACFE3FE2DCCFD9F009FAEE5 /* Products */;
@@ -354,7 +354,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -382,7 +382,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -711,6 +711,14 @@
 				minimumVersion = 8.3.2;
 			};
 		};
+		0AC3BF2B2DDAA8F600C28BA4 /* XCRemoteSwiftPackageReference "privy-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/privy-io/privy-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = "2.0.0-beta.9";
+			};
+		};
 		0ACFE4312DCD03CF009FAEE5 /* XCRemoteSwiftPackageReference "SnapKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SnapKit/SnapKit";
@@ -725,14 +733,6 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 3.2.0;
-			};
-		};
-		0ACFE44D2DCD132D009FAEE5 /* XCRemoteSwiftPackageReference "privy-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/privy-io/privy-ios";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.9.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -788,6 +788,11 @@
 			package = 0A96BAE72DD314D700539AB4 /* XCRemoteSwiftPackageReference "Kingfisher" */;
 			productName = Kingfisher;
 		};
+		0AC3BF2C2DDAA8F600C28BA4 /* Privy */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0AC3BF2B2DDAA8F600C28BA4 /* XCRemoteSwiftPackageReference "privy-ios" */;
+			productName = Privy;
+		};
 		0ACFE4322DCD03CF009FAEE5 /* SnapKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 0ACFE4312DCD03CF009FAEE5 /* XCRemoteSwiftPackageReference "SnapKit" */;
@@ -797,11 +802,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0ACFE4342DCD0483009FAEE5 /* XCRemoteSwiftPackageReference "Localize-Swift" */;
 			productName = Localize_Swift;
-		};
-		0ACFE44E2DCD132D009FAEE5 /* Privy */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 0ACFE44D2DCD132D009FAEE5 /* XCRemoteSwiftPackageReference "privy-ios" */;
-			productName = Privy;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

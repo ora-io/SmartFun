@@ -23,8 +23,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             print("Privy SDK is ready!")
             
             let window = UIWindow(windowScene: scene)
-            if case .authenticated(let session) = PrivyManager.shared.authState {
-                PrivyManager.shared.privyUser = session.user
+            if case .authenticated(let user) = PrivyManager.shared.authState {
+                PrivyManager.shared.privyUser = user
                 window.rootViewController = MainTabViewController()
             } else {
                 window.rootViewController = UINavigationController(rootViewController: LoginViewController())
