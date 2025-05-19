@@ -14,10 +14,8 @@ class SFUserManager {
     
     var sfJWT: SFJWTResult?
     
-    
-    
     /// 拉取需要签名的字符串
-    func fetchSignContent(address: String, completion: @escaping (Bool, Error?) -> Void) {
+    func fetchSignContent(address: String, completion: @escaping (SFJWTResult?, Error?) -> Void) {
         NetworkManager.shared.request(.getSignContent(address: address),
                                       type: ResponseObj<SFGetSignContentResult>.self) { result in
             switch result {
@@ -29,10 +27,11 @@ class SFUserManager {
                         self.fetchJWT(addr: address, msg: obj.data.sign, signature: signed) { jwt, error in
                             if jwt != nil {
                                 self.sfJWT = jwt
-                                completion(true, nil)
+                                KeychainHelper.shared.saveToken(jwt!.access_token)
+                                completion(jwt, nil)
                             }
                             else {
-                                completion(false, error)
+                                completion(nil, error)
                             }
                         }
                     }

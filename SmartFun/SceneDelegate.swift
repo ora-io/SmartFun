@@ -27,11 +27,22 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 PrivyManager.shared.privyUser = user
                 window.rootViewController = MainTabViewController()
                 
-                // 获取JWT
-                if let addr = await PrivyManager.shared.embeddedWalletAddress() {
-                    SFUserManager.shared.fetchSignContent(address: addr) { success, error in
-                        if error != nil {
-                            print("JWT Error: \(error!.localizedDescription)")
+                if let token = KeychainHelper.shared.readToken() {
+                    SFUserManager.shared.sfJWT = SFJWTResult(
+                        access_token: token,
+                        token_type: "Bearer"
+                    )
+                } else {
+                    // 获取JWT
+                    if let addr = await PrivyManager.shared.embeddedWalletAddress() {
+                        SFUserManager.shared.fetchSignContent(address: addr) { tokenObj, error in
+                            if error != nil {
+                                print("JWT Error: \(error!.localizedDescription)")
+                            } else {
+                                if let token = tokenObj {
+                                    KeychainHelper.shared.saveToken(token.access_token)
+                                }
+                            }
                         }
                     }
                 }
