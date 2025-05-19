@@ -36,7 +36,7 @@ class TransferViewController: SFBaseViewController {
     
     private var textField: UITextField = {
         let tf = UITextField()
-        tf.placeholder = "$100"
+        tf.placeholder = "0.0"
         tf.textColor = .label
         tf.font = UIFont.appFont(size: 50, weight: .semibold)
         tf.textAlignment = .center
@@ -45,9 +45,22 @@ class TransferViewController: SFBaseViewController {
         return tf
     }()
     
+    private var submitBtn: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.backgroundColor = .label
+        btn.setTitleColor(.systemBackground, for: .normal)
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 10.0
+        return btn
+    }()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         self.textField.becomeFirstResponder()
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
     }
     
     override func setupViews() {
@@ -107,11 +120,20 @@ class TransferViewController: SFBaseViewController {
             make.top.equalTo(addressView.snp.bottom).offset(30)
             make.centerX.equalToSuperview()
         }
+        
+        //
+        view.addSubview(submitBtn)
+        submitBtn.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(textField.snp.bottom).offset(50)
+            make.height.equalTo(50)
+        }
     }
     
     override func updateLocalizedText() {
         label1.text = "Token".localized()
         label2.text = "Receiver Address".localized()
         addressView.button.setTitle("Paste".localized(), for: .normal)
+        submitBtn.setTitle("Send".localized(), for: .normal)
     }
 }
