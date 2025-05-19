@@ -16,6 +16,8 @@ enum API {
     case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)    // 指定代币的所有持有者
     case getUserHoldingList(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10)
     case getUserCreatedList(address: String, chainId: Int=8453)
+    case getSignContent(address: String)
+    case postJWT(address: String, message: String, signature: String)
     
     var path: String {
         switch self {
@@ -33,13 +35,21 @@ enum API {
             return "/user/\(address)/hold"
         case .getUserCreatedList(_, _):
             return "/user/creator"
+        case .getSignContent(let addr):
+            return "/sign/\(addr)"
+        
+        case .postJWT(_, _, _):
+            return "/token"
         }
     }
     
     var method: HTTPMethod {
         switch self {
         case .getTokenDetail, .getTokenList, .searchToken, .getRecList, .getCoinMartketHolders,
-                .getUserHoldingList, .getUserCreatedList: return .get
+                .getUserHoldingList, .getUserCreatedList,
+                .getSignContent: return .get
+        case .postJWT:
+            return .post
         }
     }
     
@@ -61,6 +71,11 @@ enum API {
             return ["address": address, "chain_id": chainId, "page": page, "page_size": pageSize]
         case .getUserCreatedList(let chainId, let address):
             return ["chain_id": chainId, "address": address]
+        case .getSignContent(let address):
+            return ["address": address]
+            
+        case .postJWT(let address, let message, let signature):
+            return ["address": address, "message": message, "signature": signature]
         }
     }
     

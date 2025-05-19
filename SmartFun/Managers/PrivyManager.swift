@@ -54,4 +54,19 @@ final class PrivyManager {
             }
         }
     }
+    
+    func signMessage(_ message: String) async throws -> String {
+        guard let wallet = privyUser?.embeddedEthereumWallets.first else {
+            throw NSError(domain: "No embedded wallet found", code: -1)
+        }
+
+        let address = wallet.address
+        let rpcRequest = EthereumRpcRequest(
+            method: "personal_sign",
+            params: [message, address]  // 注意参数顺序
+        )
+
+        let signature = try await wallet.provider.request(rpcRequest)
+        return signature
+    }
 }

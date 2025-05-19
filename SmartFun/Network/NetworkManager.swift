@@ -14,9 +14,17 @@ class NetworkManager {
     private init() {}
     
     func request<T: Decodable>(_ api: API, type: ResponseObj<T>.Type, completion: @escaping (Result<ResponseObj<T>, Error>) -> Void) {
-        print("request: \(api.url) \n \(api.parameters)")
         
-        AF.request(api.url, method: api.method, parameters: api.parameters)
+        let encoding: ParameterEncoding = {
+            switch api.method {
+            case .get:
+                return URLEncoding.default
+            default:
+                return JSONEncoding.default
+            }
+        }()
+        
+        AF.request(api.url, method: api.method, parameters: api.parameters, encoding: encoding)
             .validate()
             .responseData { rawResponse in
                 if let data = rawResponse.data,
@@ -45,23 +53,5 @@ class NetworkManager {
                 }
             }
     }
-    
-    /// 通用请求方法
-//    func request<T: Decodable>(_ api: API, type: T.Type, completion: @escaping (Result<T, AFError>) -> Void) {
-//        print("requeset: \(api.url) \n \(api.parameters)")
-//        AF.request(api.url, method: api.method, parameters: api.parameters)
-//            .validate()
-//            .responseData { rawResponse in
-//                if let data = rawResponse.data,
-//                   let jsonString = String(data: data, encoding: .utf8) {
-//                    #if DEBUG
-//                    print("📦 Raw JSON:\n\(jsonString)")
-//                    #endif
-//                }
-//            }
-//            .responseDecodable(of: type) { response in
-//                completion(response.result)
-//            }
-//    }
 }
 

@@ -26,6 +26,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             if case .authenticated(let user) = PrivyManager.shared.authState {
                 PrivyManager.shared.privyUser = user
                 window.rootViewController = MainTabViewController()
+                
+                // 获取JWT
+                if let addr = await PrivyManager.shared.embeddedWalletAddress() {
+                    SFUserManager.shared.fetchSignContent(address: addr) { success, error in
+                        if error != nil {
+                            print("JWT Error: \(error!.localizedDescription)")
+                        }
+                    }
+                }
             } else {
                 window.rootViewController = UINavigationController(rootViewController: LoginViewController())
             }
