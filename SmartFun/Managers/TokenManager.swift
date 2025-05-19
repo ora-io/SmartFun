@@ -85,14 +85,15 @@ class TokenManager {
     }
     
     /// 指定地址（用户）的持仓列表
-    func fetchUserHoldingList(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10) {
+    func fetchUserHoldingList(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10,
+                              completion: @escaping ([UserHoldingItem]?, Error?) -> Void)  {
         NetworkManager.shared.request(.getUserHoldingList(address: address, chainId: chainId, page: page, pageSize: pageSize),
                                       type: ResponseObj<UserHoldingData>.self) { result in
             switch result {
             case .success(let response):
-                print()
+                completion(response.data.items, nil)
             case .failure(let error):
-                print("❌ Error: \(error.localizedDescription)")
+                completion(nil, error)
             }
         }
     }
