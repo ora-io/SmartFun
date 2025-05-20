@@ -40,6 +40,11 @@ extension String {
         let range = NSRange(location: 0, length: self.utf16.count)
         return regex.firstMatch(in: self, range: range) != nil
     }
+
+    func leftPadded(to length: Int) -> String {
+        let padding = String(repeating: "0", count: max(0, length - self.count))
+        return padding + self
+    }
 }
 
 

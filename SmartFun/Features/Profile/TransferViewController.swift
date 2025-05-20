@@ -45,12 +45,25 @@ class TransferViewController: SFBaseViewController {
         return tf
     }()
     
-    private var submitBtn: UIButton = {
+    private lazy var submitBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .label
         btn.setTitleColor(.systemBackground, for: .normal)
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 10.0
+        btn.addAction(UIAction { _ in
+            Task {
+                let from = await PrivyManager.shared.embeddedWalletAddress()
+                if let from = from {
+                    let txHash = try await PrivyManager.shared.sendNativeETH(
+                                                                             to: self.addressView.label.text!,
+                                                                             amount: "0.02")
+                    print(txHash)
+                }
+            }
+            
+            
+        }, for: .touchUpInside)
         return btn
     }()
     
@@ -135,5 +148,7 @@ class TransferViewController: SFBaseViewController {
         label2.text = "Receiver Address".localized()
         addressView.button.setTitle("Paste".localized(), for: .normal)
         submitBtn.setTitle("Send".localized(), for: .normal)
+        
+        addressView.label.text = "0x0629F68B96248931E5dB692d0F0CEC2db5d954dE"
     }
 }

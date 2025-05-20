@@ -7,6 +7,7 @@
 
 import Foundation
 import PrivySDK
+import BigInt
 
 final class PrivyManager {
     
@@ -68,5 +69,42 @@ final class PrivyManager {
 
         let signature = try await wallet.provider.request(rpcRequest)
         return signature
+    }
+}
+
+extension PrivyManager {
+    func sendNativeETH(to recipient: String, amount: String) async throws -> String? {
+        guard let wallet = PrivyManager.shared.privyUser?.embeddedEthereumWallets.first else {
+            throw NSError(domain: "No embedded wallet", code: -1)
+        }
+
+        guard let wei = BigUInt(amount, decimals: 18) else {
+            throw NSError(domain: "Invalid amount", code: -2)
+        }
+
+        let tx = try JSONEncoder().encode([
+            "to": recipient,
+            "value":  "0x" + wei.toHexString(), // 100000 in hex
+            "chainId": "0x2105", // 8453 (Base) in hex
+            "from": wallet.address
+        ])
+        
+        guard let txString = String(data: tx, encoding: .utf8) else {
+            print("sendNativeETH -> Data encoding error")
+            return nil
+        }
+    
+        do {
+            let transactionHash = try await wallet.provider.request(
+                EthereumRpcRequest(
+                    method: "eth_sendTransaction",
+                    params: [txString]
+                )
+            )
+            return transactionHash
+        } catch {
+            print("Send failed: \(error.localizedDescription)")
+            return nil
+        }
     }
 }
