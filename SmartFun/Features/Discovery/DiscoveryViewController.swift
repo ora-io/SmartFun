@@ -66,9 +66,8 @@ class DiscoveryViewController: SFBaseViewController {
                         self.isLoading = false
                         self.tableView.hideSkeleton()
                         
-                        // temp
-                        self.assetHeader.label1.text = "Total Value".localized()
-                        self.assetHeader.label2.text = "$123,000,245"
+                        self.assetHeader.label1.text = ""
+                        self.assetHeader.label2.text = ""
                         
                         if error != nil {
                             self.view.makeToast(error?.localizedDescription)
@@ -78,6 +77,61 @@ class DiscoveryViewController: SFBaseViewController {
                             self.recTokenList = list
                         }
                         self.tableView.reloadData()
+                    }
+                }
+            }
+            
+            // 总资产
+            Task {
+                if let walletAddr = await PrivyManager.shared.embeddedWalletAddress() {
+                    
+                    let assets = await TokenAssetService.shared.fetchAllTokenAssets(for: walletAddr)
+                    var baseAddressList = Array<String>()
+                    var ethAddressList = Array<String>()
+                    
+                    for token in assets {
+                        if token.chain == .base {
+                            if let addr = token.tokenAttr?.address(for: .base) {
+                                baseAddressList.append(addr)
+                            }
+                        } else {
+                            if let addr = token.tokenAttr?.address(for: .ethereum) {
+                                ethAddressList.append(addr)
+                            }
+                        }
+                    }
+                    
+                    let basePrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: baseAddressList, chain: "base")
+                    let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
+                    print(basePrices)
+                    print(ethPrices)
+                    let (baseMap, ethMap) = (basePrices, ethPrices)
+                    
+                    // 更新资产价格
+                    for asset in assets {
+                        let key = asset.tokenAttr?.address(for: asset.chain).lowercased()
+                        if asset.chain == .base {
+                            asset.price = key.flatMap { baseMap[$0] }
+                        } else {
+                            asset.price = key.flatMap { ethMap[$0] }
+                        }
+                    }
+                    
+                    await MainActor.run {
+                        
+                        TokenManager.shared.fetchUserHoldingList(address: walletAddr) { items, error in
+                            // 计算非SF的总资产
+                            var total: Double = 0
+                            for token in assets {
+                                if let amountStr = token.readableValue,
+                                   let price = token.price{
+                                    total += (Double(amountStr) ?? 0) * price
+                                }
+                            }
+//                            AppNotificationCenter.shared.post(.totalAssetsUpdated, object: nil, userInfo: ["value": total])
+                            self.assetHeader.label2.text = "$\(String(format: "%.2f", total))"
+                            self.assetHeader.label1.text = "Total Value".localized()
+                        }
                     }
                 }
             }
