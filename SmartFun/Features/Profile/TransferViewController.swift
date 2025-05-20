@@ -37,7 +37,7 @@ class TransferViewController: SFBaseViewController {
         return view
     }()
     
-    private var textField: UITextField = {
+    private lazy var textField: UITextField = {
         let tf = UITextField()
         tf.placeholder = "0.0"
         tf.textColor = .label
@@ -45,33 +45,30 @@ class TransferViewController: SFBaseViewController {
         tf.textAlignment = .center
         tf.keyboardType = .decimalPad
         tf.tintColor = .label
+        tf.delegate = self
         return tf
     }()
     
-    private lazy var submitBtn: UIButton = {
-        let btn = UIButton(type: .custom)
+    private lazy var submitBtn: StateAwareButton = {
+        let btn = StateAwareButton(type: .custom)
         btn.backgroundColor = .label
+        btn.isEnabled = false
         btn.setTitleColor(.systemBackground, for: .normal)
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 10.0
         btn.addAction(UIAction { _ in
-//            Task {
-//                let from = await PrivyManager.shared.embeddedWalletAddress()
-//                if let from = from {
-//                    let txHash = try await PrivyManager.shared.sendNativeETH(
-//                                                                             to: self.addressView.label.text!,
-//                                                                             amount: "0.02")
-//                    print(txHash)
-//                }
-//            }
-            if let value = self.textField.text, let address = self.addressView.label.text {
+            if let value = self.textField.text,
+               let address = self.addressView.label.text,
+               let token = self.currentToken,
+               let symbol = token.tokenAttr?.nameAndSymbol().1
+            {
                 let vc = ConfirmSheetVC()
                 vc.modalPresentationStyle = .pageSheet
                 if let sheet = vc.sheetPresentationController {
                     sheet.detents = [.custom(resolver: { _ in return 250 })]
                     sheet.preferredCornerRadius = 0  // 去掉圆角
                 }
-                let text = "You are transferring \(value) ORA to \(address). This is an ERC-20 transer transaction."
+                let text = "You are transferring \(value) \(symbol) to \(address). This is an ERC-20 transer transaction."
                 vc.descLabel.text = text
                 vc.button.addAction(UIAction { _ in
                     
@@ -79,7 +76,7 @@ class TransferViewController: SFBaseViewController {
                     let timer = Utils.startProcessingAnimation(on: vc.button)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
                         timer.invalidate()
-                        vc.button.setTitle("Confirm".localized(), for: .normal)
+                        vc.button.setTitle("Done".localized(), for: .normal)
                     }
                     
                 }, for: .touchUpInside)
@@ -194,6 +191,48 @@ class TransferViewController: SFBaseViewController {
         submitBtn.setTitle("Send".localized(), for: .normal)
         
         addressView.label.text = "0x0629F68B96248931E5dB692d0F0CEC2db5d954dE"
+    }
+    
+    // MARK: -
+    func send() {
+        if let token = self.currentToken,
+           let amount = Double(self.textField.text ?? "") {
+            
+            // 原生ETH
+            if token.tokenAttr == .eth {
+                Task {
+                    let from = await PrivyManager.shared.embeddedWalletAddress()
+                    if let from = from {
+                        let txHash = try await PrivyManager.shared.sendNativeETH(
+                            to: self.addressView.label.text!,
+                            amount: String(format: "%f", amount))
+                        print(txHash)
+                    }
+                }
+            }
+        } else {
+            self.view.makeToast("No token selected")
+        }
+    }
+}
+
+extension TransferViewController: UITextFieldDelegate {
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        let currentText = textField.text ?? ""
+        if let stringRange = Range(range, in: currentText) {
+            let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+            print("当前输入内容：\(updatedText)")
+            if !updatedText.isEmpty {
+                if let amount = Double(updatedText) {
+                    self.submitBtn.isEnabled = true
+                } else {
+                    self.submitBtn.isEnabled = false
+                }
+            } else {
+                self.submitBtn.isEnabled = false
+            }
+        }
+        return true
     }
 }
 
