@@ -21,7 +21,14 @@ class HoldingViewController: SFBaseViewController {
         v.dataSource = self
         v.register(TokenCell.self, forCellReuseIdentifier: "token cell")
         v.isSkeletonable = true
+        v.refreshControl = refreshControl
         return v
+    }()
+    
+    private lazy var refreshControl: UIRefreshControl = {
+        let rc = UIRefreshControl()
+        rc.addTarget(self, action: #selector(onPullToRefresh), for: .valueChanged)
+        return rc
     }()
     
     private var holdingAssets = Array<HoldingTokenModel>()    // section 0，通用数字资产如ora, usdc etc
@@ -30,60 +37,7 @@ class HoldingViewController: SFBaseViewController {
         super.viewDidLoad()
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            self.tableView.showAnimatedGradientSkeleton()
-            Task {
-                if let walletAddr = await PrivyManager.shared.embeddedWalletAddress() {
-                    
-                    let assets = await TokenAssetService.shared.fetchAllTokenAssets(for: walletAddr)
-                    self.holdingAssets = assets
-                    var baseAddressList = Array<String>()
-                    var ethAddressList = Array<String>()
-                    
-                    for token in assets {
-                        if token.chain == .base {
-                            if let addr = token.tokenAttr?.address(for: .base) {
-                                baseAddressList.append(addr)
-                            }
-                        } else {
-                            if let addr = token.tokenAttr?.address(for: .ethereum) {
-                                ethAddressList.append(addr)
-                            }
-                        }
-                    }
-                    
-                    let basePrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: baseAddressList, chain: "base")
-                    let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
-                    print(basePrices)
-                    print(ethPrices)
-                    let (baseMap, ethMap) = (basePrices, ethPrices)
-                    
-                    // 更新资产价格
-                    for asset in self.holdingAssets {
-                        let key = asset.tokenAttr?.address(for: asset.chain).lowercased()
-                        if asset.chain == .base {
-                            asset.price = key.flatMap { baseMap[$0] }
-                        } else {
-                            asset.price = key.flatMap { ethMap[$0] }
-                        }
-                    }
-                    
-                    await MainActor.run {
-                        
-                        TokenManager.shared.fetchUserHoldingList(address: walletAddr) { items, error in
-                            self.tableView.hideSkeleton()
-                            if error != nil {
-                                self.view.makeToast(error?.localizedDescription)
-                            } else {
-                                if let items = items {
-                                    self.mySFHoldingList.append(contentsOf: items)
-                                }
-                            }
-                            
-                            self.tableView.reloadData()
-                        }
-                    }
-                }
-            }
+            self.fetchNonSFAssets()
         }
     }
     
@@ -94,6 +48,71 @@ class HoldingViewController: SFBaseViewController {
         tableView.snp.makeConstraints { make in
             make.edges.equalTo(view.safeAreaLayoutGuide)
         }
+    }
+    
+    
+    // MARK: - fetch data
+    
+    private func fetchNonSFAssets() {
+        self.tableView.showAnimatedGradientSkeleton()
+        Task {
+            if let walletAddr = await PrivyManager.shared.embeddedWalletAddress() {
+                
+                let assets = await TokenAssetService.shared.fetchAllTokenAssets(for: walletAddr)
+                self.holdingAssets = assets
+                var baseAddressList = Array<String>()
+                var ethAddressList = Array<String>()
+                
+                for token in assets {
+                    if token.chain == .base {
+                        if let addr = token.tokenAttr?.address(for: .base) {
+                            baseAddressList.append(addr)
+                        }
+                    } else {
+                        if let addr = token.tokenAttr?.address(for: .ethereum) {
+                            ethAddressList.append(addr)
+                        }
+                    }
+                }
+                
+                let basePrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: baseAddressList, chain: "base")
+                let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
+                print(basePrices)
+                print(ethPrices)
+                let (baseMap, ethMap) = (basePrices, ethPrices)
+                
+                // 更新资产价格
+                for asset in self.holdingAssets {
+                    let key = asset.tokenAttr?.address(for: asset.chain).lowercased()
+                    if asset.chain == .base {
+                        asset.price = key.flatMap { baseMap[$0] }
+                    } else {
+                        asset.price = key.flatMap { ethMap[$0] }
+                    }
+                }
+                
+                await MainActor.run {
+                    
+                    TokenManager.shared.fetchUserHoldingList(address: walletAddr) { items, error in
+                        self.tableView.hideSkeleton()
+                        self.refreshControl.endRefreshing()
+                        if error != nil {
+                            self.view.makeToast(error?.localizedDescription)
+                        } else {
+                            if let items = items {
+                                self.mySFHoldingList.append(contentsOf: items)
+                            }
+                        }
+                        
+                        self.tableView.reloadData()
+                    }
+                }
+            }
+        }
+    }
+    
+    @objc private func onPullToRefresh() {
+        self.fetchNonSFAssets()
     }
 }
 

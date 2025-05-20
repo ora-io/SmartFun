@@ -23,6 +23,12 @@ class CreatedViewController: SFBaseViewController {
         return v
     }()
     
+    private lazy var refreshControl: UIRefreshControl = {
+        let rc = UIRefreshControl()
+        rc.addTarget(self, action: #selector(onPullToRefresh), for: .valueChanged)
+        return rc
+    }()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -41,12 +47,22 @@ class CreatedViewController: SFBaseViewController {
         super.viewWillAppear(animated)
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            Task {
-                self.tableView.showAnimatedGradientSkeleton()
-                TokenManager.shared.fetchUserCreatedList() { [weak self] data, error in
-                    guard let self = self else { return }
-                    self.tableView.hideSkeleton()
-                }
+            self.fetchData()
+        }
+    }
+    
+    // MARK: -
+    @objc private func onPullToRefresh() {
+        self.fetchData()
+    }
+    
+    private func fetchData() {
+        Task {
+            self.tableView.showAnimatedGradientSkeleton()
+            TokenManager.shared.fetchUserCreatedList() { [weak self] data, error in
+                guard let self = self else { return }
+                self.tableView.hideSkeleton()
+                self.refreshControl.endRefreshing()
             }
         }
     }
