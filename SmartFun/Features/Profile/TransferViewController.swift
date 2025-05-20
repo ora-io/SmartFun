@@ -52,16 +52,36 @@ class TransferViewController: SFBaseViewController {
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 10.0
         btn.addAction(UIAction { _ in
-            Task {
-                let from = await PrivyManager.shared.embeddedWalletAddress()
-                if let from = from {
-                    let txHash = try await PrivyManager.shared.sendNativeETH(
-                                                                             to: self.addressView.label.text!,
-                                                                             amount: "0.02")
-                    print(txHash)
+//            Task {
+//                let from = await PrivyManager.shared.embeddedWalletAddress()
+//                if let from = from {
+//                    let txHash = try await PrivyManager.shared.sendNativeETH(
+//                                                                             to: self.addressView.label.text!,
+//                                                                             amount: "0.02")
+//                    print(txHash)
+//                }
+//            }
+            if let value = self.textField.text, let address = self.addressView.label.text {
+                let vc = ConfirmSheetVC()
+                vc.modalPresentationStyle = .pageSheet
+                if let sheet = vc.sheetPresentationController {
+                    sheet.detents = [.custom(resolver: { _ in return 250 })]
+                    sheet.preferredCornerRadius = 0  // 去掉圆角
                 }
+                let text = "You are transferring \(value) ORA to \(address). This is an ERC-20 transer transaction."
+                vc.descLabel.text = text
+                vc.button.addAction(UIAction { _ in
+                    
+                    vc.button.setTitle("Processing......", for: .normal)
+                    let timer = Utils.startProcessingAnimation(on: vc.button)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+                        timer.invalidate()
+                        vc.button.setTitle("Confirm".localized(), for: .normal)
+                    }
+                    
+                }, for: .touchUpInside)
+                self.present(vc, animated: true)
             }
-            
             
         }, for: .touchUpInside)
         return btn
@@ -150,5 +170,72 @@ class TransferViewController: SFBaseViewController {
         submitBtn.setTitle("Send".localized(), for: .normal)
         
         addressView.label.text = "0x0629F68B96248931E5dB692d0F0CEC2db5d954dE"
+    }
+}
+
+class ConfirmSheetVC: SFBaseViewController {
+    
+    lazy var titleLabel: UILabel = {
+        let label = UILabel()
+        label.textColor = .systemBackground
+        label.font = UIFont.appTitle
+        label.numberOfLines = 1
+        label.textAlignment = .center
+        return label
+    }()
+    
+    lazy var descLabel: UILabel = {
+        let label = UILabel()
+        label.textColor = .systemBackground
+        label.font = UIFont.appCaption
+        label.numberOfLines = 0
+        return label
+    }()
+    
+    lazy var button: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.backgroundColor = .systemBackground
+        btn.setTitleColor(.label, for: .normal)
+        btn.titleLabel?.font = UIFont.appBody
+        return btn
+    }()
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .label
+    }
+    
+    override func setupViews() {
+        super.setupViews()
+        
+        view.addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.centerX.equalToSuperview()
+            make.width.equalTo(200)
+            make.top.equalToSuperview().offset(20)
+            make.height.equalTo(40)
+        }
+        
+        //
+        view.addSubview(descLabel)
+        descLabel.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(titleLabel.snp.bottom).offset(20)
+            make.height.equalTo(60)
+        }
+        
+        //
+        view.addSubview(button)
+        button.snp.makeConstraints { make in
+            make.top.equalTo(descLabel.snp.bottom).offset(20)
+            make.width.equalTo(200)
+            make.height.equalTo(50)
+            make.centerX.equalToSuperview()
+        }
+    }
+    
+    override func updateLocalizedText() {
+        self.titleLabel.text = "Transaction".localized()
+        self.button.setTitle("Confirm".localized(), for: .normal)
     }
 }
