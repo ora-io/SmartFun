@@ -82,7 +82,7 @@ extension CreatedViewController: UITableViewDelegate, UITableViewDataSource {
         let cell = tableView.dequeueReusableCell(withIdentifier: "token cell", for: indexPath) as! TokenCell
         if indexPath.row < self.myList.count {
             let token = self.myList[indexPath.row]
-            cell.updateCell(token)
+            cell.updateCellWithSFToken(token)
         }
         return cell
     }

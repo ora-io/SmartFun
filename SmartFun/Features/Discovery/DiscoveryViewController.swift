@@ -238,7 +238,7 @@ extension DiscoveryViewController: UITableViewDelegate, UITableViewDataSource {
             let cell = tableView.dequeueReusableCell(withIdentifier: "token cell", for: indexPath) as! TokenCell
             if indexPath.row < self.tokenList.count {
                 let token = self.tokenList[indexPath.row]
-                cell.updateCell(token)
+                cell.updateCellWithSFToken(token)
             }
             return cell
         }

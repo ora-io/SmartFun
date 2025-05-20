@@ -137,13 +137,13 @@ class TokenCell: UITableViewCell {
     }
     
     /// smart.fun 资产
-    func updateCell(_ token: TokenItem) {
+    func updateCellWithSFToken(_ token: TokenItem) {
         nameLabel.text = token.name
         if let cap = token.market_cap_usd {
-            captionLabel.text = "$\(cap) MKT CAP"
+            captionLabel.text = "$\(cap.formattedMarketCap()) MKT CAP"
         }
         if let price = token.coin_price_usd {
-            rightLabel1.text = "$\(price)"
+            rightLabel1.text = "$\(price.formattedPrice())"
         }
 
         if let url = token.buildAvatarUrl() {

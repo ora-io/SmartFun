@@ -47,4 +47,75 @@ extension String {
     }
 }
 
+extension String {
+    /// 格式化为价格：保留最多四位小数，极小值特殊处理
+    func formattedPrice() -> String {
+        guard let value = Decimal(string: self), value > 0 else { return "0" }
 
+            // 正常保留 4 位小数
+        if value >= Decimal(0.0001) {
+//            return value.formatted(maxDecimal: 4)
+            return value.rounded(scale: 4)
+        } else {
+            // 处理非常小的数值：0.00000009 -> 0.0₇9
+            let str = self.replacingOccurrences(of: "0.", with: "")
+            if let firstNonZero = str.firstIndex(where: { $0 != "0" }) {
+                let zeroCount = str.distance(from: str.startIndex, to: firstNonZero)
+
+                // 生成下标数字（₀ - ₉）
+                let subscriptDigits = ["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"]
+                let subscriptText = String(zeroCount)
+                    .compactMap { subscriptDigits[Int(String($0)) ?? 0] }
+                    .joined()
+
+                // 取最多4位有效数字
+                let remaining = String(str[firstNonZero...])
+                let trimmed = String(remaining.prefix(4))
+
+                return "0.0\(subscriptText)\(trimmed)"
+            } else {
+                return "0"
+            }
+        }
+    }
+
+    /// 市值格式化：k, m, b, t 单位，一位小数
+    func formattedMarketCap() -> String {
+        guard let value = Decimal(string: self) else { return "0" }
+
+        let thresholds: [(Decimal, String)] = [
+            (1_000_000_000_000, "t"),
+            (1_000_000_000, "b"),
+            (1_000_000, "m"),
+            (1_000, "k")
+        ]
+
+        for (threshold, suffix) in thresholds {
+            if value >= threshold {
+                let scaled = (value / threshold).rounded(scale: 1)
+                return "\(scaled)\(suffix)"
+            }
+        }
+
+        return value.formatted(maxDecimal: 0)
+    }
+}
+
+// MARK: - Decimal 辅助方法
+extension Decimal {
+    func formatted(maxDecimal: Int) -> String {
+        let formatter = NumberFormatter()
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = maxDecimal
+        formatter.minimumIntegerDigits = 1
+        formatter.numberStyle = .decimal
+        return formatter.string(for: self) ?? "\(self)"
+    }
+
+    func rounded(scale: Int, mode: NSDecimalNumber.RoundingMode = .down) -> String {
+        var value = self
+        var result = Decimal()
+        NSDecimalRound(&result, &value, scale, mode)
+        return result.formatted(maxDecimal: scale)
+    }
+}

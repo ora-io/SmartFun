@@ -256,7 +256,7 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
                 else {
                     let cell = tableView.dequeueReusableCell(withIdentifier: "rec token cell", for: indexPath) as! TokenCell
                     if indexPath.row < self.recList.count {
-                        cell.updateCell(self.recList[indexPath.row])
+                        cell.updateCellWithSFToken(self.recList[indexPath.row])
                     }
                     return cell
                 }
@@ -279,7 +279,7 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
                 else {
                     let cell = tableView.dequeueReusableCell(withIdentifier: "rec token cell", for: indexPath) as! TokenCell
                     if indexPath.row < self.recList.count {
-                        cell.updateCell(self.recList[indexPath.row])
+                        cell.updateCellWithSFToken(self.recList[indexPath.row])
                     }
                     return cell
                 }
@@ -289,7 +289,7 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
         else {
             let cell = tableView.dequeueReusableCell(withIdentifier: "result token cell", for: indexPath) as! TokenCell
             if indexPath.row < self.resultList.count {
-                cell.updateCell(self.resultList[indexPath.row])
+                cell.updateCellWithSFToken(self.resultList[indexPath.row])
             }
             return cell
         }
