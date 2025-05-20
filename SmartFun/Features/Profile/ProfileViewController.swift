@@ -18,7 +18,7 @@ class ProfileViewController: SFBaseViewController {
     }()
     
     private lazy var buttonsView: ThreeButtonsView = {
-        let v = ThreeButtonsView()
+        let v = ThreeButtonsView(frame: .zero, icons: [UIImage(named: "icon_barcode"), UIImage(named: "icon_send"), UIImage(named: "icon_dollar")])
         v.button1.addAction(UIAction { _ in
             let dst = ReceiveViewController()
             self.present(dst, animated: true)
@@ -83,7 +83,7 @@ class ProfileViewController: SFBaseViewController {
             make.top.equalTo(assetHeader.snp.bottom)
             make.left.equalToSuperview()
             make.right.equalToSuperview()
-            make.height.equalTo(ThreeButtonsView.height)
+            make.height.equalTo(ThreeButtonsView.heightWithIcon)
         }
         buttonsView.addBottomLine()
         
@@ -100,13 +100,23 @@ class ProfileViewController: SFBaseViewController {
 }
 
 private class ThreeButtonsView: UIView {
-    static let height: CGFloat = 40 + 20
+    
+    static let heightWithIcon: CGFloat = 60 + 20
+    
     var button1 = UIButton(type: .custom)
     var button2 = UIButton(type: .custom)
     var button3 = UIButton(type: .custom)
     
+    private var icons: [UIImage?]?
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
+        commonInit()
+    }
+    
+    init(frame: CGRect, icons: [UIImage?]) {
+        super.init(frame: frame)
+        self.icons = icons
         commonInit()
     }
     
@@ -115,46 +125,100 @@ private class ThreeButtonsView: UIView {
     }
     
     private func commonInit() {
-        self.backgroundColor = .systemBackground
+        if icons != nil {
+            button1 = VerticalIconButton(icon: icons![0], title: "Receive".localized())
+            button2 = VerticalIconButton(icon: icons![1], title: "Transfer".localized())
+            button3 = VerticalIconButton(icon: icons![2], title: "Top Up".localized())
+        }
         addSubview(button1)
         addSubview(button2)
         addSubview(button3)
         
+        self.backgroundColor = .systemBackground
+        
         let margin = (UIScreen.main.bounds.width - 300 - 2 * UIConstants.marginLeft) / 3
         
+        let height = icons != nil ? 60 : 40
         button2.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(0)
             make.centerX.equalToSuperview()
             make.width.equalTo(100)
-            make.height.equalTo(40)
+            make.height.equalTo(height)
         }
         button1.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(0)
             make.right.equalTo(button2.snp.left).offset(-margin)
             make.width.equalTo(100)
-            make.height.equalTo(40)
+            make.height.equalTo(height)
         }
         button3.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(0)
             make.left.equalTo(button2.snp.right).offset(margin)
             make.width.equalTo(100)
-            make.height.equalTo(40)
+            make.height.equalTo(height)
         }
-        
-        button1.setTitle("Receive".localized(), for: .normal)
-        button2.setTitle("Transfer".localized(), for: .normal)
-        button3.setTitle("Top Up".localized(), for: .normal)
-        
-        setupButton(button1)
-        setupButton(button2)
-        setupButton(button3)
     }
+}
+
+class VerticalIconButton: UIButton {
     
-    private func setupButton(_ btn: UIButton) {
-        btn.backgroundColor = .label
-        btn.setTitleColor(.systemBackground, for: .normal)
-        btn.layer.masksToBounds = true
-        btn.layer.cornerRadius = UIConstants.mediumBtnRadius
-        btn.titleLabel?.font = UIFont.appFont(size: 14)
+    private let iconView = UIImageView()
+    private let titleLabelView = UILabel()
+    private let stackView = UIStackView()
+
+    init(icon: UIImage?, title: String) {
+        super.init(frame: .zero)
+        setup(icon: icon, title: title)
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setup(icon: nil, title: "")
+    }
+
+    private func setup(icon: UIImage?, title: String) {
+        stackView.isUserInteractionEnabled = false
+        // 图标设置
+        let icon2 = icon?.resized(to: CGSize(width: 24, height: 24))
+        iconView.backgroundColor = .label
+        iconView.contentMode = .center
+        iconView.layer.masksToBounds = true
+        iconView.layer.cornerRadius = 18.0
+        iconView.tintColor = .systemBackground
+        iconView.image = icon2?.withRenderingMode(.alwaysTemplate)
+        iconView.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        iconView.heightAnchor.constraint(equalToConstant: 36).isActive = true
+
+        // 文本设置
+        titleLabelView.text = title
+        titleLabelView.font = UIFont.appFont(size: 14, weight: .semibold)
+        titleLabelView.textColor = .label
+        titleLabelView.textAlignment = .center
+
+        // stack view 设置
+        stackView.axis = .vertical
+        stackView.alignment = .center
+        stackView.spacing = 6
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        stackView.addArrangedSubview(iconView)
+        stackView.addArrangedSubview(titleLabelView)
+
+        addSubview(stackView)
+
+        // 设置 stackView 居中并填满按钮
+        NSLayoutConstraint.activate([
+            stackView.centerXAnchor.constraint(equalTo: self.centerXAnchor),
+            stackView.centerYAnchor.constraint(equalTo: self.centerYAnchor)
+        ])
+    }
+
+    /// 可更新标题
+    func updateTitle(_ title: String) {
+        titleLabelView.text = title
+    }
+
+    /// 可更新图标
+    func updateIcon(_ image: UIImage?) {
+        iconView.image = image
     }
 }
