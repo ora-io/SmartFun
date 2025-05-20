@@ -36,8 +36,24 @@ class ProfileViewController: SFBaseViewController {
     
     private lazy var profileTabVC = ProfileTabViewController()
     
+    private var assetsObserver: NSObjectProtocol?
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        assetsObserver = AppNotificationCenter.shared.observe(.totalAssetsUpdated, using: { [weak self] noti in
+            guard let self = self else { return }
+            if let value = noti.userInfo?["value"] as? Double {
+                self.assetHeader.label1.text = "Total Value".localized()
+                self.assetHeader.label2.text = "$\(String(format: "%.2f", value))"
+            }
+        })
+    }
+    
+    deinit {
+        if let assetsObserver = assetsObserver {
+            AppNotificationCenter.shared.remove(assetsObserver)
+        }
     }
     
     override func setupViews() {
