@@ -8,6 +8,9 @@
 import UIKit
 
 class TransferViewController: SFBaseViewController {
+    
+    private var currentToken: HoldingTokenModel?
+    
     private lazy var navBar: AppNavigationBar = {
         let view = AppNavigationBar(type: .presentModal, title: "")
         return view
@@ -126,7 +129,28 @@ class TransferViewController: SFBaseViewController {
             make.right.equalToSuperview().offset(-UIConstants.marginLeft)
             make.height.equalTo(50)
         }
+        selector.imageView.image = UIImage(named: "ora")
         selector.label.text = "ORA on Base"
+        selector.onClicked = {
+            let vc = HoldingViewController()
+            vc.bSheetPresentation = true
+            vc.modalPresentationStyle = .pageSheet
+            if let sheet = vc.sheetPresentationController {
+                sheet.detents = [.medium()]
+                sheet.preferredCornerRadius = 0  // 去掉圆角
+                sheet.prefersGrabberVisible = true
+            }
+            vc.onTokenSelected = { [weak self] token in
+                guard let self = self else { return }
+                self.currentToken = token
+                if let tokenAttr = token.tokenAttr {
+                    self.selector.label.text = "\(tokenAttr.nameAndSymbol().1) on Base"
+                    self.selector.imageView.image = UIImage(named: "\(tokenAttr.nameAndSymbol().1)".lowercased())
+                }
+                vc.dismiss(animated: true)
+            }
+            self.present(vc, animated: true)
+        }
         
         view.addSubview(label2)
         label2.snp.makeConstraints { make in

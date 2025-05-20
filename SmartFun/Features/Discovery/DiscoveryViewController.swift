@@ -27,6 +27,8 @@ class DiscoveryViewController: SFBaseViewController {
         return rc
     }()
     
+    private var assetsObserver: NSObjectProtocol?
+    
     private lazy var tableView: UITableView = {
         let v = UITableView()
         v.separatorStyle = .none
@@ -136,6 +138,14 @@ class DiscoveryViewController: SFBaseViewController {
                 }
             }
         }
+        
+        assetsObserver = AppNotificationCenter.shared.observe(.totalAssetsUpdated, using: { [weak self] noti in
+            guard let self = self else { return }
+            if let value = noti.userInfo?["value"] as? Double {
+                self.assetHeader.label1.text = "Total Value".localized()
+                self.assetHeader.label2.text = "$\(String(format: "%.2f", value))"
+            }
+        })
     }
     
     override func setupViews() {
@@ -170,6 +180,12 @@ class DiscoveryViewController: SFBaseViewController {
         if tableView.tableHeaderView == nil {
             assetHeader = TotalAssetView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: TotalAssetView.height))
             tableView.tableHeaderView = assetHeader
+        }
+    }
+    
+    deinit {
+        if let assetsObserver = assetsObserver {
+            AppNotificationCenter.shared.remove(assetsObserver)
         }
     }
     

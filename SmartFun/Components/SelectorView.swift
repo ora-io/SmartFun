@@ -20,7 +20,7 @@ class SelectorView: UIView {
         return type == .small ? CGSizeMake(160, 30) : CGSizeMake(320, 50)
     }
     
-    private lazy var imageView: UIImageView = {
+    lazy var imageView: UIImageView = {
         let iv = UIImageView()
         return iv
     }()
@@ -57,7 +57,6 @@ class SelectorView: UIView {
         
         if type == .small {
             self.layer.cornerRadius = 15.0
-            imageView.backgroundColor = .red
             imageView.layer.masksToBounds = true
             imageView.layer.cornerRadius = 10.0
             imageView.snp.makeConstraints { make in
@@ -81,7 +80,6 @@ class SelectorView: UIView {
                 make.right.equalTo(rightIV.snp.left).offset(-10)
             }
         } else if type == .large {
-            imageView.backgroundColor = .red
             imageView.layer.masksToBounds = true
             imageView.layer.cornerRadius = 15.0
             imageView.snp.makeConstraints { make in

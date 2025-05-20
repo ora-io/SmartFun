@@ -12,6 +12,8 @@ class HoldingViewController: SFBaseViewController {
     
     private var bLoading = false
     private var mySFHoldingList = Array<UserHoldingItem>()    // section 1, smart.fun资产
+    var bSheetPresentation = false    // 是否是抽屉模式
+    var onTokenSelected: ((HoldingTokenModel) -> Void)?
     
     private lazy var tableView: UITableView = {
         let v = UITableView()
@@ -45,9 +47,18 @@ class HoldingViewController: SFBaseViewController {
         self.view.backgroundColor = .systemBackground
         
         view.addSubview(tableView)
-        tableView.snp.makeConstraints { make in
-            make.edges.equalTo(view.safeAreaLayoutGuide)
+        if bSheetPresentation {
+            tableView.snp.makeConstraints { make in
+                make.left.right.equalToSuperview()
+                make.bottom.equalTo(view.safeAreaLayoutGuide)
+                make.top.equalTo(view.safeAreaLayoutGuide).offset(20)
+            }
+        } else {
+            tableView.snp.makeConstraints { make in
+                make.edges.equalTo(view.safeAreaLayoutGuide)
+            }
         }
+            
     }
     
     
@@ -155,6 +166,17 @@ extension HoldingViewController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return TokenCell.height
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        if bSheetPresentation {
+            if indexPath.row < self.holdingAssets.count {
+                self.onTokenSelected?(self.holdingAssets[indexPath.row])
+            } else {
+                self.view.makeToast("Out of index")
+            }
+        }
     }
 }
 
