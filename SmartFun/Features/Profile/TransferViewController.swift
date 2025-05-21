@@ -35,6 +35,9 @@ class TransferViewController: SFBaseViewController {
     
     private lazy var addressView: LabelButtonView = {
         let view = LabelButtonView()
+        view.button.addAction(UIAction { _ in
+            view.label.text = UIPasteboard.general.string
+        }, for: .touchUpInside)
         return view
     }()
     
@@ -73,20 +76,6 @@ class TransferViewController: SFBaseViewController {
                 let text = "You are transferring \(value) \(symbol) to \(address). This is an ERC-20 transer transaction."
                 vc.descLabel.text = text
                 vc.button.addAction(UIAction { _ in
-                    
-//                    self.send()
-                    
-//                    self.bLoading = true
-//                    
-//                    vc.button.setTitle("Processing......", for: .normal)
-//                    let timer = Utils.startProcessingAnimation(on: vc.button)
-//                    DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
-//                        timer.invalidate()
-//                        
-//                        self.bLoading = false
-//                        vc.button.setTitle("Done".localized(), for: .normal)
-//                    }
-                    
                     
                     if let token = self.currentToken,
                        let amount = Double(self.textField.text ?? "") {
@@ -180,8 +169,8 @@ class TransferViewController: SFBaseViewController {
             make.right.equalToSuperview().offset(-UIConstants.marginLeft)
             make.height.equalTo(50)
         }
-        selector.imageView.image = UIImage(named: "ora")
-        selector.label.text = "ORA on Base"
+        selector.imageView.image = nil
+        selector.label.text = "Please select a token to send".localized()
         selector.onClicked = {
             let vc = HoldingViewController()
             vc.bSheetPresentation = true
@@ -265,6 +254,8 @@ class TransferViewController: SFBaseViewController {
                         print(txHash)
                     }
                 }
+            } else {
+                
             }
         } else {
             self.view.makeToast("No token selected")

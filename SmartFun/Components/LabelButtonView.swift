@@ -53,7 +53,7 @@ class LabelButtonView: UIView {
         }
         
         label.snp.makeConstraints { make in
-            make.left.equalToSuperview().offset(10)
+            make.left.equalToSuperview().offset(15)
             make.height.equalTo(30)
             make.centerY.equalToSuperview()
             make.right.equalTo(button.snp.left).offset(-15)
