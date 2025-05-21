@@ -118,6 +118,42 @@ class TransferViewController: SFBaseViewController {
                                 }
                             }
                         }
+                        else {
+                            Task {
+                                vc.button.setTitle("Processing......", for: .normal)
+                                let timer = Utils.startProcessingAnimation(on: vc.button)
+                                if let tokenAddr = token.tokenAttr?.address(for: .base) {
+                                    do {
+                                        let obj = try await PrivyManager.shared.sendERC20Token(tokenAddress: tokenAddr,
+                                                                                                  to: self.addressView.label.text!,
+                                                                                                  amount: String(format: "%f", amount),
+                                                                                                  decimals: 18)
+                                        if obj.1 != nil {    // 返回了Error
+                                            vc.descLabel.text = obj.1?.localizedDescription
+                                            vc.button.setTitle("Failed".localized(), for: .normal)
+                                            // 禁用button防止再次点击
+                                            vc.button.isEnabled = false
+                                        } else {
+                                            vc.descLabel.text = obj.0
+                                            vc.button.setTitle("Done".localized(), for: .normal)
+                                            // 禁用button防止再次点击
+                                            vc.button.isEnabled = false
+                                        }
+                                        timer.invalidate()
+                                        self.bLoading = false
+                                    } catch {
+                                        timer.invalidate()
+                                        self.bLoading = false
+                                        
+                                        vc.descLabel.text = error.localizedDescription
+                                        vc.button.setTitle("Failed".localized(), for: .normal)
+                                        // 禁用button防止再次点击
+                                        vc.button.isEnabled = false
+                                    }
+                                }
+                            }
+                            
+                        }
                     } else {
                         self.view.makeToast("No token selected")
                     }
@@ -234,32 +270,6 @@ class TransferViewController: SFBaseViewController {
         submitBtn.setTitle("Send".localized(), for: .normal)
         
         addressView.label.text = "0x0629F68B96248931E5dB692d0F0CEC2db5d954dE"
-    }
-    
-    // MARK: -
-    func send() {
-        if let token = self.currentToken,
-           let amount = Double(self.textField.text ?? "") {
-            
-            self.bLoading = true
-            
-            // 原生ETH
-            if token.tokenAttr == .eth {
-                Task {
-                    let from = await PrivyManager.shared.embeddedWalletAddress()
-                    if let from = from {
-                        let txHash = try await PrivyManager.shared.sendNativeETH(
-                            to: self.addressView.label.text!,
-                            amount: String(format: "%f", amount))
-                        print(txHash)
-                    }
-                }
-            } else {
-                
-            }
-        } else {
-            self.view.makeToast("No token selected")
-        }
     }
 }
 

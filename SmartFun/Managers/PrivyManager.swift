@@ -107,4 +107,51 @@ extension PrivyManager {
             return nil
         }
     }
+    
+    func sendERC20Token(tokenAddress: String, to recipient: String, amount: String, decimals: Int) async throws -> (String?, Error?) {
+        guard let wallet = privyUser?.embeddedEthereumWallets.first else {
+            throw NSError(domain: "No embedded wallet", code: -1)
+        }
+
+        // 转换为整数（考虑 decimals）
+        guard let value = BigUInt(amount, decimals: decimals) else {
+            throw NSError(domain: "Invalid token amount", code: -2)
+        }
+
+        // 构造 ERC-20 transfer 函数的 calldata
+        let methodId = "a9059cbb" // transfer(address,uint256)
+        let toCleaned = recipient.lowercased().replacingOccurrences(of: "0x", with: "")
+        let toPadded = toCleaned.leftPadded(to: 64)
+        let amountHex = String(value, radix: 16).leftPadded(to: 64)
+        let data = "0x" + methodId + toPadded + amountHex
+
+        // 构造交易参数
+        let tx: [String: Any] = [
+            "to": tokenAddress,
+            "value": "0x0",
+            "data": data,
+            "chainId": "0x2105", // Base 链 ID
+            "from": wallet.address
+        ]
+
+        // 编码为 JSON string
+        let jsonData = try JSONSerialization.data(withJSONObject: tx, options: [])
+        guard let jsonString = String(data: jsonData, encoding: .utf8) else {
+            throw NSError(domain: "Encoding error", code: -3)
+        }
+
+        // 发起请求
+        do {
+            let hash = try await wallet.provider.request(
+                EthereumRpcRequest(
+                    method: "eth_sendTransaction",
+                    params: [jsonString]
+                )
+            )
+            return (hash, nil)
+        } catch {
+            print("❌ ERC20 transfer failed: \(error.localizedDescription)")
+            return (nil, error)
+        }
+    }
 }
