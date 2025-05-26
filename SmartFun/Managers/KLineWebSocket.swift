@@ -32,7 +32,9 @@ class KLineWebSocket {
         let host = "api.smart.fun"
 #endif
         
-        let urlString = "ws://\(host)/ws/trade/\(coinAddress)/\(interval)/\(chainID)"
+
+        let urlString = "wss://\(host)/ws/trade/\(coinAddress)/\(interval)/\(chainID)"
+//        let urlString = "wss://\(host)/ws/trade/0x4200000000000000000000000000000000000006/\(interval)/\(chainID)"
         
         guard let url = URL(string: urlString) else {
             print("URL 构建失败")
