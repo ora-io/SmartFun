@@ -22,7 +22,12 @@ class TokenDetailViewController: SFBaseViewController {
     private var webSocket: KLineWebSocket!
     
     private lazy var navBar = AppNavigationBar(type: .back, title: "")
-    private lazy var tokenHeaderView = IconTitleSubtitleView()
+    private lazy var tokenHeaderView: IconTitleSubtitleView = {
+        let view = IconTitleSubtitleView()
+        view.isSkeletonable = true
+        return view
+    }()
+    
     private lazy var scrollView: UIScrollView = {
         let sc = UIScrollView()
         sc.showsVerticalScrollIndicator = false
@@ -48,7 +53,12 @@ class TokenDetailViewController: SFBaseViewController {
         return l
     }()
     
-    private lazy var chart = LightweightCharts()
+    private lazy var chart: LightweightCharts = {
+        let view = LightweightCharts()
+        view.isHidden = true
+        return view
+    }()
+    
     private var webView = WKWebView()
     
     private lazy var balanceTitleLabel: UILabel = {
@@ -87,6 +97,7 @@ class TokenDetailViewController: SFBaseViewController {
         btn.titleLabel?.font = UIFont.appBody
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 8.0
+        btn.isHidden = true
         return btn
     }()
     private lazy var sellBtn: UIButton = {
@@ -96,25 +107,53 @@ class TokenDetailViewController: SFBaseViewController {
         btn.titleLabel?.font = UIFont.appBody
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 10.0
+        btn.isHidden = true
         return btn
     }()
     
     override func viewDidLoad() {
         super.viewDidLoad()
         self.view.isSkeletonable = true
-        
-        self.tokenHeaderView.titleLabel.text = self.currentToken.name
-        self.tokenHeaderView.subtitleLabel.text = self.currentToken.symbol
-        self.priceLabel.text = "$\(self.currentToken.coin_price_usd ?? "")"
-        self.changeLabel.text = "0.001% - mock data"
-        
-//        TokenManager.shared.fetchTokenDetail(currentToken.address)
+                
+        self.showLoading()
+
         if self.currentToken.is_migrate {
-            
             Task {
                 self.poolObj = await TokenAssetService.shared.fetchPoolByTokenAddress(self.currentToken.address)
                 guard let pool = self.poolObj, let poolAddr = pool.address else { return }
                 
+                // 填充一些数据
+                await MainActor.run {
+                    self.hideLoading()
+                    //
+                    self.tokenHeaderView.titleLabel.text = self.currentToken.name
+                    self.tokenHeaderView.subtitleLabel.text = self.currentToken.symbol
+                    
+                    //
+                    if let price = pool.tokenPriceUSD?.formattedPrice() {
+                        self.priceLabel.text = "$\(price)"
+                    } else {
+                        self.priceLabel.text = ""
+                    }
+                    
+                    self.aboutLabel.text = "About".localized()
+                    
+                    self.fdvView.titleLabel.text = "FDV".localized()
+                    if let fdv = pool.fdvUSD?.formattedMarketCap() {
+                        self.fdvView.subtitleLabel.text = "$\(fdv)"
+                    } else {
+                        self.fdvView.subtitleLabel.text = ""
+                    }
+                    
+                    self.createdView.titleLabel.text = "Created".localized()
+                    self.createdView.subtitleLabel.text = pool.created
+                    
+                    
+                    self.sellBtn.isHidden = false
+                    self.buyBtn.isHidden = false
+                    self.chart.isHidden = false
+                }
+                    
                 self.ohlcvList = await TokenAssetService.shared.fetchOhlcvByPoolAddress(poolAddr)
                 await MainActor.run {
                     self.setupChart()
@@ -124,20 +163,16 @@ class TokenDetailViewController: SFBaseViewController {
         } else {  // 取内盘数据
 //            webSocket = KLineWebSocket()
 //            webSocket.connect(coinAddress: self.currentToken.address, chainID: "8453")
-            TokenManager.shared.fetchKLine(address: self.currentToken.address)
+//            TokenManager.shared.fetchKLine(address: self.currentToken.address)
         }
     }
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-//        self.showLoading()
-        
-        tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
-    }
-    
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        TokenManager.shared.fetchCoinMarketHolders(address: self.currentToken.address)
+
+        if tokenHeaderView.imageView.image == nil {
+            tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
+        }
     }
     
     override func setupViews() {
@@ -200,7 +235,7 @@ class TokenDetailViewController: SFBaseViewController {
         contentView.addSubview(chart)
         chart.isSkeletonable = true
         chart.snp.makeConstraints { make in
-            make.top.equalTo(changeLabel.snp.bottom).offset(gap)
+            make.top.equalTo(changeLabel.snp.bottom).offset(10)
             make.left.right.equalToSuperview().inset(0)
             make.height.equalTo(chart.snp.width)
         }
@@ -316,25 +351,16 @@ class TokenDetailViewController: SFBaseViewController {
     
     override func updateLocalizedText() {
         super.updateLocalizedText()
-        tokenHeaderView.titleLabel.text = "BRO Coin"
-        tokenHeaderView.subtitleLabel.text = "BRO"
         
-        balanceTitleLabel.text = "Your balance"
-        balanceValueLabel.text = "1000 BRO ($12345.67)"
+        balanceTitleLabel.text = "Your balance".localized()
+        balanceValueLabel.text = "1000 BRO ($12345.67) -- dummy"
         
-        aboutLabel.text = "About"
+        self.marketcapView.titleLabel.text = "Market cap".localized()
         
-        marketcapView.titleLabel.text = "Market cap"
-        marketcapView.subtitleLabel.text = "$1.4B"
+        hodersView.titleLabel.text = "Holders".localized()
+        hodersView.subtitleLabel.text = "9k -- dummy"
         
-        fdvView.titleLabel.text = "FDV"
-        fdvView.subtitleLabel.text = "$112M"
         
-        hodersView.titleLabel.text = "Holders"
-        hodersView.subtitleLabel.text = "9k"
-        
-        createdView.titleLabel.text = "Created"
-        createdView.subtitleLabel.text = "6mo ago"
         
         buyBtn.setTitle("Buy".localized(), for: .normal)
         sellBtn.setTitle("Sell".localized(), for: .normal)
@@ -382,7 +408,7 @@ class TokenDetailViewController: SFBaseViewController {
         contentView.isSkeletonable = true
         contentView.showAnimatedGradientSkeleton()
         
-        tokenHeaderView.isSkeletonable = true
+        
         tokenHeaderView.showSkeleton()
         
         marketcapView.isSkeletonable = true
@@ -413,14 +439,27 @@ extension TokenDetailViewController: ChartDelegate {
     }
     
     func didCrosshairMove(onChart chart: any ChartApi, parameters: MouseEventParams) {
-        guard let time = parameters.time, let series = self.priceSeries else { return }
+        guard let series = self.priceSeries else { return }
+        
+        guard let time = parameters.time else {
+            // 说明用户鼠标/手指移出图表，没有焦点了
+            if let pool = self.poolObj, let price = pool.tokenPriceUSD {
+                self.priceLabel.text = "$\(price.formattedPrice())"
+            } else {
+                self.priceLabel.text = ""
+            }
+            return
+        }
             
         if let obj = parameters.price(forSeries: series) {
             switch obj {
-            case .barData(let bar):
-                print(bar.close)
+            case .barData(_):
+                break
             case .lineData(let line):
-                print(line.value)
+                if let price = line.value {
+                    self.priceLabel.text = "$\(String(format: "%f", price).formattedPrice())"
+                    print("chart close price: \(price)")
+                }
             case .none:
                 break
             }
