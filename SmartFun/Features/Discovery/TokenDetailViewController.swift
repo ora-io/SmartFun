@@ -12,6 +12,12 @@ import WebKit
 class TokenDetailViewController: SFBaseViewController {
     
     var currentToken: TokenItem!
+    
+    /// 外盘使用GeckoTerminal
+    var poolObj: GeckoTerminalPoolObj?
+    var ohlcvList: [GeckoOhlcvObj]?
+    
+    /// 内盘使用自己的数据
     private var webSocket: KLineWebSocket!
     
     private lazy var navBar = AppNavigationBar(type: .back, title: "")
@@ -104,9 +110,18 @@ class TokenDetailViewController: SFBaseViewController {
 //        TokenManager.shared.fetchTokenDetail(currentToken.address)
         if self.currentToken.is_migrate {
             
+            Task {
+                self.poolObj = await TokenAssetService.shared.fetchPoolByTokenAddress(self.currentToken.address)
+                guard let pool = self.poolObj, let poolAddr = pool.address else { return }
+                
+                self.ohlcvList = await TokenAssetService.shared.fetchOhlcvByPoolAddress(poolAddr)
+                print()
+            }
+            
         } else {  // 取内盘数据
-            webSocket = KLineWebSocket()
-            webSocket.connect(coinAddress: self.currentToken.address, chainID: "8453")
+//            webSocket = KLineWebSocket()
+//            webSocket.connect(coinAddress: self.currentToken.address, chainID: "8453")
+            TokenManager.shared.fetchKLine(address: self.currentToken.address)
         }
     }
     

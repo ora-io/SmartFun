@@ -18,6 +18,7 @@ enum API {
     case getUserCreatedList(chainId: Int=8453)
     case getSignContent(address: String)
     case postJWT(address: String, message: String, signature: String)
+    case getKLine(address: String)
     
     var path: String {
         switch self {
@@ -40,6 +41,9 @@ enum API {
         
         case .postJWT(_, _, _):
             return "/token"
+            
+        case .getKLine(let addr):
+            return "/trade/kline/\(addr)"
         }
     }
     
@@ -47,7 +51,9 @@ enum API {
         switch self {
         case .getTokenDetail, .getTokenList, .searchToken, .getRecList, .getCoinMartketHolders,
                 .getUserHoldingList, .getUserCreatedList,
-                .getSignContent: return .get
+                .getSignContent,
+                .getKLine
+            : return .get
         case .postJWT:
             return .post
         }
@@ -76,6 +82,9 @@ enum API {
             
         case .postJWT(let address, let message, let signature):
             return ["address": address, "message": message, "signature": signature]
+            
+        case .getKLine(let address):
+            return ["address": address]
         }
     }
     

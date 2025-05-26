@@ -12,6 +12,7 @@ class TokenAssetService {
     static let shared = TokenAssetService()
     
     let erc20TokenList: [TokenAttr] = [TokenAttr.ora, TokenAttr.usdc]
+    let geckoKey = "CG-jn2nDN8f5Uh5VWwhEmCadkrw"
 
     private init() {}
 
@@ -143,73 +144,90 @@ class TokenAssetService {
 // MARK: - CoinGecko
 
 extension TokenAssetService {
-    /// 查询多个 Token 的 USD 价格（支持 base 网络）
-    /// - Parameter tokenAddresses: Token 的合约地址列表
-    /// - Returns: [合约地址: 当前价格]，小写地址为 key
-    @available(*, deprecated, message: "此方法已弃用，请使用 fetchDexScreenerPrices(for:) 替代")
-    func fetchPrices(for tokenAddresses: [String], chain: TokenChain) async -> [String: Double] {
-        guard !tokenAddresses.isEmpty else { return [:] }
 
-        var result = [String: Double]()
-
-        await withTaskGroup(of: (String, Double?).self) { group in
-            for address in tokenAddresses {
-                group.addTask {
-                    let price: Double?
-                    if chain == .base {
-                        price = await self.fetchSinglePrice(for: address, chain: "base")
-                    } else {
-                        price = await self.fetchSinglePrice(for: address, chain: "ethereum")
-                    }
-                    return (address.lowercased(), price)
-                }
-            }
-
-            for await (address, price) in group {
-                if let price = price {
-                    result[address] = price
-                }
-            }
-        }
-
-        return result
-    }
-
-    /// 查询单个 Token 的 USD 价格（base 网络）
-    private func fetchSinglePrice(for address: String, chain: String) async -> Double? {
-        let urlStr = "https://api.coingecko.com/api/v3/simple/token_price/\(chain)?contract_addresses=\(address)&vs_currencies=usd"
+    /// 使用geckoterminal查询指定Token和ORA的pooll
+    func fetchPoolByTokenAddress(_ addr: String) async -> GeckoTerminalPoolObj? {
+        let urlStr = "https://api.geckoterminal.com/api/v2/networks/base/tokens/\(addr)/pools?page=1"
         guard let url = URL(string: urlStr) else { return nil }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(self.geckoKey, forHTTPHeaderField: "x-cg-pro-api-key")
 
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
+            let (data, _) = try await URLSession.shared.data(for: request)
             let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            if let dict = json?[address.lowercased()] as? [String: Any],
-               let price = dict["usd"] as? Double {
-                return price
+            
+            guard let dataArray = json?["data"] as? [[String: Any]] else {
+                print("无池子数据")
+                return nil
             }
-        } catch {
-            print("价格获取失败（\(address): \(error.localizedDescription)")
-        }
+            
+            for item in dataArray {
+                guard
+                    let relationships = item["relationships"] as? [String: Any],
+                    let base = relationships["base_token"] as? [String: Any],
+                    let quote = relationships["quote_token"] as? [String: Any],
+                    let baseId = (base["data"] as? [String: Any])?["id"] as? String,
+                    let quoteId = (quote["data"] as? [String: Any])?["id"] as? String,
+                    let attributes = item["attributes"] as? [String: Any],
+                    let address = attributes["address"] as? String
+                else { continue }
 
+                    // 检查是否为 fwog/ora 池（双向匹配）
+                if baseId.lowercased().contains(TokenAttr.ora.address(for: .base).lowercased()) ||
+                    quoteId.lowercased().contains(TokenAttr.ora.address(for: .base).lowercased()) {
+                    
+                    let obj = GeckoTerminalPoolObj(address: address,
+                                                   fdvUSD: (attributes["fdv_usd"] as? String) ?? "",
+                                                   created: (attributes["pool_created_at"] as? String) ?? "",
+                                                   tokenPriceUSD: (attributes["token_price_usd"] as? String) ?? "")
+                    return obj
+                }
+            }
+            
+        } catch {
+            print("fetchPoolByTokenAddress failed: \(error.localizedDescription)")
+        }
         return nil
     }
     
-    @available(*, deprecated, message: "此方法已弃用，请使用 fetchDexScreenerPrices(for:) 替代")
-    func fetchNativeETHPrice() async -> Double? {
-        let urlStr = "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd"
+    func fetchOhlcvByPoolAddress(_ addr: String, network: String = "base", timeframe: String = "day") async -> [GeckoOhlcvObj]? {
+        let urlStr = "https://api.geckoterminal.com/api/v2/networks/\(network)/pools/\(addr)/ohlcv/\(timeframe)"
         guard let url = URL(string: urlStr) else { return nil }
-
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(self.geckoKey, forHTTPHeaderField: "x-cg-pro-api-key")
+        
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
+            let (data, _) = try await URLSession.shared.data(for: request)
             let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            if let eth = json?["ethereum"] as? [String: Any],
-               let price = eth["usd"] as? Double {
-                return price
+            
+            guard let data = json?["data"] as? [String: Any],
+                  let attributes = (json?["data"] as? [String: Any])?["attributes"] as? [String: Any],
+                  let ohlcvList = attributes["ohlcv_list"] as? [[Any]]
+            else {
+                print("无ohlcv data")
+                return nil
+            }
+            // 转为 [[Double]]
+            let doubleList = ohlcvList.compactMap { row in
+                row as? [Double]
+            }
+            var results = Array<GeckoOhlcvObj>()
+            for obj in doubleList {
+                let model = GeckoOhlcvObj(obj)
+                results.append(model)
+            }
+            if results.count > 0 {
+                return results
             }
         } catch {
-            print("获取 ETH 价格失败: \(error.localizedDescription)")
+            print("fetchPoolByTokenAddress failed: \(error.localizedDescription)")
         }
-
         return nil
     }
 }
@@ -284,7 +302,35 @@ extension TokenAssetService {
     }
 }
 
-// MARK: - Model
+// MARK: - Gecko Model
+
+struct GeckoTerminalPoolObj {
+    var address: String?
+    var fdvUSD: String?
+    var created: String?
+    var tokenPriceUSD: String?
+}
+
+struct GeckoOhlcvObj {
+    var date: String?
+    var open: Double?
+    var close: Double?
+    var high: Double?
+    var low: Double?
+    var volume: Double?
+    
+    init(_ arr: [Double]) {
+        self.date = Utils.formatTimestamp(arr[0])
+        self.open = arr[1]
+        self.high = arr[2]
+        self.low = arr[3]
+        self.close = arr[4]
+        self.volume = arr[5]
+    }
+}
+
+
+// MARK: - DexScreener Model
 struct DexScreenerSearchResponse: Decodable {
     let pairs: [DexScreenerPair]
 }

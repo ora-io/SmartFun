@@ -18,4 +18,12 @@ class Utils {
         }
         return timer
     }
+    
+    static func formatTimestamp(_ timestamp: Double, format: String = "yyyy-MM-dd") -> String {
+        let date = Date(timeIntervalSince1970: timestamp)
+        let formatter = DateFormatter()
+        formatter.dateFormat = format
+//        formatter.timeZone = TimeZone.current  // 或 TimeZone(abbreviation: "UTC") 视需要而定
+        return formatter.string(from: date)
+    }
 }

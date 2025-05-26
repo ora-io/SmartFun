@@ -113,9 +113,21 @@ class TokenManager {
         }
     }
     
-    func fetchKLine() {
-        
+    func fetchKLine(address: String) {
+        NetworkManager.shared.request(.getKLine(address: address), type: ResponseObj<TokenItem>.self) { result in
+            switch result {
+            case .success(let response):
+                print()
+//                completion(nil, nil)
+            case .failure(let error):
+                print("❌ Error: \(error.localizedDescription)")
+//                completion(nil, error)
+            }
+        }
     }
+    
+    // MARK: - 计算
+    
 }
 
 struct ResponseObj<T: Decodable>: Decodable {
