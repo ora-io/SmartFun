@@ -112,6 +112,10 @@ class TokenManager {
             }
         }
     }
+    
+    func fetchKLine() {
+        
+    }
 }
 
 struct ResponseObj<T: Decodable>: Decodable {
@@ -193,6 +197,9 @@ struct TokenItem: Decodable {
     let latest_trade_time: String?
     let market_cap_usd: String?
     let coin_price_usd: String?
+    
+    // 为false时需要取内盘数据
+    let is_migrate: Bool
     
     func buildAvatarUrl() -> URL? {
         if avatar == nil { return nil }

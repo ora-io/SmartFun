@@ -12,6 +12,7 @@ import WebKit
 class TokenDetailViewController: SFBaseViewController {
     
     var currentToken: TokenItem!
+    private var webSocket: KLineWebSocket!
     
     private lazy var navBar = AppNavigationBar(type: .back, title: "")
     private lazy var tokenHeaderView = IconTitleSubtitleView()
@@ -100,7 +101,13 @@ class TokenDetailViewController: SFBaseViewController {
         self.priceLabel.text = "$\(self.currentToken.coin_price_usd ?? "")"
         self.changeLabel.text = "0.001% - mock data"
         
-        TokenManager.shared.fetchTokenDetail(currentToken.address)
+//        TokenManager.shared.fetchTokenDetail(currentToken.address)
+        if self.currentToken.is_migrate {
+            
+        } else {  // 取内盘数据
+            webSocket = KLineWebSocket()
+            webSocket.connect(coinAddress: self.currentToken.address, chainID: "8453")
+        }
     }
     
     override func viewDidLayoutSubviews() {
