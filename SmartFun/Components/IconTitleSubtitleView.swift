@@ -36,6 +36,7 @@ class IconTitleSubtitleView: SFBaseView {
     }
     
     private func setupViews() {
+        self.isSkeletonable = true
         imageView.contentMode = .scaleAspectFill
         imageView.layer.cornerRadius = imageWidth / 2
         imageView.clipsToBounds = true

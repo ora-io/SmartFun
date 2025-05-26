@@ -24,7 +24,7 @@ class TokenDetailViewController: SFBaseViewController {
     private lazy var navBar = AppNavigationBar(type: .back, title: "")
     private lazy var tokenHeaderView: IconTitleSubtitleView = {
         let view = IconTitleSubtitleView()
-        view.isSkeletonable = true
+//        view.isSkeletonable = true
         return view
     }()
     
@@ -55,7 +55,6 @@ class TokenDetailViewController: SFBaseViewController {
     
     private lazy var chart: LightweightCharts = {
         let view = LightweightCharts()
-        view.isHidden = true
         return view
     }()
     
@@ -126,6 +125,7 @@ class TokenDetailViewController: SFBaseViewController {
                 await MainActor.run {
                     self.hideLoading()
                     //
+                    self.tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
                     self.tokenHeaderView.titleLabel.text = self.currentToken.name
                     self.tokenHeaderView.subtitleLabel.text = self.currentToken.symbol
                     
@@ -151,7 +151,6 @@ class TokenDetailViewController: SFBaseViewController {
                     
                     self.sellBtn.isHidden = false
                     self.buyBtn.isHidden = false
-                    self.chart.isHidden = false
                 }
                     
                 self.ohlcvList = await TokenAssetService.shared.fetchOhlcvByPoolAddress(poolAddr)
@@ -167,13 +166,13 @@ class TokenDetailViewController: SFBaseViewController {
         }
     }
     
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-
-        if tokenHeaderView.imageView.image == nil {
-            tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
-        }
-    }
+//    override func viewDidLayoutSubviews() {
+//        super.viewDidLayoutSubviews()
+//
+//        if tokenHeaderView.imageView.image == nil {
+//            tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
+//        }
+//    }
     
     override func setupViews() {
         super.setupViews()
@@ -407,29 +406,20 @@ class TokenDetailViewController: SFBaseViewController {
     override func showLoading() {
         contentView.isSkeletonable = true
         contentView.showAnimatedGradientSkeleton()
-        
-        
-        tokenHeaderView.showSkeleton()
-        
-        marketcapView.isSkeletonable = true
-        fdvView.isSkeletonable = true
-        hodersView.isSkeletonable = true
-        createdView.isSkeletonable = true
-        
-        marketcapView.showAnimatedSkeleton()
-        fdvView.showAnimatedSkeleton()
-        hodersView.showAnimatedSkeleton()
-        createdView.showAnimatedSkeleton()
+//        tokenHeaderView.showSkeleton()
+//        marketcapView.showAnimatedSkeleton()
+//        fdvView.showAnimatedSkeleton()
+//        hodersView.showAnimatedSkeleton()
+//        createdView.showAnimatedSkeleton()
     }
     
     override func hideLoading() {
-        tokenHeaderView.hideSkeleton()
         contentView.hideSkeleton()
-        
-        marketcapView.hideSkeleton()
-        fdvView.hideSkeleton()
-        hodersView.hideSkeleton()
-        createdView.hideSkeleton()
+//        tokenHeaderView.hideSkeleton()
+//        marketcapView.hideSkeleton()
+//        fdvView.hideSkeleton()
+//        hodersView.hideSkeleton()
+//        createdView.hideSkeleton()
     }
 }
 
