@@ -14,8 +14,9 @@ class TokenDetailViewController: SFBaseViewController {
     var currentToken: TokenItem!
     
     /// 外盘使用GeckoTerminal
-    var poolObj: GeckoTerminalPoolObj?
-    var ohlcvList: [GeckoOhlcvObj]?
+    private var poolObj: GeckoTerminalPoolObj?
+    private var ohlcvList: [GeckoOhlcvObj]?
+    private var priceSeries: SeriesObject?  // 保存添加的 series
     
     /// 内盘使用自己的数据
     private var webSocket: KLineWebSocket!
@@ -115,7 +116,9 @@ class TokenDetailViewController: SFBaseViewController {
                 guard let pool = self.poolObj, let poolAddr = pool.address else { return }
                 
                 self.ohlcvList = await TokenAssetService.shared.fetchOhlcvByPoolAddress(poolAddr)
-                print()
+                await MainActor.run {
+                    self.setupChart()
+                }
             }
             
         } else {  // 取内盘数据
@@ -194,29 +197,31 @@ class TokenDetailViewController: SFBaseViewController {
         }
         
         // chart
-//        contentView.addSubview(chart)
-//        chart.isSkeletonable = true
-//        setupChart()
-//        chart.snp.makeConstraints { make in
-//            make.top.equalTo(changeLabel.snp.bottom).offset(gap)
-//            make.left.right.equalToSuperview().inset(0)
-//            make.height.equalTo(chart.snp.width)
-//        }
-        contentView.addSubview(webView)
-        webView.snp.makeConstraints { make in
+        contentView.addSubview(chart)
+        chart.isSkeletonable = true
+        chart.snp.makeConstraints { make in
             make.top.equalTo(changeLabel.snp.bottom).offset(gap)
-            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
-            make.height.equalTo(webView.snp.width)
+            make.left.right.equalToSuperview().inset(0)
+            make.height.equalTo(chart.snp.width)
         }
-        let urlStr = "https://www.geckoterminal.com/base/pools/\(self.currentToken.address)?embed=1&info=0&swaps=0&grayscale=0&chart=1&light_chart=1"
-        if let url = URL(string: urlStr) {
-            webView.load(URLRequest(url: url))
-        }
+        chart.delegate = self
+        chart.subscribeCrosshairMove()
+        
+//        contentView.addSubview(webView)
+//        webView.snp.makeConstraints { make in
+//            make.top.equalTo(changeLabel.snp.bottom).offset(gap)
+//            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+//            make.height.equalTo(webView.snp.width)
+//        }
+//        let urlStr = "https://www.geckoterminal.com/base/pools/\(self.currentToken.address)?embed=1&info=0&swaps=0&grayscale=0&chart=1&light_chart=1"
+//        if let url = URL(string: urlStr) {
+//            webView.load(URLRequest(url: url))
+//        }
         
         // balance
         contentView.addSubview(balanceTitleLabel)
         balanceTitleLabel.snp.makeConstraints { make in
-            make.top.equalTo(webView.snp.bottom).offset(gap)
+            make.top.equalTo(chart.snp.bottom).offset(gap)
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(24)
         }
@@ -336,6 +341,8 @@ class TokenDetailViewController: SFBaseViewController {
     }
     
     private func setupChart() {
+        guard let list = self.ohlcvList else { return }
+        
         let gridOptions = GridOptions(
             verticalLines: GridLineOptions(visible: false),
             horizontalLines: GridLineOptions(visible: false)
@@ -359,27 +366,16 @@ class TokenDetailViewController: SFBaseViewController {
             crosshairMarkerVisible: true
         ))
 
-        // 🟩 构造过去 7 天内，每小时一条数据（168 条）
-        let calendar = Calendar.current
-        let now = Date()
         var data: [AreaData] = []
         
-        var baseValue: Double = 1.30  // 初始价格
-        for i in 0..<168 {
-            if let date = calendar.date(byAdding: .hour, value: -i, to: now) {
-                let time = Time.utc(timestamp: date.timeIntervalSince1970)
-                
-                // 模拟价格变化：加入轻微上下波动和周期性趋势
-                let noise = Double.random(in: -0.01...0.01)
-                let trend = sin(Double(i) / 24.0 * .pi) * 0.02  // 每天一个小周期
-                baseValue += noise + trend * 0.1  // 控制变化幅度
-                baseValue = max(0.5, min(5.0, baseValue)) // 限制价格在合理范围内
-
-                data.append(AreaData(time: time, value: baseValue))
+        for obj in list {
+            if let sec = obj.date {
+                let time = Time.utc(timestamp: sec)
+                data.append(AreaData(time: time, value: obj.close))
             }
         }
-
         areaSeries.setData(data: data.reversed())
+        self.priceSeries = areaSeries
     }
     
     override func showLoading() {
@@ -409,4 +405,26 @@ class TokenDetailViewController: SFBaseViewController {
         hodersView.hideSkeleton()
         createdView.hideSkeleton()
     }
+}
+
+extension TokenDetailViewController: ChartDelegate {
+    func didClick(onChart chart: any ChartApi, parameters: MouseEventParams) {
+        
+    }
+    
+    func didCrosshairMove(onChart chart: any ChartApi, parameters: MouseEventParams) {
+        guard let time = parameters.time, let series = self.priceSeries else { return }
+            
+        if let obj = parameters.price(forSeries: series) {
+            switch obj {
+            case .barData(let bar):
+                print(bar.close)
+            case .lineData(let line):
+                print(line.value)
+            case .none:
+                break
+            }
+        }
+    }
+
 }

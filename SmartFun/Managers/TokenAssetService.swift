@@ -312,7 +312,8 @@ struct GeckoTerminalPoolObj {
 }
 
 struct GeckoOhlcvObj {
-    var date: String?
+    var formattedDate: String?
+    var date: Double?
     var open: Double?
     var close: Double?
     var high: Double?
@@ -320,7 +321,8 @@ struct GeckoOhlcvObj {
     var volume: Double?
     
     init(_ arr: [Double]) {
-        self.date = Utils.formatTimestamp(arr[0])
+        self.formattedDate = Utils.formatTimestamp(arr[0])
+        self.date = arr[0]
         self.open = arr[1]
         self.high = arr[2]
         self.low = arr[3]
