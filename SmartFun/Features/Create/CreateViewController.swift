@@ -90,9 +90,9 @@ class CreateViewController: SFBaseViewController {
     
     override func updateLocalizedText() {
         nameInputView.label.text = "Name".localized()
-//        nameInputView.textView.placeholder = "Name".localized()
+        nameInputView.textView.placeholder = "Name".localized()
         tickerInputView.label.text = "Ticker".localized()
-//        tickerInputView.textView.placeholder = "Ticker".localized()
+        tickerInputView.textView.placeholder = "Ticker".localized()
         descInputView.label.text = "Description".localized()
 //        descInputView.textView.placeholder = "Description".localized()
     }
