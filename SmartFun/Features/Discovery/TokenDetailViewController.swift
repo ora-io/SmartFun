@@ -16,10 +16,12 @@ class TokenDetailViewController: SFBaseViewController {
     /// 外盘使用GeckoTerminal
     private var poolObj: GeckoTerminalPoolObj?
     private var ohlcvList: [GeckoOhlcvObj]?
-    private var priceSeries: SeriesObject?  // 保存添加的 series
     
     /// 内盘使用自己的数据
+    private var domesticOhlcvList: [DomesticOhlcvObj]?
     private var webSocket: KLineWebSocket!
+    
+    private var priceSeries: SeriesObject?  // 保存添加的 series
     
     private lazy var navBar = AppNavigationBar(type: .back, title: "")
     private lazy var tokenHeaderView: IconTitleSubtitleView = {
@@ -55,6 +57,7 @@ class TokenDetailViewController: SFBaseViewController {
     
     private lazy var chart: LightweightCharts = {
         let view = LightweightCharts()
+        view.isHidden = true
         return view
     }()
     
@@ -124,33 +127,7 @@ class TokenDetailViewController: SFBaseViewController {
                 // 填充一些数据
                 await MainActor.run {
                     self.hideLoading()
-                    //
-                    self.tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
-                    self.tokenHeaderView.titleLabel.text = self.currentToken.name
-                    self.tokenHeaderView.subtitleLabel.text = self.currentToken.symbol
-                    
-                    //
-                    if let price = pool.tokenPriceUSD?.formattedPrice() {
-                        self.priceLabel.text = "$\(price)"
-                    } else {
-                        self.priceLabel.text = ""
-                    }
-                    
-                    self.aboutLabel.text = "About".localized()
-                    
-                    self.fdvView.titleLabel.text = "FDV".localized()
-                    if let fdv = pool.fdvUSD?.formattedMarketCap() {
-                        self.fdvView.subtitleLabel.text = "$\(fdv)"
-                    } else {
-                        self.fdvView.subtitleLabel.text = ""
-                    }
-                    
-                    self.createdView.titleLabel.text = "Created".localized()
-                    self.createdView.subtitleLabel.text = pool.created
-                    
-                    
-                    self.sellBtn.isHidden = false
-                    self.buyBtn.isHidden = false
+                    self.updateTokenInfo(pool: pool)
                 }
                     
                 self.ohlcvList = await TokenAssetService.shared.fetchOhlcvByPoolAddress(poolAddr)
@@ -162,7 +139,18 @@ class TokenDetailViewController: SFBaseViewController {
         } else {  // 取内盘数据
 //            webSocket = KLineWebSocket()
 //            webSocket.connect(coinAddress: self.currentToken.address, chainID: "8453")
-//            TokenManager.shared.fetchKLine(address: self.currentToken.address)
+            
+            TokenManager.shared.fetchDomesticKLine(address: self.currentToken.address) { [weak self] list, error in
+                guard let self = self else { return }
+                self.hideLoading()
+                if error != nil {    // 没数据
+                    print(error!.localizedDescription)
+                } else {
+                    self.domesticOhlcvList = list
+                    self.setupChart()
+                }
+                self.updateTokenInfo()
+            }
         }
     }
     
@@ -354,7 +342,6 @@ class TokenDetailViewController: SFBaseViewController {
         balanceTitleLabel.text = "Your balance".localized()
         balanceValueLabel.text = "1000 BRO ($12345.67) -- dummy"
         
-        self.marketcapView.titleLabel.text = "Market cap".localized()
         
         hodersView.titleLabel.text = "Holders".localized()
         hodersView.subtitleLabel.text = "9k -- dummy"
@@ -366,8 +353,6 @@ class TokenDetailViewController: SFBaseViewController {
     }
     
     private func setupChart() {
-        guard let list = self.ohlcvList else { return }
-        
         let gridOptions = GridOptions(
             verticalLines: GridLineOptions(visible: false),
             horizontalLines: GridLineOptions(visible: false)
@@ -391,16 +376,70 @@ class TokenDetailViewController: SFBaseViewController {
             crosshairMarkerVisible: true
         ))
 
-        var data: [AreaData] = []
-        
-        for obj in list {
-            if let sec = obj.date {
-                let time = Time.utc(timestamp: sec)
-                data.append(AreaData(time: time, value: obj.close))
+        if self.currentToken.is_migrate {    // 外盘数据
+            guard let list = self.ohlcvList else { return }
+            var data: [AreaData] = []
+            
+            for obj in list {
+                if let sec = obj.date {
+                    let time = Time.utc(timestamp: sec)
+                    data.append(AreaData(time: time, value: obj.close))
+                }
             }
+            areaSeries.setData(data: data.reversed())
+            self.priceSeries = areaSeries
         }
-        areaSeries.setData(data: data.reversed())
-        self.priceSeries = areaSeries
+        else {    // 内盘数据
+            guard let list = self.domesticOhlcvList else { return }
+            var data: [AreaData] = []
+            
+            for obj in list {
+                if let secStr = obj.timestamp,
+                    let closeStr = obj.close,
+                   let close = Double(closeStr)
+                {
+                    let time = Time.utc(timestamp: Double(secStr))
+                    data.append(AreaData(time: time, value: close))
+                }
+            }
+            areaSeries.setData(data: data.reversed())
+            self.priceSeries = areaSeries
+        }
+        self.chart.isHidden = false
+    }
+    
+    private func updateTokenInfo(pool: GeckoTerminalPoolObj? = nil) {
+        self.tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl(), placeholder: UIImage(named: "logo"))
+        self.tokenHeaderView.titleLabel.text = self.currentToken.name
+        self.tokenHeaderView.subtitleLabel.text = self.currentToken.symbol
+        
+        self.aboutLabel.text = "About".localized()
+        self.marketcapView.titleLabel.text = "Market cap".localized()
+        self.fdvView.titleLabel.text = "FDV".localized()
+        self.createdView.titleLabel.text = "Created".localized()
+        
+        self.sellBtn.isHidden = false
+        self.buyBtn.isHidden = false
+        
+        if let pool = pool {   // 外盘数据源
+            //
+            if let price = pool.tokenPriceUSD?.formattedPrice() {
+                self.priceLabel.text = "$\(price)"
+            } else {
+                self.priceLabel.text = ""
+            }
+            
+            if let fdv = pool.fdvUSD?.formattedMarketCap() {
+                self.fdvView.subtitleLabel.text = "$\(fdv)"
+            } else {
+                self.fdvView.subtitleLabel.text = ""
+            }
+            self.createdView.subtitleLabel.text = pool.created
+        }
+        else {
+            self.priceLabel.text = self.currentToken.coin_price_usd == nil ? "" : "$\(self.currentToken.coin_price_usd!.formattedPrice())"
+            self.marketcapView.subtitleLabel.text = currentToken.market_cap_usd == nil ? "" : "$\(currentToken.market_cap_usd!.formattedMarketCap())"
+        }
     }
     
     override func showLoading() {

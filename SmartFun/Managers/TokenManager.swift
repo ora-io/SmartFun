@@ -113,15 +113,14 @@ class TokenManager {
         }
     }
     
-    func fetchKLine(address: String) {
-        NetworkManager.shared.request(.getKLine(address: address), type: ResponseObj<TokenItem>.self) { result in
+    /// 拉取内盘的历史数据
+    func fetchDomesticKLine(address: String, chainId: Int = 8453, completion: @escaping ([DomesticOhlcvObj]?, Error?) -> Void) {
+        NetworkManager.shared.request(.getKLine(address: address), type: ResponseObj<DomesticOhlcvData>.self) { result in
             switch result {
             case .success(let response):
-                print()
-//                completion(nil, nil)
+                completion(response.data.kline, nil)
             case .failure(let error):
-                print("❌ Error: \(error.localizedDescription)")
-//                completion(nil, error)
+                completion(nil, error)
             }
         }
     }
@@ -134,6 +133,23 @@ struct ResponseObj<T: Decodable>: Decodable {
     let code: Int
     let message: String
     let data: T
+}
+
+// MARK: -
+
+struct DomesticOhlcvData: Decodable {
+    var kline: [DomesticOhlcvObj]?
+}
+
+
+/// 内盘的历史价格，从服务器拉。外盘的从GeckoTerminal拉，GeckoOhlcvObj
+struct DomesticOhlcvObj: Decodable {
+    var open: String?
+    var close: String?
+    var high: String?
+    var low: String?
+    var volume: String?
+    var timestamp: Int?
 }
 
 // MARK: -

@@ -147,19 +147,11 @@ class TokenCell: UITableViewCell {
         }
 
         if let url = token.buildAvatarUrl() {
-            var request = URLRequest(url: url)
-            avatarIV.kf.setImage(with: url) { result in
-                switch result {
-                case .failure(let err):
-                    print("downlaod image failed: \(err.localizedDescription)")
-                case .success(let img):
-                    print()
-                }
-            
-            }
+//            var request = URLRequest(url: url)
+            avatarIV.kf.setImage(with: url, placeholder: UIImage(named: "logo"))
         }
         else {
-            avatarIV.image = nil
+            avatarIV.image = UIImage(named: "logo")
         }
     }
     
