@@ -12,10 +12,10 @@ class MainTabViewController: UITabBarController {
         super.viewDidLoad()
         viewControllers = [
             createNavController(for: DiscoveryViewController(), title: "Discovery".localized(), imageName: "house"),
-            createNavController(for: CreateViewController(), title: "Create".localized(), imageName: "magnifyingglass"),
+            createNavController(for: CreateViewController(), title: "Create".localized(), imageName: "square.and.pencil"),
             createNavController(for: ProfileViewController(), title: "Profile".localized(), imageName: "person")
         ]
-        tabBar.tintColor = .systemBlue
+        tabBar.tintColor = .label
         tabBar.backgroundColor = .systemBackground
         tabBar.delegate = self
         
