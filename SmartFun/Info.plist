@@ -26,14 +26,12 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLSchemes</key>
-            <array>
-                <string>smartfun</string>
-            </array>
-		</dict>
-	</array>
+
+    <key>NSCameraUsageDescription</key>
+    <string>App requires access to the camera so you can take a photo as your token icon.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>App requires access to your photo library so you can select a token icon.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>App requires access to your microphone so you can make a description for your token.</string>
 </dict>
 </plist>

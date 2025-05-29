@@ -8,3 +8,4 @@
 
 "NSCameraUsageDescription"="我们需要访问您的相机，以便您拍摄照片并设置为代币图标。";
 "NSPhotoLibraryUsageDescription"="我们需要访问您的照片库，以便您选择一张图片作为代币图标。";
+"NSMicrophoneUsageDescription" = "我们需要访问您的麦克风，以便您为您的代币录制语音描述。";

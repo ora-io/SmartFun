@@ -8,3 +8,4 @@
 
 "NSCameraUsageDescription" = "We require access to your camera so you can take a photo to use as the token icon.";
 "NSPhotoLibraryUsageDescription" = "We require access to your photo library to allow you to select an image as the token icon.";
+"NSMicrophoneUsageDescription" = "App requires access to your microphone so you can make a description for your token.";
