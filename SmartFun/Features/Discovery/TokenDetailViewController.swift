@@ -439,6 +439,7 @@ class TokenDetailViewController: SFBaseViewController {
         else {
             self.priceLabel.text = self.currentToken.coin_price_usd == nil ? "" : "$\(self.currentToken.coin_price_usd!.formattedPrice())"
             self.marketcapView.subtitleLabel.text = currentToken.market_cap_usd == nil ? "" : "$\(currentToken.market_cap_usd!.formattedMarketCap())"
+            self.createdView.subtitleLabel.text = self.currentToken.timestamp
         }
     }
     

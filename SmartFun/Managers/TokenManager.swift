@@ -225,6 +225,7 @@ struct TokenItem: Decodable {
     let latest_trade_time: String?
     let market_cap_usd: String?
     let coin_price_usd: String?
+    let timestamp: String?
     
     // 为false时需要取内盘数据
     let is_migrate: Bool
