@@ -25,6 +25,17 @@ class CreateViewController: SFBaseViewController {
     private lazy var nameInputView = VerticalInputView(frame: .zero, bSingleLine: true)
     private lazy var tickerInputView = VerticalInputView(frame: .zero, bSingleLine: true)
     private lazy var descInputView = VerticalInputView(frame: .zero, bSingleLine: false, textViewHeight: 100)
+    private lazy var submitBtn: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.setTitleColor(.systemBackground, for: .normal)
+        btn.backgroundColor = .label
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 10.0
+        btn.addAction(UIAction { _ in
+            self.launch()
+        }, for: .touchUpInside)
+        return btn
+    }()
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -86,6 +97,14 @@ class CreateViewController: SFBaseViewController {
         }
         descInputView.textView.maxHeight = 100
         descInputView.textView.minHeight = 100
+        
+        //
+        view.addSubview(submitBtn)
+        submitBtn.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(descInputView.snp.bottom).offset(30)
+            make.height.equalTo(50)
+        }
     }
     
     override func updateLocalizedText() {
@@ -95,6 +114,7 @@ class CreateViewController: SFBaseViewController {
         tickerInputView.textView.placeholder = "Ticker".localized()
         descInputView.label.text = "Description".localized()
 //        descInputView.textView.placeholder = "Description".localized()
+        submitBtn.setTitle("Launch".localized(), for: .normal)
     }
     
     @objc private func onTokenIVTapped() {
@@ -116,5 +136,17 @@ class CreateViewController: SFBaseViewController {
         }
 
         present(picker, animated: true, completion: nil)
+    }
+    
+    private func launch() {
+        guard let name = self.nameInputView.textView.text,
+              let ticker = self.tickerInputView.textView.text else {
+            self.view.makeToast("Name and ticker are required.", position: .center)
+            return
+        }
+        if name.isEmpty || ticker.isEmpty {
+            self.view.makeToast("Name and ticker are required.", position: .center)
+            return
+        }
     }
 }
