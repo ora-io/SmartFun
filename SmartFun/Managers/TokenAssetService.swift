@@ -18,7 +18,7 @@ class TokenAssetService {
 
     /// 查询钱包地址的 Token 余额（ERC-20），返回原始 JSON
     /// bETH: 是否查询ETH
-    func fetchRawTokenBalances(for walletAddress: String, chain: TokenChain = .base, bETH: Bool = false, completion: @escaping (Result<[HoldingTokenModel], Error>) -> Void) {
+    private func fetchRawTokenBalances(for walletAddress: String, chain: TokenChain = .base, bETH: Bool = false, completion: @escaping (Result<[HoldingTokenModel], Error>) -> Void) {
         let url = URL(string: chain.alchemyRPC)!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -108,27 +108,23 @@ class TokenAssetService {
         }
     }
     
-    func fetchAllTokenAssets(for wallet: String) async -> [HoldingTokenModel] {
+    func fetchAllTokenAssets(for wallet: String, bIncludingMainnet: Bool = false) async -> [HoldingTokenModel] {
         var allAssets = [HoldingTokenModel]()
 
         await withTaskGroup(of: [HoldingTokenModel].self) { group in
-            // ETH on Ethereum
-            group.addTask {
-                (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .ethereum, bETH: true)) ?? []
+            if bIncludingMainnet {
+                group.addTask {    // ETH on Ethereum
+                    (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .ethereum, bETH: true)) ?? []
+                }
+                
+                group.addTask {    // ERC20 on Ethereum
+                    (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .ethereum, bETH: false)) ?? []
+                }
             }
-
-            // ETH on Base
-            group.addTask {
+            group.addTask {    // ETH on Base
                 (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .base, bETH: true)) ?? []
             }
-
-            // ERC20 on Ethereum
-            group.addTask {
-                (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .ethereum, bETH: false)) ?? []
-            }
-
-            // ERC20 on Base
-            group.addTask {
+            group.addTask {    // ERC20 on Base
                 (try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: .base, bETH: false)) ?? []
             }
 

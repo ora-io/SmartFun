@@ -51,6 +51,8 @@ class DiscoveryViewController: SFBaseViewController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             self.tableView.showAnimatedGradientSkeleton()
             self.tableView.isHidden = false
+            
+            // 请求列表
             TokenManager.shared.fetchTokenList(page: self.currentPage, pageSize: self.pageSize)  { [weak self] data, error in
                 guard let self = self else { return }
                 
@@ -68,9 +70,6 @@ class DiscoveryViewController: SFBaseViewController {
                         self.isLoading = false
                         self.tableView.hideSkeleton()
                         
-                        self.assetHeader.label1.text = ""
-                        self.assetHeader.label2.text = ""
-                        
                         if error != nil {
                             self.view.makeToast(error?.localizedDescription)
                         }
@@ -81,60 +80,8 @@ class DiscoveryViewController: SFBaseViewController {
                         self.tableView.reloadData()
                     }
                 }
-            }
-            
-            // 总资产
-            Task {
-                if let walletAddr = await PrivyManager.shared.embeddedWalletAddress() {
-                    
-                    let assets = await TokenAssetService.shared.fetchAllTokenAssets(for: walletAddr)
-                    var baseAddressList = Array<String>()
-                    var ethAddressList = Array<String>()
-                    
-                    for token in assets {
-                        if token.chain == .base {
-                            if let addr = token.tokenAttr?.address(for: .base) {
-                                baseAddressList.append(addr)
-                            }
-                        } else {
-                            if let addr = token.tokenAttr?.address(for: .ethereum) {
-                                ethAddressList.append(addr)
-                            }
-                        }
-                    }
-                    
-                    let basePrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: baseAddressList, chain: "base")
-                    let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
-                    print(basePrices)
-                    print(ethPrices)
-                    let (baseMap, ethMap) = (basePrices, ethPrices)
-                    
-                    // 更新资产价格
-                    for asset in assets {
-                        let key = asset.tokenAttr?.address(for: asset.chain).lowercased()
-                        if asset.chain == .base {
-                            asset.price = key.flatMap { baseMap[$0] }
-                        } else {
-                            asset.price = key.flatMap { ethMap[$0] }
-                        }
-                    }
-                    
-                    await MainActor.run {
-                        
-                        TokenManager.shared.fetchUserHoldingList(address: walletAddr) { items, error in
-                            // 计算非SF的总资产
-                            var total: Double = 0
-                            for token in assets {
-                                if let amountStr = token.readableValue,
-                                   let price = token.price{
-                                    total += (Double(amountStr) ?? 0) * price
-                                }
-                            }
-//                            AppNotificationCenter.shared.post(.totalAssetsUpdated, object: nil, userInfo: ["value": total])
-                            self.assetHeader.label2.text = "$\(String(format: "%.2f", total))"
-                            self.assetHeader.label1.text = "Total Value".localized()
-                        }
-                    }
+                Task {
+                    await self.getAllAssets()
                 }
             }
         }
@@ -231,6 +178,71 @@ class DiscoveryViewController: SFBaseViewController {
             // 检查是否还有更多
             self.hasMoreData = list.count >= pageSize  // 根据 pageSize 判断是否还有下一页
             self.tableView.reloadData()
+        }
+    }
+    
+    // 总资产，包括钱包中的token + 持有的sf的token
+    private func getAllAssets() async {
+        if let walletAddr = await PrivyManager.shared.embeddedWalletAddress() {
+                
+            let assets = await TokenAssetService.shared.fetchAllTokenAssets(for: walletAddr)
+            var baseAddressList = Array<String>()
+//            var ethAddressList = Array<String>()
+                
+            for token in assets {
+                if token.chain == .base {
+                    if let addr = token.tokenAttr?.address(for: .base) {
+                        baseAddressList.append(addr)
+                    }
+                }
+//                else {
+//                    if let addr = token.tokenAttr?.address(for: .ethereum) {
+//                        ethAddressList.append(addr)
+//                    }
+//                }
+            }
+            
+            // 查询钱包中的token价格
+            let basePrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: baseAddressList, chain: "base")
+//            let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
+            print(basePrices)
+//            print(ethPrices)
+//            let (baseMap, ethMap) = (basePrices, ethPrices)
+            let (baseMap) = (basePrices)
+                
+            // 更新资产价格
+            for asset in assets {
+                let key = asset.tokenAttr?.address(for: asset.chain).lowercased()
+                if asset.chain == .base {
+                    asset.price = key.flatMap { baseMap[$0] }
+                }
+//                else {
+//                    asset.price = key.flatMap { ethMap[$0] }
+//                }
+            }
+                
+            await MainActor.run {
+                TokenManager.shared.fetchUserHoldingList(address: walletAddr) { items, error in
+                    // 计算非SF的总资产
+                    var total: Double = 0
+                    for token in assets {
+                        if let amountStr = token.readableValue,
+                            let price = token.price{
+                            total += (Double(amountStr) ?? 0) * price
+                        }
+                    }
+                        
+                    // 关键：重新设置 header view 来触发高度更新
+                    if self.tableView.tableHeaderView == nil {
+                        self.assetHeader = TotalAssetView(frame: CGRect(x: 0, y: 0, width: self.view.frame.size.width, height: TotalAssetView.height))
+                        self.tableView.tableHeaderView = self.assetHeader
+                    }
+                    self.assetHeader.setNeedsLayout()
+                    self.assetHeader.layoutIfNeeded()
+                    self.assetHeader.label2.text = "$\(String(format: "%.2f", total))"
+                    self.assetHeader.label1.text = "Total Value".localized()
+                }
+            }
         }
     }
 }

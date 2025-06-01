@@ -72,34 +72,37 @@ class HoldingViewController: SFBaseViewController {
                 let assets = await TokenAssetService.shared.fetchAllTokenAssets(for: walletAddr)
                 self.holdingAssets = assets
                 var baseAddressList = Array<String>()
-                var ethAddressList = Array<String>()
+//                var ethAddressList = Array<String>()
                 
                 for token in assets {
                     if token.chain == .base {
                         if let addr = token.tokenAttr?.address(for: .base) {
                             baseAddressList.append(addr)
                         }
-                    } else {
-                        if let addr = token.tokenAttr?.address(for: .ethereum) {
-                            ethAddressList.append(addr)
-                        }
                     }
+//                    else {
+//                        if let addr = token.tokenAttr?.address(for: .ethereum) {
+//                            ethAddressList.append(addr)
+//                        }
+//                    }
                 }
                 
                 let basePrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: baseAddressList, chain: "base")
-                let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
+//                let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
                 print(basePrices)
-                print(ethPrices)
-                let (baseMap, ethMap) = (basePrices, ethPrices)
+//                print(ethPrices)
+//                let (baseMap, ethMap) = (basePrices, ethPrices)
+                let (baseMap) = (basePrices)
                 
                 // 更新资产价格
                 for asset in self.holdingAssets {
                     let key = asset.tokenAttr?.address(for: asset.chain).lowercased()
                     if asset.chain == .base {
                         asset.price = key.flatMap { baseMap[$0] }
-                    } else {
-                        asset.price = key.flatMap { ethMap[$0] }
                     }
+//                    else {
+//                        asset.price = key.flatMap { ethMap[$0] }
+//                    }
                 }
                 
                 await MainActor.run {
