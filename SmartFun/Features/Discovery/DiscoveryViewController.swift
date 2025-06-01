@@ -226,7 +226,7 @@ class DiscoveryViewController: SFBaseViewController {
                     // 计算非SF的总资产
                     var total: Double = 0
                     for token in assets {
-                        if let amountStr = token.readableValue,
+                        if let amountStr = token.readableBalance,
                             let price = token.price{
                             total += (Double(amountStr) ?? 0) * price
                         }

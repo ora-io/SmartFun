@@ -157,7 +157,7 @@ class TokenCell: UITableViewCell {
     
     /// 通用资产
     func updateCellWithHoldingToken(_ asset: HoldingTokenModel) {
-        nameLabel.text = "\(asset.readableValue ?? "") \(asset.tokenAttr?.nameAndSymbol().0 ?? "")"
+        nameLabel.text = "\(asset.readableBalance ?? "") \(asset.tokenAttr?.nameAndSymbol().0 ?? "")"
         if let symbol = asset.tokenAttr?.nameAndSymbol().1.lowercased() {
             avatarIV.image = UIImage(named: "\(symbol)")
             
@@ -174,7 +174,7 @@ class TokenCell: UITableViewCell {
         
         if let price = asset.price {
             rightLabel1.text = "$\(price)"
-            if let amount = Double(asset.readableValue ?? "0") {
+            if let amount = Double(asset.readableBalance ?? "0") {
                 captionLabel.text = String(format: "$%.2f", price * amount)
             } else {
                 captionLabel.text = ""

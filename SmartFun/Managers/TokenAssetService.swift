@@ -360,14 +360,14 @@ struct DexToken: Decodable {
 class HoldingTokenModel {
     var chain: TokenChain = .base
     var tokenAttr: TokenAttr?
-    var hexValue: String?
-    var readableValue: String?
+    var hexBalance: String?
+    var readableBalance: String?
     var price: Double?
     
     init(chain: TokenChain, tokenAttr: TokenAttr? = nil, hexValue: String? = nil, readableValue: String? = nil) {
         self.chain = chain
         self.tokenAttr = tokenAttr
-        self.hexValue = hexValue
-        self.readableValue = readableValue
+        self.hexBalance = hexValue
+        self.readableBalance = readableValue
     }
 }
