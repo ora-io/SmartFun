@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import metamask_ios_sdk
 
 class MainTabViewController: UITabBarController {
     override func viewDidLoad() {
@@ -31,6 +32,9 @@ class MainTabViewController: UITabBarController {
         }()
         // 支持 iOS 15+ 滚动状态下
         tabBar.scrollEdgeAppearance = tabBar.standardAppearance
+        
+        //
+        setupMetamask()
     }
 
     private func createNavController(for rootVC: UIViewController, title: String, imageName: String) -> UINavigationController {
@@ -40,6 +44,22 @@ class MainTabViewController: UITabBarController {
         nav.setNavigationBarHidden(true, animated: false)
         rootVC.title = title
         return nav
+    }
+    
+    private func setupMetamask() {
+        
+        //https://base-mainnet.infura.io/v3/975b331305494b0e83ff9182050ea873
+        let appMetadata = AppMetadata(name: "SmartFun", url: "https://smart.fun")
+        var metamaskSDK = MetaMaskSDK.shared(
+            appMetadata,
+            transport: .socket,
+            sdkOptions: SDKOptions(infuraAPIKey: "975b331305494b0e83ff9182050ea873") // for read-only RPC calls
+            )
+        Task {
+            let result = await metamaskSDK.connect()
+            let chain = await metamaskSDK.getChainId()
+            print(chain)
+        }
     }
 }
 

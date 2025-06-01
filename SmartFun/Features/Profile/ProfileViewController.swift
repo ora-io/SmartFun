@@ -28,8 +28,12 @@ class ProfileViewController: SFBaseViewController {
             self.present(dst, animated: true)
         }, for: .touchUpInside)
         v.button3.addAction(UIAction { _ in
-            let dst = TopupViewController()
-            self.present(dst, animated: true)
+//            let dst = TopupViewController()
+//            self.present(dst, animated: true)
+            
+            let dst = CommonWebViewController()
+            self.navigationController?.pushViewController(dst, animated: true)
+            
         }, for: .touchUpInside)
         return v
     }()
