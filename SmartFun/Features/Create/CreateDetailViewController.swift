@@ -68,8 +68,9 @@ class CreateDetailViewController: SFBaseViewController {
         }
         balanceView.amountTf.placeholder = "0.00"
         balanceView.balanceLabel.text = "Balance: 1,444,444.12 ORA"//"Balance: 1,444,444.48574839 ORA"
-        
-        
+        balanceView.onNameTapped = {
+            self.showTokenList()
+        }
         
         // Trading fee
         view.addSubview(feeLabel)
@@ -158,15 +159,29 @@ class CreateDetailViewController: SFBaseViewController {
         }
     }
     
+    // MARK: -
     private func updateTokenInfo() {
         self.balanceView.iconIV.image = UIImage(named: "logo")
         self.balanceView.nameLabel.text = "ORA"
+    }
+
+    private func showTokenList() {
+        let vc = AvailableTokensViewController()
+        vc.modalPresentationStyle = .pageSheet
+        if let sheet = vc.sheetPresentationController {
+            sheet.detents = [.medium()]
+            sheet.preferredCornerRadius = 0  // 去掉圆角
+            sheet.prefersGrabberVisible = true
+        }
+        self.present(vc, animated: true)
     }
 }
 
 class TokenBalanceView: UIView {
     
     static let height: CGFloat = 10 + 30 + 4 + 20 + 10
+    
+    var onNameTapped: (() -> Void)?
     
     lazy var amountTf: UITextField = {
         let tf = UITextField()
@@ -208,7 +223,6 @@ class TokenBalanceView: UIView {
     
     private func commonInit() {
         
-        
         // name label
         addSubview(nameLabel)
         nameLabel.setContentHuggingPriority(.required, for: .horizontal)
@@ -249,5 +263,18 @@ class TokenBalanceView: UIView {
             make.right.equalTo(iconIV.snp.left).offset(-30)
             
         }
+        
+        //
+        let gesture1 = UITapGestureRecognizer(target: self, action: #selector(nameOrIvTapped))
+        nameLabel.isUserInteractionEnabled = true
+        nameLabel.addGestureRecognizer(gesture1)
+        let gesture2 = UITapGestureRecognizer(target: self, action: #selector(nameOrIvTapped))
+        iconIV.isUserInteractionEnabled = true
+        iconIV.addGestureRecognizer(gesture2)
+        
+    }
+    
+    @objc private func nameOrIvTapped() {
+        self.onNameTapped?()
     }
 }
