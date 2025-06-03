@@ -21,10 +21,12 @@ class IconTitleSubtitleView: SFBaseView {
     
     private let imageWidth: CGFloat
     private var type: LabelType = .vertical
+    private var bShowImage = true
     
-    init(imageWidth: CGFloat = 44, type: LabelType = .vertical) {
+    init(imageWidth: CGFloat = 44, type: LabelType = .vertical, bShowImage: Bool = true) {
         self.imageWidth = imageWidth
         self.type = type
+        self.bShowImage = bShowImage
         super.init(frame: .zero)
         setupViews()
     }
@@ -37,10 +39,13 @@ class IconTitleSubtitleView: SFBaseView {
     
     private func setupViews() {
         self.isSkeletonable = true
-        imageView.contentMode = .scaleAspectFill
-        imageView.layer.cornerRadius = imageWidth / 2
-        imageView.clipsToBounds = true
-        imageView.isSkeletonable = true
+        if bShowImage {
+            imageView.contentMode = .scaleAspectFill
+            imageView.layer.cornerRadius = imageWidth / 2
+            imageView.clipsToBounds = true
+            imageView.isSkeletonable = true
+            addSubview(imageView)
+        }
         
         titleLabel.font = UIFont.appBody
         titleLabel.textColor = .label
@@ -52,14 +57,15 @@ class IconTitleSubtitleView: SFBaseView {
         subtitleLabel.numberOfLines = 1
         subtitleLabel.isSkeletonable = true
         
-        addSubview(imageView)
         addSubview(titleLabel)
         addSubview(subtitleLabel)
         
-        imageView.snp.makeConstraints { make in
-            make.left.equalToSuperview()
-            make.centerY.equalToSuperview()
-            make.width.height.equalTo(imageWidth)
+        if bShowImage {
+            imageView.snp.makeConstraints { make in
+                make.left.equalToSuperview()
+                make.centerY.equalToSuperview()
+                make.width.height.equalTo(imageWidth)
+            }
         }
         
         if type == .vertical {
@@ -77,18 +83,31 @@ class IconTitleSubtitleView: SFBaseView {
             titleLabel.font = UIFont.appFont(size: 20, weight: .semibold)
             subtitleLabel.font = UIFont.appCaption
         } else {
-            titleLabel.snp.makeConstraints { make in
-                make.left.equalTo(imageView.snp.right).offset(12)
-                make.top.equalTo(imageView.snp.top)
-                make.bottom.equalTo(imageView.snp.bottom)
-                make.width.equalTo(150)
-            }
             
-            subtitleLabel.snp.makeConstraints { make in
-                make.top.equalTo(imageView.snp.top)
-                make.bottom.equalTo(imageView.snp.bottom)
-                make.left.equalTo(titleLabel.snp.right).offset(5)
-                make.right.equalToSuperview()
+            if bShowImage {
+                titleLabel.snp.makeConstraints { make in
+                    make.left.equalTo(imageView.snp.right).offset(12)
+                    make.top.equalTo(imageView.snp.top)
+                    make.bottom.equalTo(imageView.snp.bottom)
+                    make.width.equalTo(150)
+                }
+                
+                subtitleLabel.snp.makeConstraints { make in
+                    make.top.equalTo(imageView.snp.top)
+                    make.bottom.equalTo(imageView.snp.bottom)
+                    make.left.equalTo(titleLabel.snp.right).offset(5)
+                    make.right.equalToSuperview()
+                }
+            }
+            else {
+                titleLabel.snp.makeConstraints { make in
+                    make.bottom.left.top.equalToSuperview()
+                    make.width.equalTo(150)
+                }
+                subtitleLabel.snp.makeConstraints { make in
+                    make.bottom.right.top.equalToSuperview()
+                    make.left.equalTo(titleLabel.snp.right).offset(5)
+                }
             }
             
             titleLabel.font = UIFont.appFont(size: 14, weight: .semibold)

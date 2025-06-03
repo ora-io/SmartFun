@@ -1,0 +1,220 @@
+//
+//  CreationDetailViewController.swift
+//  SmartFun
+//
+//  Created by Kevin Wang on 2025-06-01.
+//
+
+import UIKit
+
+class CreateDetailViewController: SFBaseViewController {
+    
+    private var navBar = AppNavigationBar(type: .back)
+    private var balanceView = TokenBalanceView()
+    
+    private var feeView = UIView()
+    private var creationFeeView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
+    private var initialBuyFeeView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
+    private var gasFeeView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
+    private var totalFeeView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
+    
+    private var confirmBtn: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.backgroundColor = .label
+        btn.setTitleColor(.systemBackground, for: .normal)
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 10.0
+        return btn
+    }()
+    
+    private lazy var feeLabel: UILabel = {
+        let l = UILabel()
+        l.textColor = .label
+        l.font = UIFont.appFont(size: 16, weight: .semibold)
+        return l
+    }()
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        self.balanceView.amountTf.becomeFirstResponder()
+    }
+    
+    override func setupViews() {
+        super.setupViews()
+        
+        //
+        view.addSubview(navBar)
+        navBar.leftButton.addAction(UIAction { _ in
+            self.dismiss(animated: true)
+        }, for: .touchUpInside)
+        navBar.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide)
+            make.left.right.equalToSuperview()
+            make.height.equalTo(UIConstants.navBarHeight)
+        }
+        
+        //
+        view.addSubview(balanceView)
+        balanceView.layer.masksToBounds = true
+        balanceView.layer.cornerRadius = 8.0
+        balanceView.layer.borderWidth = 1.0
+        balanceView.layer.borderColor = UIColor.quaternaryLabel.cgColor
+        balanceView.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(navBar.snp.bottom).offset(20)
+            make.height.equalTo(TokenBalanceView.height)
+        }
+        balanceView.amountTf.placeholder = "0.00"
+        balanceView.balanceLabel.text = "Balance: 1,444,444.48574839 ORA"
+        
+        
+        
+        // Trading fee
+        view.addSubview(feeLabel)
+        feeLabel.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(balanceView.snp.bottom).offset(30)
+            make.height.equalTo(20)
+        }
+        
+        //
+        let feeViewHeight: CGFloat = 40.0
+        view.addSubview(feeView)
+        feeView.layer.masksToBounds = true
+        feeView.layer.cornerRadius = 8.0
+        feeView.layer.borderWidth = 1.0
+        feeView.layer.borderColor = UIColor.quaternaryLabel.cgColor
+        feeView.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(feeLabel.snp.bottom).offset(20)
+            make.height.equalTo(feeViewHeight * 4)
+        }
+        
+        // Creation fee
+        feeView.addSubview(creationFeeView)
+        creationFeeView.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalToSuperview()
+            make.height.equalTo(feeViewHeight)
+        }
+        
+        // Initial Buy
+        feeView.addSubview(initialBuyFeeView)
+        initialBuyFeeView.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(creationFeeView.snp.bottom)
+            make.height.equalTo(feeViewHeight)
+        }
+        
+        // Gas fee
+        feeView.addSubview(gasFeeView)
+        gasFeeView.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(initialBuyFeeView.snp.bottom)
+            make.height.equalTo(feeViewHeight)
+        }
+        
+        feeView.addSubview(totalFeeView)
+        totalFeeView.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.top.equalTo(gasFeeView.snp.bottom)
+            make.height.equalTo(feeViewHeight)
+        }
+        
+        // setup color
+        setupFeeFont([creationFeeView.titleLabel, creationFeeView.subtitleLabel])
+        setupFeeFont([initialBuyFeeView.titleLabel, initialBuyFeeView.subtitleLabel])
+        setupFeeFont([gasFeeView.titleLabel, gasFeeView.subtitleLabel])
+        
+        // Confirm button
+        view.addSubview(confirmBtn)
+        confirmBtn.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(50)
+            make.top.equalTo(feeView.snp.bottom).offset(40)
+        }
+    }
+    
+    override func updateLocalizedText() {
+        super.updateLocalizedText()
+        self.feeLabel.text = "Trading fee".localized()
+        self.confirmBtn.setTitle("Confirm".localized(), for: .normal)
+        creationFeeView.titleLabel.text = "Creation Fee".localized()
+        initialBuyFeeView.titleLabel.text = "Initial Buy".localized()
+        gasFeeView.titleLabel.text = "Gas Fee".localized()
+        totalFeeView.titleLabel.text = "Total".localized()
+        
+        creationFeeView.subtitleLabel.text = "1 ORA"
+        initialBuyFeeView.subtitleLabel.text = "0 ORA"
+        gasFeeView.subtitleLabel.text = "406.04966 ORA"
+        totalFeeView.subtitleLabel.text = "407.04966 ORA"
+    }
+    
+    private func setupFeeFont(_ label: [UILabel]) {
+        for obj in label {
+            obj.textColor = .secondaryLabel
+        }
+    }
+}
+
+class TokenBalanceView: UIView {
+    
+    static let height: CGFloat = 10 + 30 + 4 + 20 + 10
+    
+    lazy var amountTf: UITextField = {
+        let tf = UITextField()
+        tf.textColor = .label
+        tf.font = UIFont.appFont(size: 18, weight: .semibold)
+        tf.keyboardType = .decimalPad
+        return tf
+    }()
+    
+    lazy var balanceLabel: UILabel = {
+        let l = UILabel()
+        l.font = UIFont.appCaption
+        l.textColor = .secondaryLabel
+        return l
+    }()
+    
+    lazy var iconIV: UIImageView = {
+        let iv = UIImageView()
+        return iv
+    }()
+    
+    lazy var nameLabel: UILabel = {
+        let l = UILabel()
+        return l
+    }()
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        commonInit()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        commonInit()
+    }
+    
+    private func commonInit() {
+        // textfield
+        addSubview(amountTf)
+        amountTf.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(10)
+            make.left.equalToSuperview().offset(UIConstants.marginLeft)
+            make.height.equalTo(30)
+            make.width.equalTo(200)
+        }
+        
+        // balance label
+        addSubview(balanceLabel)
+        balanceLabel.snp.makeConstraints { make in
+//            make.top.equalTo(amountTf.snp.bottom)
+            make.left.equalToSuperview().offset(UIConstants.marginLeft)
+            make.height.equalTo(20)
+            make.width.equalTo(200)
+            make.bottom.equalToSuperview().offset(-10)
+        }
+    }
+}

@@ -139,14 +139,16 @@ class CreateViewController: SFBaseViewController {
     }
     
     private func launch() {
-        guard let name = self.nameInputView.textView.text,
-              let ticker = self.tickerInputView.textView.text else {
-            self.view.makeToast("Name and ticker are required.", position: .center)
-            return
-        }
-        if name.isEmpty || ticker.isEmpty {
-            self.view.makeToast("Name and ticker are required.", position: .center)
-            return
-        }
+//        guard let name = self.nameInputView.textView.text,
+//              let ticker = self.tickerInputView.textView.text else {
+//            self.view.makeToast("Name and ticker are required.", position: .center)
+//            return
+//        }
+//        if name.isEmpty || ticker.isEmpty {
+//            self.view.makeToast("Name and ticker are required.", position: .center)
+//            return
+//        }
+        let dst = CreateDetailViewController()
+        self.present(dst, animated: true)
     }
 }
