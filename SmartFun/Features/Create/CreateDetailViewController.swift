@@ -38,6 +38,7 @@ class CreateDetailViewController: SFBaseViewController {
         super.viewDidLoad()
         
         self.balanceView.amountTf.becomeFirstResponder()
+        updateTokenInfo()
     }
     
     override func setupViews() {
@@ -66,7 +67,7 @@ class CreateDetailViewController: SFBaseViewController {
             make.height.equalTo(TokenBalanceView.height)
         }
         balanceView.amountTf.placeholder = "0.00"
-        balanceView.balanceLabel.text = "Balance: 1,444,444.48574839 ORA"
+        balanceView.balanceLabel.text = "Balance: 1,444,444.12 ORA"//"Balance: 1,444,444.48574839 ORA"
         
         
         
@@ -156,6 +157,11 @@ class CreateDetailViewController: SFBaseViewController {
             obj.textColor = .secondaryLabel
         }
     }
+    
+    private func updateTokenInfo() {
+        self.balanceView.iconIV.image = UIImage(named: "logo")
+        self.balanceView.nameLabel.text = "ORA"
+    }
 }
 
 class TokenBalanceView: UIView {
@@ -184,6 +190,9 @@ class TokenBalanceView: UIView {
     
     lazy var nameLabel: UILabel = {
         let l = UILabel()
+        l.textAlignment = .left
+        l.textColor = .label
+        l.font = UIFont.appFont(size: 16, weight: .semibold)
         return l
     }()
     
@@ -198,13 +207,26 @@ class TokenBalanceView: UIView {
     }
     
     private func commonInit() {
-        // textfield
-        addSubview(amountTf)
-        amountTf.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(10)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.height.equalTo(30)
-            make.width.equalTo(200)
+        
+        
+        // name label
+        addSubview(nameLabel)
+        nameLabel.setContentHuggingPriority(.required, for: .horizontal)
+        nameLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        nameLabel.snp.makeConstraints { make in
+            make.centerY.equalToSuperview()
+            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
+            make.height.equalTo(20)
+//            make.width.equalTo(100)
+            make.width.lessThanOrEqualTo(80)
+        }
+        
+        //
+        addSubview(iconIV)
+        iconIV.snp.makeConstraints { make in
+            make.width.height.equalTo(24)
+            make.centerY.equalToSuperview()
+            make.right.equalTo(nameLabel.snp.left).offset(-5)
         }
         
         // balance label
@@ -213,8 +235,19 @@ class TokenBalanceView: UIView {
 //            make.top.equalTo(amountTf.snp.bottom)
             make.left.equalToSuperview().offset(UIConstants.marginLeft)
             make.height.equalTo(20)
-            make.width.equalTo(200)
+//            make.width.equalTo(200)
             make.bottom.equalToSuperview().offset(-10)
+            make.right.equalTo(iconIV.snp.left).offset(-30)
+        }
+        
+        // textfield
+        addSubview(amountTf)
+        amountTf.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(10)
+            make.left.equalToSuperview().offset(UIConstants.marginLeft)
+            make.height.equalTo(30)
+            make.right.equalTo(iconIV.snp.left).offset(-30)
+            
         }
     }
 }
