@@ -18,17 +18,23 @@ class CreateDetailViewController: SFBaseViewController {
     private var gasFeeView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
     private var totalFeeView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
     
+    private var bLoading = true
+    private var ethBalance: Double?
+    private var oraBalance: Double?
+    
     private var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .label
         btn.setTitleColor(.systemBackground, for: .normal)
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 10.0
+        btn.isSkeletonable = true
         return btn
     }()
     
     private lazy var feeLabel: UILabel = {
         let l = UILabel()
+        l.isSkeletonable = true
         l.textColor = .label
         l.font = UIFont.appFont(size: 16, weight: .semibold)
         return l
@@ -38,14 +44,23 @@ class CreateDetailViewController: SFBaseViewController {
         super.viewDidLoad()
         
         self.balanceView.amountTf.becomeFirstResponder()
-        updateTokenInfo()
+        
         
         // 首先查询ETH余额
-        Task {
-            let ethBalance = await TokenCreationService.shared.checkOraOrEthBalance(bETH: true)
-            let oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
-            print()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            self.showLoading()
+            Task {
+                self.ethBalance = await TokenCreationService.shared.checkOraOrEthBalance(bETH: true)
+                self.oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
+                
+                self.bLoading = false
+                self.hideLoading()
+                self.updateLocalizedText()
+                self.updateTokenInfo()
+                
+            }
         }
+        
     }
     
     override func setupViews() {
@@ -64,17 +79,12 @@ class CreateDetailViewController: SFBaseViewController {
         
         //
         view.addSubview(balanceView)
-        balanceView.layer.masksToBounds = true
-        balanceView.layer.cornerRadius = 8.0
-        balanceView.layer.borderWidth = 1.0
-        balanceView.layer.borderColor = UIColor.quaternaryLabel.cgColor
+        balanceView.isSkeletonable = true
         balanceView.snp.makeConstraints { make in
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.top.equalTo(navBar.snp.bottom).offset(20)
             make.height.equalTo(TokenBalanceView.height)
         }
-        balanceView.amountTf.placeholder = "0.00"
-        balanceView.balanceLabel.text = "Balance: 1,444,444.12 ORA"//"Balance: 1,444,444.48574839 ORA"
         balanceView.onNameTapped = {
             self.showTokenList()
         }
@@ -90,10 +100,7 @@ class CreateDetailViewController: SFBaseViewController {
         //
         let feeViewHeight: CGFloat = 40.0
         view.addSubview(feeView)
-        feeView.layer.masksToBounds = true
-        feeView.layer.cornerRadius = 8.0
-        feeView.layer.borderWidth = 1.0
-        feeView.layer.borderColor = UIColor.quaternaryLabel.cgColor
+        feeView.isSkeletonable = true
         feeView.snp.makeConstraints { make in
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.top.equalTo(feeLabel.snp.bottom).offset(20)
@@ -146,7 +153,8 @@ class CreateDetailViewController: SFBaseViewController {
     }
     
     override func updateLocalizedText() {
-        super.updateLocalizedText()
+        if bLoading { return }
+        
         self.feeLabel.text = "Trading fee".localized()
         self.confirmBtn.setTitle("Confirm".localized(), for: .normal)
         creationFeeView.titleLabel.text = "Creation Fee".localized()
@@ -154,10 +162,10 @@ class CreateDetailViewController: SFBaseViewController {
         gasFeeView.titleLabel.text = "Gas Fee".localized()
         totalFeeView.titleLabel.text = "Total".localized()
         
-        creationFeeView.subtitleLabel.text = "1 ORA"
-        initialBuyFeeView.subtitleLabel.text = "0 ORA"
-        gasFeeView.subtitleLabel.text = "406.04966 ORA"
-        totalFeeView.subtitleLabel.text = "407.04966 ORA"
+//        creationFeeView.subtitleLabel.text = "1 ORA"
+//        initialBuyFeeView.subtitleLabel.text = "0 ORA"
+//        gasFeeView.subtitleLabel.text = "406.04966 ORA"
+//        totalFeeView.subtitleLabel.text = "407.04966 ORA"
     }
     
     private func setupFeeFont(_ label: [UILabel]) {
@@ -166,10 +174,41 @@ class CreateDetailViewController: SFBaseViewController {
         }
     }
     
+    override func showLoading() {
+        self.feeLabel.showAnimatedGradientSkeleton()
+        self.balanceView.showAnimatedGradientSkeleton()
+        self.feeView.showAnimatedGradientSkeleton()
+        self.confirmBtn.showAnimatedGradientSkeleton()
+    }
+    
+    override func hideLoading() {
+        //
+        feeView.layer.masksToBounds = true
+        feeView.layer.cornerRadius = 8.0
+        feeView.layer.borderWidth = 1.0
+        feeView.layer.borderColor = UIColor.quaternaryLabel.cgColor
+        
+        balanceView.layer.masksToBounds = true
+        balanceView.layer.cornerRadius = 8.0
+        balanceView.layer.borderWidth = 1.0
+        balanceView.layer.borderColor = UIColor.quaternaryLabel.cgColor
+        
+        balanceView.amountTf.placeholder = "0.00"
+        balanceView.balanceLabel.text = "Balance: 1,444,444.12 ORA"//"Balance: 1,444,444.48574839 ORA"
+        
+        self.feeLabel.hideSkeleton()
+        self.balanceView.hideSkeleton()
+        self.feeView.hideSkeleton()
+        self.confirmBtn.hideSkeleton()
+    }
+    
     // MARK: -
     private func updateTokenInfo() {
         self.balanceView.iconIV.image = UIImage(named: "logo")
         self.balanceView.nameLabel.text = "ORA"
+        if let balance = self.oraBalance {
+            self.balanceView.balanceLabel.text = "\(balance) ORA"
+        }
     }
 
     private func showTokenList() {
@@ -195,6 +234,7 @@ class TokenBalanceView: UIView {
         tf.textColor = .label
         tf.font = UIFont.appFont(size: 18, weight: .semibold)
         tf.keyboardType = .decimalPad
+        tf.isSkeletonable = true
         return tf
     }()
     
@@ -202,11 +242,13 @@ class TokenBalanceView: UIView {
         let l = UILabel()
         l.font = UIFont.appCaption
         l.textColor = .secondaryLabel
+        l.isSkeletonable = true
         return l
     }()
     
     lazy var iconIV: UIImageView = {
         let iv = UIImageView()
+        iv.isSkeletonable = true
         return iv
     }()
     
@@ -215,6 +257,7 @@ class TokenBalanceView: UIView {
         l.textAlignment = .left
         l.textColor = .label
         l.font = UIFont.appFont(size: 16, weight: .semibold)
+        l.isSkeletonable = true
         return l
     }()
     
@@ -229,7 +272,7 @@ class TokenBalanceView: UIView {
     }
     
     private func commonInit() {
-        
+        self.isSkeletonable = true
         // name label
         addSubview(nameLabel)
         nameLabel.setContentHuggingPriority(.required, for: .horizontal)
