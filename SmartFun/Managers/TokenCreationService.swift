@@ -17,14 +17,25 @@ class TokenCreationService {
         }
 
         return await withCheckedContinuation { continuation in
+#if DEBUG
+            let url = URL(string: "https://base-sepolia.g.alchemy.com/v2/Es8xxYV4E6G3III3hVkfgVA7f2zFoo3G")!
+#else
             let url = URL(string: chain.alchemyRPC)!
+#endif
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
+            // 测试环境，ORA Coin的地址写死了
+#if DEBUG
+            let body: [String: Any] = bETH ?
+            ["jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [walletAddress, "latest"]]
+            : ["jsonrpc": "2.0", "id": 1, "method": "alchemy_getTokenBalances", "params": [walletAddress, ["0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"]]]
+#else
             let body: [String: Any] = bETH ?
             ["jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [walletAddress, "latest"]]
             : ["jsonrpc": "2.0", "id": 1, "method": "alchemy_getTokenBalances", "params": [walletAddress, [TokenAttr.ora.address(for: chain)]]]
+#endif
 
             do {
                 request.httpBody = try JSONSerialization.data(withJSONObject: body)

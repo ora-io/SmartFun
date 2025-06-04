@@ -50,7 +50,7 @@ class CreateDetailViewController: SFBaseViewController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             self.showLoading()
             Task {
-                self.ethBalance = await TokenCreationService.shared.checkOraOrEthBalance(bETH: true)
+//                self.ethBalance = await TokenCreationService.shared.checkOraOrEthBalance(bETH: true)
                 self.oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
                 
                 self.bLoading = false
@@ -60,7 +60,6 @@ class CreateDetailViewController: SFBaseViewController {
                 
             }
         }
-        
     }
     
     override func setupViews() {
@@ -194,7 +193,7 @@ class CreateDetailViewController: SFBaseViewController {
         balanceView.layer.borderColor = UIColor.quaternaryLabel.cgColor
         
         balanceView.amountTf.placeholder = "0.00"
-        balanceView.balanceLabel.text = "Balance: 1,444,444.12 ORA"//"Balance: 1,444,444.48574839 ORA"
+        balanceView.balanceLabel.text = ""//"Balance: 1,444,444.48574839 ORA"
         
         self.feeLabel.hideSkeleton()
         self.balanceView.hideSkeleton()
@@ -204,10 +203,14 @@ class CreateDetailViewController: SFBaseViewController {
     
     // MARK: -
     private func updateTokenInfo() {
-        self.balanceView.iconIV.image = UIImage(named: "logo")
+        self.balanceView.iconIV.image = UIImage(named: "ora")
         self.balanceView.nameLabel.text = "ORA"
-        if let balance = self.oraBalance {
+        if let balance = self.oraBalance?.formattedWithCommasAndTwoDecimals() {
+#if DEBUG
+            self.balanceView.balanceLabel.text = "\(balance) ORA -> Base sepolia"
+#else
             self.balanceView.balanceLabel.text = "\(balance) ORA"
+#endif
         }
     }
 
