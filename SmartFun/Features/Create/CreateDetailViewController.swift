@@ -39,6 +39,13 @@ class CreateDetailViewController: SFBaseViewController {
         
         self.balanceView.amountTf.becomeFirstResponder()
         updateTokenInfo()
+        
+        // 首先查询ETH余额
+        Task {
+            let ethBalance = await TokenCreationService.shared.checkOraOrEthBalance(bETH: true)
+            let oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
+            print()
+        }
     }
     
     override func setupViews() {

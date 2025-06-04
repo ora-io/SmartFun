@@ -18,7 +18,7 @@ class TokenAssetService {
 
     /// 查询钱包地址的 Token 余额（ERC-20），返回原始 JSON
     /// bETH: 是否查询ETH
-    private func fetchRawTokenBalances(for walletAddress: String, chain: TokenChain = .base, bETH: Bool = false, completion: @escaping (Result<[HoldingTokenModel], Error>) -> Void) {
+    func fetchRawTokenBalances(for walletAddress: String, chain: TokenChain = .base, bETH: Bool = false, completion: @escaping (Result<[HoldingTokenModel], Error>) -> Void) {
         let url = URL(string: chain.alchemyRPC)!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
