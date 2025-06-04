@@ -7,6 +7,26 @@
 
 import Foundation
 
+class SFContractModel {
+    var oraToken: String?
+    var aiMemeFactoryProxy: String?
+    var uniswapV3Swap: String?
+    
+    init(chain: TokenChain) {
+        if chain == .base {
+#if DEBUG
+            oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
+            aiMemeFactoryProxy = "0x2C7fc9c0e3c7afBB6AF598F8eE6370ae9a2088E7"
+            uniswapV3Swap = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
+#else
+            oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
+            aiMemeFactoryProxy = "0xecF3331C75803634408F876b155648c47503643f"
+            uniswapV3Swap = "0xf5583eE54af403409193a0C0caE83b4FF61706Ba"
+#endif
+        }
+    }
+}
+
 class TokenCreationService {
     private init() {}
     static let shared = TokenCreationService()
@@ -26,16 +46,12 @@ class TokenCreationService {
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-            // 测试环境，ORA Coin的地址写死了
-#if DEBUG
+            // 测试环境
+            let obj = SFContractModel(chain: .base)
+
             let body: [String: Any] = bETH ?
             ["jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [walletAddress, "latest"]]
-            : ["jsonrpc": "2.0", "id": 1, "method": "alchemy_getTokenBalances", "params": [walletAddress, ["0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"]]]
-#else
-            let body: [String: Any] = bETH ?
-            ["jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [walletAddress, "latest"]]
-            : ["jsonrpc": "2.0", "id": 1, "method": "alchemy_getTokenBalances", "params": [walletAddress, [TokenAttr.ora.address(for: chain)]]]
-#endif
+            : ["jsonrpc": "2.0", "id": 1, "method": "alchemy_getTokenBalances", "params": [walletAddress, [obj.oraToken]]]
 
             do {
                 request.httpBody = try JSONSerialization.data(withJSONObject: body)
