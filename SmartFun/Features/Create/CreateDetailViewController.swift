@@ -22,7 +22,8 @@ class CreateDetailViewController: SFBaseViewController {
     private var ethBalance: Double?
     private var oraBalance: Double?
     private var creationFee: Double?
-    private var gasPrice: Double?
+    private var gasFee: Double?
+    private var initialBuy: Double = 0
     
     private var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -56,7 +57,7 @@ class CreateDetailViewController: SFBaseViewController {
                 self.oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
                 self.creationFee = try? await TokenCreationService.shared.fetchAIMemeFactoryData()
                 let gas = try? await TokenCreationService.shared.estimateGas()
-                self.gasPrice = await try? TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas!)
+                self.gasFee = await try? TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas!)
                 
                 self.bLoading = false
                 self.hideLoading()
@@ -65,6 +66,8 @@ class CreateDetailViewController: SFBaseViewController {
                 
             }
         }
+        
+        self.addDismissKeyboard()
     }
     
     override func setupViews() {
@@ -92,6 +95,7 @@ class CreateDetailViewController: SFBaseViewController {
         balanceView.onNameTapped = {
             self.showTokenList()
         }
+        balanceView.amountTf.delegate = self
         
         // Trading fee
         view.addSubview(feeLabel)
@@ -220,6 +224,10 @@ class CreateDetailViewController: SFBaseViewController {
         if let fee = self.creationFee {
             self.creationFeeView.subtitleLabel.text = "\(fee) ORA"
         }
+        if let gasFee = self.gasFee {
+            self.gasFeeView.subtitleLabel.text = "\(gasFee) ETH"
+        }
+        self.initialBuyFeeView.subtitleLabel.text = "\(self.initialBuy) ORA"
     }
 
     private func showTokenList() {
@@ -234,108 +242,22 @@ class CreateDetailViewController: SFBaseViewController {
     }
 }
 
-class TokenBalanceView: UIView {
-    
-    static let height: CGFloat = 10 + 30 + 4 + 20 + 10
-    
-    var onNameTapped: (() -> Void)?
-    
-    lazy var amountTf: UITextField = {
-        let tf = UITextField()
-        tf.textColor = .label
-        tf.font = UIFont.appFont(size: 18, weight: .semibold)
-        tf.keyboardType = .decimalPad
-        tf.isSkeletonable = true
-        return tf
-    }()
-    
-    lazy var balanceLabel: UILabel = {
-        let l = UILabel()
-        l.font = UIFont.appCaption
-        l.textColor = .secondaryLabel
-        l.isSkeletonable = true
-        return l
-    }()
-    
-    lazy var iconIV: UIImageView = {
-        let iv = UIImageView()
-        iv.isSkeletonable = true
-        return iv
-    }()
-    
-    lazy var nameLabel: UILabel = {
-        let l = UILabel()
-        l.textAlignment = .left
-        l.textColor = .label
-        l.font = UIFont.appFont(size: 16, weight: .semibold)
-        l.isSkeletonable = true
-        return l
-    }()
-    
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        commonInit()
-    }
-    
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        commonInit()
-    }
-    
-    private func commonInit() {
-        self.isSkeletonable = true
-        // name label
-        addSubview(nameLabel)
-        nameLabel.setContentHuggingPriority(.required, for: .horizontal)
-        nameLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        nameLabel.snp.makeConstraints { make in
-            make.centerY.equalToSuperview()
-            make.right.equalToSuperview().offset(-UIConstants.marginLeft)
-            make.height.equalTo(20)
-//            make.width.equalTo(100)
-            make.width.lessThanOrEqualTo(80)
-        }
-        
-        //
-        addSubview(iconIV)
-        iconIV.snp.makeConstraints { make in
-            make.width.height.equalTo(24)
-            make.centerY.equalToSuperview()
-            make.right.equalTo(nameLabel.snp.left).offset(-5)
-        }
-        
-        // balance label
-        addSubview(balanceLabel)
-        balanceLabel.snp.makeConstraints { make in
-//            make.top.equalTo(amountTf.snp.bottom)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.height.equalTo(20)
-//            make.width.equalTo(200)
-            make.bottom.equalToSuperview().offset(-10)
-            make.right.equalTo(iconIV.snp.left).offset(-30)
-        }
-        
-        // textfield
-        addSubview(amountTf)
-        amountTf.snp.makeConstraints { make in
-            make.top.equalToSuperview().offset(10)
-            make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.height.equalTo(30)
-            make.right.equalTo(iconIV.snp.left).offset(-30)
+extension CreateDetailViewController: UITextFieldDelegate {
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        let currentText = textField.text ?? ""
+        if let stringRange = Range(range, in: currentText) {
+            let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
             
+            if !updatedText.isEmpty {
+                if let amount = Double(updatedText) {
+                    self.initialBuy = amount
+                    self.initialBuyFeeView.subtitleLabel.text = "\(self.initialBuy) ORA"
+                }
+            } else {
+                
+            }
         }
-        
-        //
-        let gesture1 = UITapGestureRecognizer(target: self, action: #selector(nameOrIvTapped))
-        nameLabel.isUserInteractionEnabled = true
-        nameLabel.addGestureRecognizer(gesture1)
-        let gesture2 = UITapGestureRecognizer(target: self, action: #selector(nameOrIvTapped))
-        iconIV.isUserInteractionEnabled = true
-        iconIV.addGestureRecognizer(gesture2)
-        
-    }
-    
-    @objc private func nameOrIvTapped() {
-        self.onNameTapped?()
+        return true
     }
 }
+
