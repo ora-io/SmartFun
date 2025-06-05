@@ -57,13 +57,22 @@ class CreateDetailViewController: SFBaseViewController {
                 self.oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
                 self.creationFee = try? await TokenCreationService.shared.fetchAIMemeFactoryData()
                 let gas = try? await TokenCreationService.shared.estimateGas()
-                self.gasFee = await try? TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas!)
+                self.gasFee = try? await TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas!)
+                
+                let prices = await TokenAssetService.shared.fetchDexScreenerPrices(for: [TokenAttr.ora.address(for: .base), "0x4200000000000000000000000000000000000006"])
+                
+                let oraPrice = prices[TokenAttr.ora.address(for: .base).lowercased()]
+                let ethPrice = prices["0x4200000000000000000000000000000000000006"]
+                if let ePrice = ethPrice, let oPrice = oraPrice {
+                    let ratio = ePrice / oPrice
+                    self.gasFee = (self.gasFee ?? 0) * ratio
+                    self.gasFee = round((self.gasFee ?? 0) * 1_000_000) / 1_000_000
+                }
                 
                 self.bLoading = false
                 self.hideLoading()
                 self.updateLocalizedText()
                 self.updateTokenInfo()
-                
             }
         }
         
@@ -225,9 +234,15 @@ class CreateDetailViewController: SFBaseViewController {
             self.creationFeeView.subtitleLabel.text = "\(fee) ORA"
         }
         if let gasFee = self.gasFee {
-            self.gasFeeView.subtitleLabel.text = "\(gasFee) ETH"
+            self.gasFeeView.subtitleLabel.text = "\(gasFee) ORA"
         }
         self.initialBuyFeeView.subtitleLabel.text = "\(self.initialBuy) ORA"
+        
+        if let fee = self.creationFee, let gasFee = self.gasFee {
+            self.totalFeeView.subtitleLabel.text = "\(fee + gasFee + self.initialBuy) ORA"
+        }
+        
+        
     }
 
     private func showTokenList() {
@@ -251,10 +266,13 @@ extension CreateDetailViewController: UITextFieldDelegate {
             if !updatedText.isEmpty {
                 if let amount = Double(updatedText) {
                     self.initialBuy = amount
-                    self.initialBuyFeeView.subtitleLabel.text = "\(self.initialBuy) ORA"
+                } else {
+                    self.initialBuy = 0
                 }
+                self.updateTokenInfo()
             } else {
-                
+                self.initialBuy = 0
+                self.updateTokenInfo()
             }
         }
         return true
