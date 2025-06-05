@@ -20,6 +20,8 @@ extension BigUInt {
         let scaledDecimal = NSDecimalNumber(decimal: decimal).multiplying(by: scaling)
         let rounded = scaledDecimal.rounding(accordingToBehavior: nil)
 
-        self.init(rounded.stringValue) // 默认为十进制
+//        self.init(rounded.stringValue) // 默认为十进制
+        guard let value = try? BigUInt(rounded.stringValue) else { return nil }
+        self = value
     }
 }

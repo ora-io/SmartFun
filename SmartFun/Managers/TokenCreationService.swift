@@ -6,11 +6,16 @@
 //
 
 import Foundation
+import Web3
+import Web3ContractABI
+import BigInt
+import PromiseKit
 
-class SFContractModel {
-    var oraToken: String?
-    var aiMemeFactoryProxy: String?
-    var uniswapV3Swap: String?
+class SFContractAttrModel {
+    var oraToken: String
+    var aiMemeFactoryProxy: String
+    var uniswapV3Swap: String
+    var baseRpcUrl: String
     
     init(chain: TokenChain) {
         if chain == .base {
@@ -18,10 +23,24 @@ class SFContractModel {
             oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
             aiMemeFactoryProxy = "0x2C7fc9c0e3c7afBB6AF598F8eE6370ae9a2088E7"
             uniswapV3Swap = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
+            baseRpcUrl = "https://sepolia.base.org"
 #else
             oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
             aiMemeFactoryProxy = "0xecF3331C75803634408F876b155648c47503643f"
             uniswapV3Swap = "0xf5583eE54af403409193a0C0caE83b4FF61706Ba"
+            baseRpcUrl = "https://mainnet.base.org"
+#endif
+        } else {
+#if DEBUG
+            oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
+            aiMemeFactoryProxy = "0x2C7fc9c0e3c7afBB6AF598F8eE6370ae9a2088E7"
+            uniswapV3Swap = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
+            baseRpcUrl = "https://sepolia.base.org"
+#else
+            oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
+            aiMemeFactoryProxy = "0xecF3331C75803634408F876b155648c47503643f"
+            uniswapV3Swap = "0xf5583eE54af403409193a0C0caE83b4FF61706Ba"
+            baseRpcUrl = "https://mainnet.base.org"
 #endif
         }
     }
@@ -47,7 +66,7 @@ class TokenCreationService {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
             // 测试环境
-            let obj = SFContractModel(chain: .base)
+            let obj = SFContractAttrModel(chain: .base)
 
             let body: [String: Any] = bETH ?
             ["jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [walletAddress, "latest"]]
@@ -122,6 +141,78 @@ class TokenCreationService {
                     continuation.resume(returning: nil)
                 }
             }.resume()
+        }
+    }
+    
+    /// 从SF合约中查询CreationFee
+    func fetchAIMemeFactoryData() async throws -> Double {
+        // 1. 初始化 Web3 客户端
+        let contractAttr = SFContractAttrModel(chain: .base)
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+
+        // 2. 设置合约地址
+        guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
+            throw NSError(domain: "Invalid contract address", code: -1)
+        }
+
+        // 3. 准备调用参数（creationFee() 的 selector）
+        let abiJSON = """
+            [
+              {
+                "constant": true,
+                "inputs": [],
+                "name": "creationFee",
+                "outputs": [
+                  {
+                    "name": "",
+                    "type": "uint256"
+                  }
+                ],
+                "payable": false,
+                "stateMutability": "view",
+                "type": "function"
+              }
+            ]
+            """
+        guard let abiData = abiJSON.data(using: .utf8) else {
+            throw NSError(domain: "Invalid ABI JSON", code: -10)
+        }
+        // 4. 创建合约对象
+        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+        return try await withCheckedThrowingContinuation { continuation in
+            contract["creationFee"]!().call { (result, error) in
+                if let error = error {
+                    continuation.resume(throwing: error)
+                } else if let result = result,
+                          let fee = result[""] as? BigUInt {
+                    let feeInOra = Double(fee.description)! / pow(10.0, 18.0)
+                    continuation.resume(returning: feeInOra)
+                } else {
+                    continuation.resume(throwing: NSError(domain: "No fee returned", code: -2))
+                }
+            }
+        }
+    }
+
+    /// 查询gasPrice
+    func fetchGasPrice() async throws -> Double {
+        let contractAttr = SFContractAttrModel(chain: .base)
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        
+        return try await withCheckedThrowingContinuation { continuation in
+            web3.eth.gasPrice() { response in
+                if let error = response.error {
+                    continuation.resume(throwing: error)
+                } else if let quantity = response.result {
+                    // EthereumQuantity 通常有 value 或 description
+                    let gasPriceInWei = try? BigUInt(quantity.quantity)
+                    let gasPriceInGwei = Double(gasPriceInWei!.description)! / pow(10.0, 9.0)
+                    let gasPriceEth = gasPriceInGwei / 1_000_000_000.0  // Gwei → ETH
+                    continuation.resume(returning: gasPriceEth)
+                } else {
+                    continuation.resume(throwing: NSError(domain: "No gas price returned", code: -2))
+                }
+            }
         }
     }
 }

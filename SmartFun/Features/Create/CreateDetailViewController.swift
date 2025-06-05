@@ -21,6 +21,8 @@ class CreateDetailViewController: SFBaseViewController {
     private var bLoading = true
     private var ethBalance: Double?
     private var oraBalance: Double?
+    private var creationFee: Double?
+    private var gasPrice: Double?
     
     private var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -52,6 +54,8 @@ class CreateDetailViewController: SFBaseViewController {
             Task {
 //                self.ethBalance = await TokenCreationService.shared.checkOraOrEthBalance(bETH: true)
                 self.oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
+                self.creationFee = try? await TokenCreationService.shared.fetchAIMemeFactoryData()
+                self.gasPrice = try? await TokenCreationService.shared.fetchGasPrice()
                 
                 self.bLoading = false
                 self.hideLoading()
@@ -211,6 +215,9 @@ class CreateDetailViewController: SFBaseViewController {
 #else
             self.balanceView.balanceLabel.text = "\(balance) ORA"
 #endif
+        }
+        if let fee = self.creationFee {
+            self.creationFeeView.subtitleLabel.text = "\(fee) ORA"
         }
     }
 
