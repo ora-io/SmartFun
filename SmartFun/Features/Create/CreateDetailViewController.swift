@@ -55,7 +55,8 @@ class CreateDetailViewController: SFBaseViewController {
 //                self.ethBalance = await TokenCreationService.shared.checkOraOrEthBalance(bETH: true)
                 self.oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
                 self.creationFee = try? await TokenCreationService.shared.fetchAIMemeFactoryData()
-                self.gasPrice = try? await TokenCreationService.shared.fetchGasPrice()
+                let gas = try? await TokenCreationService.shared.estimateGas()
+                self.gasPrice = await try? TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas!)
                 
                 self.bLoading = false
                 self.hideLoading()

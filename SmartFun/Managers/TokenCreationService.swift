@@ -215,4 +215,73 @@ class TokenCreationService {
             }
         }
     }
+
+    /// 计算交易所需的总ETH费用
+    func calculateTotalGasFee(gasLimit: BigUInt) async throws -> Double {
+        let gasPrice = try await fetchGasPrice()
+        let gasLimitDouble = Double(gasLimit.description)!
+        let totalFee = gasPrice * gasLimitDouble
+        return totalFee
+    }
+    
+    /// 估算交易的gas限制
+    func estimateGas() async throws -> BigUInt {
+        let contractAttr = SFContractAttrModel(chain: .base)
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        
+        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress(),
+              let fromAddress = try? EthereumAddress(hex: walletAddress, eip55: false),
+              let toAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
+            throw NSError(domain: "Invalid address", code: -1)
+        }
+        
+        // 创建调用数据
+        let abiJSON = """
+            [
+              {
+                "constant": true,
+                "inputs": [],
+                "name": "creationFee",
+                "outputs": [
+                  {
+                    "name": "",
+                    "type": "uint256"
+                  }
+                ],
+                "payable": false,
+                "stateMutability": "view",
+                "type": "function"
+              }
+            ]
+            """
+        guard let abiData = abiJSON.data(using: .utf8) else {
+            throw NSError(domain: "Invalid ABI JSON", code: -10)
+        }
+        
+        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: toAddress)
+        let data = try contract["creationFee"]!().encodeABI()
+        
+        let call = EthereumCall(
+            from: fromAddress,
+            to: toAddress,
+            data: data
+        )
+        
+        return try await withCheckedThrowingContinuation { continuation in
+            web3.eth.estimateGas(call: call) { response in
+                if let error = response.error {
+                    continuation.resume(throwing: error)
+                } else if let quantity = response.result {
+                    // 将 EthereumQuantity 转换为 BigUInt
+                    if let gasLimit = try? BigUInt(quantity.quantity) {
+                        continuation.resume(returning: gasLimit)
+                    } else {
+                        continuation.resume(throwing: NSError(domain: "Failed to convert gas limit", code: -3))
+                    }
+                } else {
+                    continuation.resume(throwing: NSError(domain: "No gas limit returned", code: -2))
+                }
+            }
+        }
+    }
 }
