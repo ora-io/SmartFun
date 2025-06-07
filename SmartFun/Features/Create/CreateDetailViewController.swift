@@ -25,6 +25,15 @@ class CreateDetailViewController: SFBaseViewController {
     private var gasFee: Double?
     private var initialBuy: Double = 0
     
+    private var tokenRandomId: String!
+    private var tokenPrompt: String!
+    
+    private var tokenInitCode: String?
+    
+    var tokenName: String!
+    var tokenTicker: String!
+    var tokenDesc: String?
+    
     private var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .label
@@ -53,9 +62,14 @@ class CreateDetailViewController: SFBaseViewController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             self.showLoading()
             Task {
-//                self.ethBalance = await TokenCreationService.shared.checkOraOrEthBalance(bETH: true)
+                guard let wallAddr = await PrivyManager.shared.embeddedWalletAddress() else {
+                    return
+                }
+                // 1. 计算creation fee
                 self.oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
                 self.creationFee = try? await TokenCreationService.shared.fetchAIMemeFactoryData()
+                
+                // 2. 计算gas fee
                 let gas = try? await TokenCreationService.shared.estimateGas()
                 self.gasFee = try? await TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas!)
                 
@@ -69,10 +83,24 @@ class CreateDetailViewController: SFBaseViewController {
                     self.gasFee = round((self.gasFee ?? 0) * 1_000_000) / 1_000_000
                 }
                 
-                self.bLoading = false
-                self.hideLoading()
-                self.updateLocalizedText()
-                self.updateTokenInfo()
+                // 3. 生成随机ID & prompt
+                self.tokenRandomId = TokenCreationService.shared.generateRandomHex()
+                self.tokenPrompt = TokenCreationService.shared.buildPrompt(name: self.tokenName, description:self.tokenTicker, additionPrompt: self.tokenDesc ?? "")
+                
+                // 4. 从合约获取InitCode
+                self.tokenInitCode = try? await TokenCreationService.shared.fetchInitCode(name: self.tokenName,
+                                                                                          ticker: self.tokenTicker,
+                                                                                          prompt: self.tokenPrompt,
+                                                                                          desc: self.tokenDesc ?? "",
+                                                                                          id: self.tokenRandomId,
+                                                                                          creator: wallAddr)
+                
+                await MainActor.run {
+                    self.bLoading = false
+                    self.hideLoading()
+                    self.updateLocalizedText()
+                    self.updateTokenInfo()
+                }
             }
         }
         

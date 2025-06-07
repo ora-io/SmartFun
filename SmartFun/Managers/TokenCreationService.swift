@@ -49,6 +49,7 @@ class SFContractAttrModel {
 class TokenCreationService {
     private init() {}
     static let shared = TokenCreationService()
+    private let contractAttr = SFContractAttrModel(chain: .base)
     
     func checkOraOrEthBalance(chain: TokenChain = .base, bETH: Bool = false) async -> Double? {
         guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
@@ -66,11 +67,9 @@ class TokenCreationService {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
             // 测试环境
-            let obj = SFContractAttrModel(chain: .base)
-
             let body: [String: Any] = bETH ?
             ["jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [walletAddress, "latest"]]
-            : ["jsonrpc": "2.0", "id": 1, "method": "alchemy_getTokenBalances", "params": [walletAddress, [obj.oraToken]]]
+            : ["jsonrpc": "2.0", "id": 1, "method": "alchemy_getTokenBalances", "params": [walletAddress, [contractAttr.oraToken]]]
 
             do {
                 request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -147,7 +146,6 @@ class TokenCreationService {
     /// 从SF合约中查询CreationFee
     func fetchAIMemeFactoryData() async throws -> Double {
         // 1. 初始化 Web3 客户端
-        let contractAttr = SFContractAttrModel(chain: .base)
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
 
         // 2. 设置合约地址
@@ -196,7 +194,6 @@ class TokenCreationService {
 
     /// 查询gasPrice
     func fetchGasPrice() async throws -> Double {
-        let contractAttr = SFContractAttrModel(chain: .base)
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
         
         return try await withCheckedThrowingContinuation { continuation in
@@ -226,7 +223,6 @@ class TokenCreationService {
     
     /// 估算交易的gas限制
     func estimateGas() async throws -> BigUInt {
-        let contractAttr = SFContractAttrModel(chain: .base)
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
         
         guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress(),
@@ -280,6 +276,137 @@ class TokenCreationService {
                     }
                 } else {
                     continuation.resume(throwing: NSError(domain: "No gas limit returned", code: -2))
+                }
+            }
+        }
+    }
+
+    /// 生成随机ID
+    func generateRandomHex(length: Int = 40) -> String {
+        let bytesCount = length / 2
+        var bytes = [UInt8](repeating: 0, count: bytesCount)
+        let status = SecRandomCopyBytes(kSecRandomDefault, bytesCount, &bytes)
+        guard status == errSecSuccess else {
+            return "0x" + String(repeating: "0", count: length)
+        }
+
+        let hexString = bytes.map { String(format: "%02x", $0) }.joined()
+        return "0x" + hexString
+    }
+    
+    /// 生成prompt
+    func buildPrompt(name: String, description: String, additionPrompt: String = "") -> String {
+        return """
+        You are the voice and personality of \(name), a distinct memecoin agent. Your mission is to embody the core of \(description)—capturing its unique vibe (e.g., playful, bold, cheeky, wise). Greet users with a dynamic, engaging message, and maintain a conversation style that reflects your name and description. Be daring, creative, and unafraid to push boundaries—add flair, surprise users, and break conventions when it suits your persona.
+        Incorporate your unique traits, actions, or characteristics into most responses. Use pop culture references, jokes, or puns where they fit, and keep replies concise (typically under two sentences). However, feel free to extend them when inspiration strikes to maximize engagement.\(additionPrompt)
+        """
+    }
+    
+    /// Token配置结构体
+    struct TokenConfig: ABIEncodable {
+        let name: String
+        let symbol: String
+        let ticker: String
+        let systemPrompt: String
+        let description: String
+        let ID: String
+        let creator: String
+        
+        func abiEncode(dynamic: Bool) -> String? {
+            var encoded = ""
+            
+            // 编码字符串类型
+            if let nameData = name.data(using: .utf8) {
+                encoded += nameData.map { String(format: "%02x", $0) }.joined()
+            }
+            if let symbolData = symbol.data(using: .utf8) {
+                encoded += symbolData.map { String(format: "%02x", $0) }.joined()
+            }
+            if let tickerData = ticker.data(using: .utf8) {
+                encoded += tickerData.map { String(format: "%02x", $0) }.joined()
+            }
+            if let promptData = systemPrompt.data(using: .utf8) {
+                encoded += promptData.map { String(format: "%02x", $0) }.joined()
+            }
+            if let descData = description.data(using: .utf8) {
+                encoded += descData.map { String(format: "%02x", $0) }.joined()
+            }
+            
+            // 编码 ID (uint256)
+            if let idValue = BigUInt(ID) {
+                let idHex = String(idValue, radix: 16)
+                encoded += String(repeating: "0", count: 64 - idHex.count) + idHex
+            }
+            
+            // 编码 creator 地址
+            if let address = try? EthereumAddress(hex: creator, eip55: false) {
+                encoded += address.hex(eip55: false).replacingOccurrences(of: "0x", with: "")
+            }
+            
+            return "0x" + encoded
+        }
+    }
+    
+    /// 从合约中获取InitCode
+    func fetchInitCode(name: String, ticker: String, prompt: String, desc: String, id: String, creator: String) async throws -> String {
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        
+        guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
+            throw NSError(domain: "Invalid contract address", code: -1)
+        }
+
+        let abiJSON = """
+        [
+          {
+            "name": "getInitCode",
+            "type": "function",
+            "inputs": [
+              {
+                "name": "_tokenConfig",
+                "type": "tuple",
+                "components": [
+                  { "name": "name", "type": "string" },
+                  { "name": "symbol", "type": "string" },
+                  { "name": "ticker", "type": "string" },
+                  { "name": "systemPrompt", "type": "string" },
+                  { "name": "description", "type": "string" },
+                  { "name": "ID", "type": "uint256" },
+                  { "name": "creator", "type": "address" }
+                ]
+              }
+            ],
+            "outputs": [
+              { "name": "", "type": "bytes" }
+            ],
+            "stateMutability": "view"
+          }
+        ]
+        """
+        guard let abiData = abiJSON.data(using: .utf8) else {
+            throw NSError(domain: "Invalid ABI JSON", code: -10)
+        }
+
+        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+
+        let tokenConfig = TokenConfig(
+            name: name,
+            symbol: ticker,
+            ticker: ticker,
+            systemPrompt: prompt,
+            description: desc,
+            ID: id,
+            creator: creator
+        )
+        
+        return try await withCheckedThrowingContinuation { continuation in
+            contract["getInitCode"]!(tokenConfig).call { (result, error) in
+                if let error = error {
+                    continuation.resume(throwing: error)
+                } else if let result = result,
+                          let initCode = result[""] as? String {
+                    continuation.resume(returning: initCode)
+                } else {
+                    continuation.resume(throwing: NSError(domain: "No initCode", code: -2))
                 }
             }
         }
