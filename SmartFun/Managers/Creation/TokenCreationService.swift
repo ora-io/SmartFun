@@ -302,52 +302,6 @@ class TokenCreationService {
         """
     }
     
-    /// Token配置结构体
-    struct TokenConfig: ABIEncodable {
-        let name: String
-        let symbol: String
-        let ticker: String
-        let systemPrompt: String
-        let description: String
-        let ID: String
-        let creator: String
-        
-        func abiEncode(dynamic: Bool) -> String? {
-            do {
-                // 将 ID 转换为 uint256
-                let idValue: BigUInt
-                if ID.hasPrefix("0x") {
-                    let hexString = String(ID.dropFirst(2))
-                    idValue = BigUInt(hexString, radix: 16) ?? BigUInt(0)
-                } else {
-                    idValue = BigUInt(ID, radix: 16) ?? BigUInt(0)
-                }
-                
-                print("Debug - ID value: \(idValue)")
-                print("Debug - Creator address: \(creator)")
-                
-                // 创建 SolidityWrappedValue 数组
-                let values: [SolidityWrappedValue] = [
-                    .string(name),
-                    .string(symbol),
-                    .string(ticker),
-                    .string(systemPrompt),
-                    .string(description),
-                    .uint(idValue),
-                    .address(try EthereumAddress(hex: creator, eip55: false))
-                ]
-                
-                // 使用 ABIEncoder.encode
-                let encoded = try ABIEncoder.encode(values)
-                print("Debug - Encoded data: \(encoded)")
-                return encoded
-            } catch {
-                print("ABI encoding error: \(error)")
-                return nil
-            }
-        }
-    }
-    
     /// 从合约中获取InitCode
     func fetchInitCode(name: String, ticker: String, prompt: String, desc: String, id: String, creator: String) async throws -> String {
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
@@ -355,16 +309,6 @@ class TokenCreationService {
         guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
-
-        print("Debug - Contract address: \(contractAddress.hex(eip55: false))")
-        print("Debug - Input parameters:")
-        print("  name: \(name)")
-        print("  ticker: \(ticker)")
-        print("  prompt: \(prompt)")
-        print("  desc: \(desc)")
-        print("  id: \(id)")
-        print("  creator: \(creator)")
-
         let abiJSON = """
         [
           {
@@ -397,8 +341,7 @@ class TokenCreationService {
         }
 
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-
-        let tokenConfig = TokenConfig(
+        let tokenConfig = TokenInitCodeConfig(
             name: name,
             symbol: ticker,
             ticker: ticker,
@@ -407,19 +350,10 @@ class TokenCreationService {
             ID: id,
             creator: creator
         )
-        
-        guard let encoded = tokenConfig.abiEncode(dynamic: false) else {
-            throw NSError(domain: "Encode Config Error", code: -20)
-        }
-        
-        // 创建调用
-        guard let fromAddress = try? EthereumAddress(hex: creator, eip55: false) else {
-            throw NSError(domain: "Invalid from address", code: -4)
-        }
-        
+   
         // 使用 contract.call 方式
         return try await withCheckedThrowingContinuation { continuation in
-            contract["getInitCode"]!(encoded).call { (result, error) in
+            contract["getInitCode"]!(tokenConfig).call { (result, error) in
                 if let error = error {
                     print("Contract error: \(error)")
                     continuation.resume(throwing: error)
