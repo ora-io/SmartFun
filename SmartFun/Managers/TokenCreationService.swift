@@ -313,37 +313,38 @@ class TokenCreationService {
         let creator: String
         
         func abiEncode(dynamic: Bool) -> String? {
-            var encoded = ""
-            
-            // 编码字符串类型
-            if let nameData = name.data(using: .utf8) {
-                encoded += nameData.map { String(format: "%02x", $0) }.joined()
+            do {
+                // 将 ID 转换为 uint256
+                let idValue: BigUInt
+                if ID.hasPrefix("0x") {
+                    let hexString = String(ID.dropFirst(2))
+                    idValue = BigUInt(hexString, radix: 16) ?? BigUInt(0)
+                } else {
+                    idValue = BigUInt(ID, radix: 16) ?? BigUInt(0)
+                }
+                
+                print("Debug - ID value: \(idValue)")
+                print("Debug - Creator address: \(creator)")
+                
+                // 创建 SolidityWrappedValue 数组
+                let values: [SolidityWrappedValue] = [
+                    .string(name),
+                    .string(symbol),
+                    .string(ticker),
+                    .string(systemPrompt),
+                    .string(description),
+                    .uint(idValue),
+                    .address(try EthereumAddress(hex: creator, eip55: false))
+                ]
+                
+                // 使用 ABIEncoder.encode
+                let encoded = try ABIEncoder.encode(values)
+                print("Debug - Encoded data: \(encoded)")
+                return encoded
+            } catch {
+                print("ABI encoding error: \(error)")
+                return nil
             }
-            if let symbolData = symbol.data(using: .utf8) {
-                encoded += symbolData.map { String(format: "%02x", $0) }.joined()
-            }
-            if let tickerData = ticker.data(using: .utf8) {
-                encoded += tickerData.map { String(format: "%02x", $0) }.joined()
-            }
-            if let promptData = systemPrompt.data(using: .utf8) {
-                encoded += promptData.map { String(format: "%02x", $0) }.joined()
-            }
-            if let descData = description.data(using: .utf8) {
-                encoded += descData.map { String(format: "%02x", $0) }.joined()
-            }
-            
-            // 编码 ID (uint256)
-            if let idValue = BigUInt(ID) {
-                let idHex = String(idValue, radix: 16)
-                encoded += String(repeating: "0", count: 64 - idHex.count) + idHex
-            }
-            
-            // 编码 creator 地址
-            if let address = try? EthereumAddress(hex: creator, eip55: false) {
-                encoded += address.hex(eip55: false).replacingOccurrences(of: "0x", with: "")
-            }
-            
-            return "0x" + encoded
         }
     }
     
@@ -354,6 +355,15 @@ class TokenCreationService {
         guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
+
+        print("Debug - Contract address: \(contractAddress.hex(eip55: false))")
+        print("Debug - Input parameters:")
+        print("  name: \(name)")
+        print("  ticker: \(ticker)")
+        print("  prompt: \(prompt)")
+        print("  desc: \(desc)")
+        print("  id: \(id)")
+        print("  creator: \(creator)")
 
         let abiJSON = """
         [
@@ -398,15 +408,28 @@ class TokenCreationService {
             creator: creator
         )
         
+        guard let encoded = tokenConfig.abiEncode(dynamic: false) else {
+            throw NSError(domain: "Encode Config Error", code: -20)
+        }
+        
+        // 创建调用
+        guard let fromAddress = try? EthereumAddress(hex: creator, eip55: false) else {
+            throw NSError(domain: "Invalid from address", code: -4)
+        }
+        
+        // 使用 contract.call 方式
         return try await withCheckedThrowingContinuation { continuation in
-            contract["getInitCode"]!(tokenConfig).call { (result, error) in
+            contract["getInitCode"]!(encoded).call { (result, error) in
                 if let error = error {
+                    print("Contract error: \(error)")
                     continuation.resume(throwing: error)
                 } else if let result = result,
-                          let initCode = result[""] as? String {
-                    continuation.resume(returning: initCode)
+                          let initCode = result[""] as? Data {
+                    let hexString = "0x" + initCode.map { String(format: "%02x", $0) }.joined()
+                    print("Debug - Decoded initCode: \(hexString)")
+                    continuation.resume(returning: hexString)
                 } else {
-                    continuation.resume(throwing: NSError(domain: "No initCode", code: -2))
+                    continuation.resume(throwing: NSError(domain: "Failed to decode initCode", code: -5))
                 }
             }
         }
