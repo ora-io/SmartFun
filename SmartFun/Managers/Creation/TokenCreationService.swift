@@ -232,30 +232,13 @@ class TokenCreationService {
         }
         
         // 创建调用数据
-        let abiJSON = """
-            [
-              {
-                "constant": true,
-                "inputs": [],
-                "name": "creationFee",
-                "outputs": [
-                  {
-                    "name": "",
-                    "type": "uint256"
-                  }
-                ],
-                "payable": false,
-                "stateMutability": "view",
-                "type": "function"
-              }
-            ]
-            """
-        guard let abiData = abiJSON.data(using: .utf8) else {
+        
+        guard let abiData = SFABIConstants.creationFee_JSON.data(using: .utf8) else {
             throw NSError(domain: "Invalid ABI JSON", code: -10)
         }
         
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: toAddress)
-        let data = try contract["creationFee"]!().encodeABI()
+        let data = contract["creationFee"]!().encodeABI()
         
         let call = EthereumCall(
             from: fromAddress,
@@ -309,34 +292,8 @@ class TokenCreationService {
         guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
-        let abiJSON = """
-        [
-          {
-            "name": "getInitCode",
-            "type": "function",
-            "inputs": [
-              {
-                "name": "_tokenConfig",
-                "type": "tuple",
-                "components": [
-                  { "name": "name", "type": "string" },
-                  { "name": "symbol", "type": "string" },
-                  { "name": "ticker", "type": "string" },
-                  { "name": "systemPrompt", "type": "string" },
-                  { "name": "description", "type": "string" },
-                  { "name": "ID", "type": "uint256" },
-                  { "name": "creator", "type": "address" }
-                ]
-              }
-            ],
-            "outputs": [
-              { "name": "", "type": "bytes" }
-            ],
-            "stateMutability": "view"
-          }
-        ]
-        """
-        guard let abiData = abiJSON.data(using: .utf8) else {
+        
+        guard let abiData = SFABIConstants.getInitCode_JSON.data(using: .utf8) else {
             throw NSError(domain: "Invalid ABI JSON", code: -10)
         }
 
@@ -360,7 +317,7 @@ class TokenCreationService {
                 } else if let result = result,
                           let initCode = result[""] as? Data {
                     let hexString = "0x" + initCode.map { String(format: "%02x", $0) }.joined()
-                    print("Debug - Decoded initCode: \(hexString)")
+//                    print("Debug - Decoded initCode: \(hexString)")
                     continuation.resume(returning: hexString)
                 } else {
                     continuation.resume(throwing: NSError(domain: "Failed to decode initCode", code: -5))
