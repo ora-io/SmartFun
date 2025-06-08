@@ -71,13 +71,33 @@ class CreateDetailViewController: SFBaseViewController {
                 guard let wallAddr = await PrivyManager.shared.embeddedWalletAddress() else {
                     return
                 }
-                // 1. 计算creation fee
+                
                 self.oraBalance = await TokenCreationService.shared.checkOraOrEthBalance()
+                
+                // 1. 计算creation fee
                 self.creationFee = try? await TokenCreationService.shared.fetchAIMemeFactoryData()
+                guard let creationFee = self.creationFee else {
+                    await MainActor.run {
+                        self.view.makeToast("Failed to get creation fee.")
+                    }
+                    return
+                }
                 
                 // 2. 计算gas fee
                 let gas = try? await TokenCreationService.shared.estimateGas()
-                self.gasFee = try? await TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas!)
+                guard let gas = gas else {
+                    await MainActor.run {
+                        self.view.makeToast("Failed to get estimated gas.")
+                    }
+                    return
+                }
+                self.gasFee = try? await TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas)
+                guard let gasFee = self.gasFee else {
+                    await MainActor.run {
+                        self.view.makeToast("Failed to get gas fee.")
+                    }
+                    return
+                }
                 
                 let prices = await TokenAssetService.shared.fetchDexScreenerPrices(for: [TokenAttr.ora.address(for: .base), "0x4200000000000000000000000000000000000006"])
                 
@@ -107,12 +127,18 @@ class CreateDetailViewController: SFBaseViewController {
                     await MainActor.run {
                         self.view.makeToast("Failed to get init code.", position: .center)
                     }
+                    return
                 }
 
                 // 5. 提前获取OraTokenData以供后续签名使用
                 let oraData = try? await TokenCreationService.shared.fetchOraTokenData()
-                let signPermit = try? await TokenCreationService.shared.signPermit(oraTokenData: oraData!, totalPayOraAmount: 2)
-                print()
+                
+                let total = self.initialBuy + gasFee + creationFee
+                let signPermit = try? await TokenCreationService.shared.signPermit(oraTokenData: oraData!, totalPayOraAmount: BigUInt(total))
+                guard let signPermit = signPermit else {
+                    self.view.makeToast("Failed to sign permit.", position: .center)
+                    return
+                }
                 
                 // 后续步骤在create()中
                 
