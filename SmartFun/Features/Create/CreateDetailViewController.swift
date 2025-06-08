@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import Web3
 
 class CreateDetailViewController: SFBaseViewController {
     
@@ -99,7 +100,16 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                           desc: self.tokenDesc ?? "",
                                                                                           id: self.tokenRandomId,
                                                                                           creator: wallAddr)
-                self.tokenInitCodeHash = self.tokenInitCode?.keccak256Hex()
+                if let code = self.tokenInitCode {
+                    self.tokenInitCodeHash = "0x" + code.hexToBytes().sha3(.keccak256).toHexString()
+                    print("init_code_hash = \(self.tokenInitCodeHash)")
+                } else {
+                    await MainActor.run {
+                        self.view.makeToast("Failed to get init code.", position: .center)
+                    }
+                }
+
+                
                 
                 // 后续步骤在create()中
                 

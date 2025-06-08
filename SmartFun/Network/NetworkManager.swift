@@ -42,6 +42,9 @@ class NetworkManager {
                    let jsonString = String(data: data, encoding: .utf8) {
                     #if DEBUG
                     print("request url: \(urlStr)")
+                    if let body = rawResponse.request?.httpBody, let str = String(data: body, encoding: .utf8) {
+                        print("body: \(str)")
+                    }
                     print("📦 Raw JSON:\n\(jsonString)")
                     #endif
                 }
