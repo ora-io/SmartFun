@@ -335,8 +335,7 @@ class TokenCreationService {
                 ) { result in
                     switch result {
                     case .success(let response):
-                        print()
-                        continuation.resume(returning: nil)
+                        continuation.resume(returning: response.data.salt)
                     case .failure(let error):
                         print("Error fetching salt: \(error)")
                         continuation.resume(returning: nil)

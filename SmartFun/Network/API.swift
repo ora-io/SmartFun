@@ -47,7 +47,7 @@ enum API {
             return "/trade/kline/\(addr)"
             
         case .postGetSalt(let chainId, _):
-            return "/create2/get_salt?chain_id=\(chainId)"
+            return "/coin/create2/get_salt?chain_id=\(chainId)"
         }
     }
     
@@ -106,7 +106,7 @@ enum API {
 
 enum Environment {
     #if DEBUG
-    static let baseURL = "https://api.smart.fun"//"https://test.washai.co"
+    static let baseURL = "https://test.washai.co"
     #else
     static let baseURL = "https://api.smart.fun"
     #endif
