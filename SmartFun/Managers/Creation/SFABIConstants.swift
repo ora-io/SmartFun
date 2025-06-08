@@ -121,4 +121,86 @@ enum SFABIConstants {
           }
         ]
         """
+
+    // MARK: - AIMemeFactoryProxy ABI
+    static let createAIMemeToken_JSON = """
+    [
+      {
+        "type": "function",
+        "name": "createAIMemeToken",
+        "inputs": [
+          {
+            "name": "_tokenConfig",
+            "type": "tuple",
+            "internalType": "struct DataTypes.TokenConfig",
+            "components": [
+              { "name": "name", "type": "string", "internalType": "string" },
+              { "name": "symbol", "type": "string", "internalType": "string" },
+              { "name": "ticker", "type": "string", "internalType": "string" },
+              { "name": "systemPrompt", "type": "string", "internalType": "string" },
+              { "name": "description", "type": "string", "internalType": "string" },
+              { "name": "ID", "type": "uint256", "internalType": "uint256" },
+              { "name": "creator", "type": "address", "internalType": "address" }
+            ]
+          },
+          { "name": "_isPermit", "type": "bool", "internalType": "bool" },
+          { "name": "_permitFee", "type": "uint256", "internalType": "uint256" },
+          { "name": "_permitDeadline", "type": "uint256", "internalType": "uint256" },
+          { "name": "_v", "type": "uint8", "internalType": "uint8" },
+          { "name": "_r", "type": "bytes32", "internalType": "bytes32" },
+          { "name": "_s", "type": "bytes32", "internalType": "bytes32" },
+          { "name": "_salt", "type": "bytes32", "internalType": "bytes32" }
+        ],
+        "outputs": [
+          { "name": "tokenAddress", "type": "address", "internalType": "address" }
+        ],
+        "stateMutability": "payable"
+      },
+      {
+        "type": "function",
+        "name": "createAIMemeTokenAndBuy",
+        "inputs": [
+          {
+            "name": "_tokenConfig",
+            "type": "tuple",
+            "internalType": "struct DataTypes.TokenConfig",
+            "components": [
+              { "name": "name", "type": "string", "internalType": "string" },
+              { "name": "symbol", "type": "string", "internalType": "string" },
+              { "name": "ticker", "type": "string", "internalType": "string" },
+              { "name": "systemPrompt", "type": "string", "internalType": "string" },
+              { "name": "description", "type": "string", "internalType": "string" },
+              { "name": "ID", "type": "uint256", "internalType": "uint256" },
+              { "name": "creator", "type": "address", "internalType": "address" }
+            ]
+          },
+          { "name": "_tokenAmountMin", "type": "uint256", "internalType": "uint256" },
+          { "name": "_collateralAmount", "type": "uint256", "internalType": "uint256" },
+          { "name": "_isPermit", "type": "bool", "internalType": "bool" },
+          { "name": "_permitFee", "type": "uint256", "internalType": "uint256" },
+          { "name": "_permitDeadline", "type": "uint256", "internalType": "uint256" },
+          { "name": "_v", "type": "uint8", "internalType": "uint8" },
+          { "name": "_r", "type": "bytes32", "internalType": "bytes32" },
+          { "name": "_s", "type": "bytes32", "internalType": "bytes32" },
+          { "name": "_salt", "type": "bytes32", "internalType": "bytes32" }
+        ],
+        "outputs": [
+          { "name": "tokenAddress", "type": "address", "internalType": "address" }
+        ],
+        "stateMutability": "payable"
+      },
+      {
+        "type": "event",
+        "name": "NewAIMemeToken",
+        "inputs": [
+          { "name": "tokenId", "type": "uint256", "indexed": true, "internalType": "uint256" },
+          { "name": "addr", "type": "address", "indexed": true, "internalType": "address" },
+          { "name": "creator", "type": "address", "indexed": true, "internalType": "address" },
+          { "name": "permitFee", "type": "uint256", "indexed": false, "internalType": "uint256" },
+          { "name": "creationFee", "type": "uint256", "indexed": false, "internalType": "uint256" }
+        ],
+        "anonymous": false
+      }
+    ]
+    """
 }

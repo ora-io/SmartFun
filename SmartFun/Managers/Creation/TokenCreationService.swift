@@ -10,6 +10,7 @@ import Web3
 import Web3ContractABI
 import BigInt
 import PromiseKit
+import Collections
 
 class SFContractAttrModel {
     var oraToken: String
@@ -519,6 +520,168 @@ extension TokenCreationService {
             s: s,
             v: v
         )
+    }
+    
+    func fetchTransactionNonce() async throws -> EthereumQuantity {
+        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
+            throw NSError(domain: "No wallet address", code: -1)
+        }
+        let addr = try EthereumAddress(hex: walletAddress, eip55: false)
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        let nonce: EthereumQuantity = try await withCheckedThrowingContinuation { continuation in
+            web3.eth.getTransactionCount(address: addr, block: .latest) { response in
+                if let error = response.error {
+                    continuation.resume(throwing: error)
+                } else if let number = response.result {
+                    continuation.resume(returning: number)
+                } else {
+                    continuation.resume(throwing: NSError(domain: "No block number", code: -1))
+                }
+            }
+        }
+        return nonce
+    }
+    
+    func createAIMemeToken(
+        memeName: String,
+        memeTicker: String,
+        prompt: String,
+        memeDescription: String,
+        id: String,
+        isInitialBuy: Bool,
+        initialBuyAmount: BigUInt?,
+        totalAmount: BigUInt,
+        signature: PermitSignature,
+        salt: String,
+        memeTwitter: String? = nil,
+        memeTelegram: String? = nil,
+        memeWebsite: String? = nil,
+        gasFee: Double,
+        nonce: BigUInt
+    ) async throws -> String {
+        // 1. 获取钱包地址
+        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
+            throw NSError(domain: "No wallet address", code: -1)
+        }
+        
+        // 2. 初始化 Web3 客户端
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        
+        // 3. 创建合约实例
+        guard let abiData = SFABIConstants.createAIMemeToken_JSON.data(using: .utf8) else {
+            throw NSError(domain: "Invalid ABI JSON", code: -10)
+        }
+        guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
+            throw NSError(domain: "Invalid contract address", code: -1)
+        }
+        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+        // 4. 构造参数
+        let args = TokenCreationConfig(name: memeName,
+                                       symbol: memeTicker,
+                                       ticker: memeTicker,
+                                       systemPrompt: prompt,
+                                       description: memeDescription,
+                                       ID: id,
+                                       creator: walletAddress,
+                                       isPermit: true,
+                                       permitFee: totalAmount,
+                                       permitDeadline: signature.deadline,
+                                       v: signature.v,
+                                       r: signature.r,
+                                       s: signature.s,
+                                       salt: salt)
+       
+        
+        // 5. 调用合约创建代币
+        let hashData = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<EthereumData, Error>) in
+            guard let fromAddress = try? EthereumAddress(hex: walletAddress, eip55: false) else {
+                continuation.resume(throwing: NSError(domain: "Invalid wallet address", code: -1))
+                return
+            }
+            
+            let value = EthereumQuantity(quantity: totalAmount)
+            let emptyAccessList: OrderedDictionary<EthereumAddress, [EthereumData]> = [:]
+            
+            contract["createAIMemeToken"]!(args).send(
+                nonce: EthereumQuantity(quantity: nonce),
+                gasPrice: EthereumQuantity(quantity: BigUInt(gasFee)),
+                maxFeePerGas: nil,
+                maxPriorityFeePerGas: nil,
+                gasLimit: EthereumQuantity(quantity: BigUInt(gasFee * 2)),
+                from: fromAddress,
+                value: value,
+                accessList: emptyAccessList,
+                transactionType: .legacy
+            ) { result, error in
+                if let error = error {
+                    continuation.resume(throwing: error)
+                } else if let result = result {
+                    continuation.resume(returning: result)
+                } else {
+                    continuation.resume(throwing: NSError(domain: "No tx hash", code: -6))
+                }
+            }
+        }
+        print("Creation completed: \(hashData.hex())")
+        
+        // 6. 解析事件日志
+        let eventName = isInitialBuy ? "NewAIMemeTokenAndBuy" : "NewAIMemeToken"
+        let receipt = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<EthereumTransactionReceiptObject, Error>) in
+            web3.eth.getTransactionReceipt(transactionHash: hashData) { response in
+                if let error = response.error {
+                    continuation.resume(throwing: error)
+                } else if let receipt = response.result {
+                    continuation.resume(returning: receipt!)
+                } else {
+                    continuation.resume(throwing: NSError(domain: "No transaction receipt", code: -3))
+                }
+            }
+        }
+        
+        // 7. 获取代币地址
+        // 强制转换 args 类型
+//        if let decodedArgs = receipt.logs.first?.decodedResult as? [String: Any] {
+//            let tokenAddress = (decodedArgs["addr"] as? String) ?? (decodedArgs["token"] as? String)
+//            guard let finalAddress = tokenAddress else {
+//                throw NSError(domain: "No token address in event", code: -2)
+//            }
+//            print("✅ Token address: \(finalAddress)")
+//            return finalAddress
+//        }
+        
+//        // 9. 上传代币图片
+//        do {
+//            try await uploadTokenImage(coinAddress: finalAddress)
+//        } catch {
+//            print("Failed to upload token image: \(error)")
+//        }
+        
+        // 10. 更新代币元数据
+//        do {
+//            try await updateCoin(
+//                coinAddress: tokenAddress,
+//                twitter: memeTwitter,
+//                telegram: memeTelegram,
+//                website: memeWebsite
+//            )
+//        } catch {
+//            print("Failed to update coin metadata: \(error)")
+//        }
+        
+        return hashData.hex()
+    }
+    
+    private func uploadTokenImage(coinAddress: String) async throws {
+        // TODO: 实现上传代币图片的逻辑
+    }
+    
+    private func updateCoin(
+        coinAddress: String,
+        twitter: String?,
+        telegram: String?,
+        website: String?
+    ) async throws {
+        // TODO: 实现更新代币元数据的逻辑
     }
 }
 

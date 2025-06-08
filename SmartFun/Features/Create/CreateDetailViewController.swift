@@ -23,6 +23,7 @@ class CreateDetailViewController: SFBaseViewController {
     private var ethBalance: Double?
     private var oraBalance: Double?
     private var creationFee: Double?
+    private var gas: Double?
     private var gasFee: Double?
     private var initialBuy: Double = 0
     
@@ -32,6 +33,12 @@ class CreateDetailViewController: SFBaseViewController {
     private var tokenInitCode: String?
     private var tokenInitCodeHash: String?
     private var tokenSalt: String?
+    
+    private var oraTokenData: OraTokenData?
+    
+    private var signPermit: PermitSignature?
+    
+    private var newTokenAddress: String?    // 成功创建后返回的结果
     
     var tokenName: String!
     var tokenTicker: String!
@@ -131,11 +138,15 @@ class CreateDetailViewController: SFBaseViewController {
                 }
 
                 // 5. 提前获取OraTokenData以供后续签名使用
-                let oraData = try? await TokenCreationService.shared.fetchOraTokenData()
+                self.oraTokenData = try? await TokenCreationService.shared.fetchOraTokenData()
+                guard let oraData = self.oraTokenData else {
+                    self.view.makeToast("Failed to get ORA token data.", position: .center)
+                    return
+                }
                 
                 let total = self.initialBuy + gasFee + creationFee
-                let signPermit = try? await TokenCreationService.shared.signPermit(oraTokenData: oraData!, totalPayOraAmount: BigUInt(total))
-                guard let signPermit = signPermit else {
+                self.signPermit = try? await TokenCreationService.shared.signPermit(oraTokenData: oraData, totalPayOraAmount: BigUInt(total))
+                guard let signPermit = self.signPermit else {
                     self.view.makeToast("Failed to sign permit.", position: .center)
                     return
                 }
@@ -335,7 +346,7 @@ class CreateDetailViewController: SFBaseViewController {
     private func create() {
         Task {
             if let hash = self.tokenInitCodeHash {
-                // 5. 从服务器拉取salt
+                // 6. 从服务器拉取salt
                 self.tokenSalt = await TokenCreationService.shared.fetchInitCodeSalt(initCode: hash)
                 if self.tokenSalt == nil {
                     await MainActor.run {
@@ -343,7 +354,30 @@ class CreateDetailViewController: SFBaseViewController {
                     }
                 } else {
                     
-                    // 6. 
+                    // 7. 获取transaction nonce
+                    let nonce = try? await TokenCreationService.shared.fetchTransactionNonce()
+                    if nonce == nil {
+                        await MainActor.run {
+                            self.view.makeToast("Failed to get transaction nonce.", position: .center)
+                        }
+                        return
+                    }
+                    do {
+                        self.newTokenAddress = try await TokenCreationService.shared.createAIMemeToken(memeName: tokenName,
+                                                                                                        memeTicker: tokenTicker,
+                                                                                                        prompt: tokenPrompt,
+                                                                                                        memeDescription: tokenDesc ?? "",
+                                                                                                        id: tokenRandomId,
+                                                                                                        isInitialBuy: false,
+                                                                                                        initialBuyAmount: nil,
+                                                                                                        totalAmount: BigUInt(self.creationFee! + self.initialBuy),
+                                                                                                        signature: self.signPermit!,
+                                                                                                        salt: self.tokenSalt!,
+                                                                                                        gasFee: self.gasFee!,
+                                                                                                        nonce: BigUInt(nonce!))
+                    } catch {
+                        print("error: \(error)")
+                    }
                 }
             }
         }

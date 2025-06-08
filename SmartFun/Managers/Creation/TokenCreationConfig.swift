@@ -1,0 +1,82 @@
+//
+//  TokenCreationConfig.swift
+//  SmartFun
+//
+//  Created by Kevin Wang on 2025-06-08.
+//
+
+import Web3
+import Web3ContractABI
+import Foundation
+import BigInt
+
+struct TokenCreationConfig: ABIEncodable {
+    let name: String
+    let symbol: String
+    let ticker: String
+    let systemPrompt: String
+    let description: String
+    let ID: String
+    let creator: String
+    
+    let isPermit: Bool
+    let permitFee: BigUInt
+    let permitDeadline: BigUInt
+    let v: UInt8
+    let r: Data
+    let s: Data
+    let salt: String
+    
+//    // for initialBuy
+//    let tokenAmountMin: BigUInt?
+//    let collateralAmount: BigUInt?
+    
+    func abiEncode(dynamic: Bool) -> String? {
+        do {
+            let hexString = String(ID.dropFirst(2))
+            let idValue = BigUInt(hexString, radix: 16) ?? BigUInt(0)
+            let creatorAddr = try EthereumAddress(hex: creator, eip55: false)
+            let tokenConfigWrapped: SolidityWrappedValue = .tuple(
+                .string(name),
+                .string(symbol),
+                .string(ticker),
+                .string(systemPrompt),
+                .string(description),
+                .uint(idValue),
+                .address(creatorAddr)
+            )
+            let saltBytes = try? salt.hexToBytes32()
+            
+            let fullArgs = SolidityTuple(
+                .tuple(tokenConfigWrapped),
+                .bool(isPermit),
+                .uint(permitFee),
+                .uint(permitDeadline),
+                .uint(v),
+                .bytes(r),
+                .bytes(s),
+                .bytes(saltBytes!)
+            )
+            
+            let encoded = fullArgs.abiEncode(dynamic: true)
+            return encoded
+            
+        } catch {
+            print("Creation ABI encoding error: \(error)")
+            return nil
+        }
+    }
+}
+
+extension String {
+    func hexToBytes32() throws -> Data {
+        let hex = self.stripHexPrefix()
+//        guard let data = Data(hex: hex), data.count <= 32 else {
+//            throw NSError(domain: "HexTooLong", code: -1)
+//        }
+        let data = Data(hex: hex)
+        var padded = Data(repeating: 0, count: 32)
+        padded.replaceSubrange((32 - data.count)..<32, with: data)
+        return padded
+    }
+}
