@@ -343,10 +343,249 @@ class TokenCreationService {
                 }
             }
     }
+    
 }
 
 struct CreationInitCodeHashModel: Decodable {
     var task_id: String?
     var salt: String?
+}
+
+struct PermitSignature {
+    let deadline: BigUInt
+    let r: Data
+    let s: Data
+    let v: UInt8
+}
+
+struct EIP712Domain: Codable {
+    let name: String
+    let version: String
+    let chainId: String
+    let verifyingContract: String
+}
+
+struct OraTokenData: Codable {
+    let nonce: String
+    let eip712Domain: EIP712Domain
+}
+
+extension TokenCreationService {
+    func fetchOraTokenData() async throws -> OraTokenData {
+        // 1. 初始化 Web3 客户端
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        
+        // 2. 设置合约地址
+        guard let contractAddress = try? EthereumAddress(hex: contractAttr.oraToken, eip55: false) else {
+            throw NSError(domain: "Invalid contract address", code: -1)
+        }
+        
+        // 3. 准备 ABI
+        let abiJSON = """
+            [
+              {
+                "inputs": [],
+                "name": "eip712Domain",
+                "outputs": [
+                  {
+                    "internalType": "bytes1",
+                    "name": "fields",
+                    "type": "bytes1"
+                  },
+                  {
+                    "internalType": "string",
+                    "name": "name",
+                    "type": "string"
+                  },
+                  {
+                    "internalType": "string",
+                    "name": "version",
+                    "type": "string"
+                  },
+                  {
+                    "internalType": "uint256",
+                    "name": "chainId",
+                    "type": "uint256"
+                  },
+                  {
+                    "internalType": "address",
+                    "name": "verifyingContract",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "bytes32",
+                    "name": "salt",
+                    "type": "bytes32"
+                  },
+                  {
+                    "internalType": "uint256[]",
+                    "name": "extensions",
+                    "type": "uint256[]"
+                  }
+                ],
+                "stateMutability": "view",
+                "type": "function"
+              },
+              {
+                "inputs": [
+                  {
+                    "internalType": "address",
+                    "name": "owner",
+                    "type": "address"
+                  }
+                ],
+                "name": "nonces",
+                "outputs": [
+                  {
+                    "internalType": "uint256",
+                    "name": "",
+                    "type": "uint256"
+                  }
+                ],
+                "stateMutability": "view",
+                "type": "function"
+              }
+            ]
+            """
+        
+        guard let abiData = abiJSON.data(using: .utf8) else {
+            throw NSError(domain: "Invalid ABI JSON", code: -2)
+        }
+        
+        // 4. 创建合约对象
+        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+        
+        // 5. 获取钱包地址
+        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
+            throw NSError(domain: "No wallet address", code: -3)
+        }
+        
+        // 6. 调用合约方法
+        return try await withCheckedThrowingContinuation { continuation in
+            // 获取 eip712Domain
+            contract["eip712Domain"]!().call { (result, error) in
+                if let error = error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                
+                guard let result = result,
+                      let name = result["name"] as? String,
+                      let version = result["version"] as? String,
+                      let chainId = result["chainId"] as? BigUInt,
+                      let verifyingContract = result["verifyingContract"] as? EthereumAddress else {
+                    continuation.resume(throwing: NSError(domain: "Invalid eip712Domain result", code: -4))
+                    return
+                }
+                
+                // 获取 nonce
+                contract["nonces"]!(walletAddress).call { (nonceResult, nonceError) in
+                    if let error = nonceError {
+                        continuation.resume(throwing: error)
+                        return
+                    }
+                    
+                    guard let nonceResult = nonceResult,
+                          let nonce = nonceResult[""] as? BigUInt else {
+                        continuation.resume(throwing: NSError(domain: "Invalid nonce result", code: -5))
+                        return
+                    }
+                    
+                    // 构造返回数据
+                    let eip712Domain = EIP712Domain(
+                        name: name,
+                        version: version,
+                        chainId: String(chainId),
+                        verifyingContract: verifyingContract.hex(eip55: false)
+                    )
+                    
+                    let oraTokenData = OraTokenData(
+                        nonce: String(nonce),
+                        eip712Domain: eip712Domain
+                    )
+                    
+                    continuation.resume(returning: oraTokenData)
+                }
+            }
+        }
+    }
+    
+    func signPermit(oraTokenData: OraTokenData, totalPayOraAmount: BigUInt) async throws -> PermitSignature {
+        // 1. 获取当前区块信息
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        let block: EthereumBlockObject = try await withCheckedThrowingContinuation { continuation in
+            web3.eth.blockNumber { response in
+                if let error = response.error {
+                    continuation.resume(throwing: error)
+                } else if let number = response.result {
+                    web3.eth.getBlockByNumber(block: .latest, fullTransactionObjects: false) { blockResponse in
+                        if let error = blockResponse.error {
+                            continuation.resume(throwing: error)
+                        } else if let block = blockResponse.result as? EthereumBlockObject {
+                            continuation.resume(returning: block)
+                        } else {
+                            continuation.resume(throwing: NSError(domain: "No block data", code: -1))
+                        }
+                    }
+                } else {
+                    continuation.resume(throwing: NSError(domain: "No block number", code: -1))
+                }
+            }
+        }
+        
+        // 2. 计算 deadline（当前时间戳 + 1小时）
+        let deadline = try BigUInt(block.timestamp) + BigUInt(3600)
+        
+        // 3. 准备 EIP-712 签名数据
+        let domain = [
+            "name": oraTokenData.eip712Domain.name,
+            "version": oraTokenData.eip712Domain.version,
+            "chainId": oraTokenData.eip712Domain.chainId, //BigUInt(oraTokenData.eip712Domain.chainId) ?? BigUInt(0),
+            "verifyingContract": oraTokenData.eip712Domain.verifyingContract
+        ] as [String: Any]
+        
+        let types = [
+            "Permit": [
+                ["name": "owner", "type": "address"],
+                ["name": "spender", "type": "address"],
+                ["name": "value", "type": "uint256"],
+                ["name": "nonce", "type": "uint256"],
+                ["name": "deadline", "type": "uint256"]
+            ]
+        ] as [String: Any]
+        
+        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
+            throw NSError(domain: "No wallet address", code: -1)
+        }
+        
+        let message = [
+            "owner": walletAddress,
+            "spender": contractAttr.aiMemeFactoryProxy,
+            "value": totalPayOraAmount.description,
+            "nonce": oraTokenData.nonce,
+            "deadline": deadline.description
+        ] as [String: Any]
+        
+        // 4. 使用 Privy SDK 签名
+        let signature = try await PrivyManager.shared.signTypedData(
+            domain: domain,
+            types: types,
+            primaryType: "Permit",
+            message: message
+        )
+        
+        // 5. 解析签名
+        let signatureData = Data(hex: signature)
+        let r = signatureData[0..<32]
+        let s = signatureData[32..<64]
+        let v = signatureData[64]
+        
+        return PermitSignature(
+            deadline: deadline,
+            r: r,
+            s: s,
+            v: v
+        )
+    }
 }
 

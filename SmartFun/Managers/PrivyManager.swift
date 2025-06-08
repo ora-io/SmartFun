@@ -154,4 +154,33 @@ extension PrivyManager {
             return (nil, error)
         }
     }
+
+    func signTypedData(domain: [String: Any], types: [String: Any], primaryType: String, message: [String: Any]) async throws -> String {
+        guard let wallet = privyUser?.embeddedEthereumWallets.first else {
+            throw NSError(domain: "No embedded wallet", code: -1)
+        }
+        
+        // 构造完整的 typedData 对象
+        let typedData: [String: Any] = [
+            "types": types,
+            "primaryType": primaryType,
+            "domain": domain,
+            "message": message
+        ]
+        
+        // 转换为 JSON 字符串
+        guard let jsonData = try? JSONSerialization.data(withJSONObject: typedData),
+              let jsonString = String(data: jsonData, encoding: .utf8) else {
+            throw NSError(domain: "Failed to serialize typed data", code: -2)
+        }
+        
+        // 发送签名请求
+        let signature = try await wallet.provider.request(
+            EthereumRpcRequest(
+                method: "eth_signTypedData_v4",
+                params: [wallet.address, jsonString]
+            )
+        )
+        return signature
+    }
 }

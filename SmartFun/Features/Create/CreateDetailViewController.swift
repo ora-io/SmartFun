@@ -109,7 +109,10 @@ class CreateDetailViewController: SFBaseViewController {
                     }
                 }
 
-                
+                // 5. 提前获取OraTokenData以供后续签名使用
+                let oraData = try? await TokenCreationService.shared.fetchOraTokenData()
+                let signPermit = try? await TokenCreationService.shared.signPermit(oraTokenData: oraData!, totalPayOraAmount: 2)
+                print()
                 
                 // 后续步骤在create()中
                 
@@ -306,11 +309,15 @@ class CreateDetailViewController: SFBaseViewController {
     private func create() {
         Task {
             if let hash = self.tokenInitCodeHash {
+                // 5. 从服务器拉取salt
                 self.tokenSalt = await TokenCreationService.shared.fetchInitCodeSalt(initCode: hash)
                 if self.tokenSalt == nil {
                     await MainActor.run {
                         self.view.makeToast("Failed to get salt.", position: .center)
                     }
+                } else {
+                    
+                    // 6. 
                 }
             }
         }
