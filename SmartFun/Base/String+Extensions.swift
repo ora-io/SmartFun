@@ -7,6 +7,7 @@
 
 import Foundation
 import BigInt
+import CryptoSwift
 
 extension String {
     func stripHexPrefix() -> String {
@@ -44,6 +45,12 @@ extension String {
     func leftPadded(to length: Int) -> String {
         let padding = String(repeating: "0", count: max(0, length - self.count))
         return padding + self
+    }
+    
+    func keccak256Hex() -> String {
+        let data = Data(hex: self.stripHexPrefix())
+        let hash = data.keccak256()
+        return "0x" + hash.toHexString()
     }
 }
 

@@ -19,6 +19,7 @@ enum API {
     case getSignContent(address: String)
     case postJWT(address: String, message: String, signature: String)
     case getKLine(address: String, chainId: Int=8453)
+    case postGetSalt(chainId: Int = 8453, initCodeHash: String)
     
     var path: String {
         switch self {
@@ -44,6 +45,9 @@ enum API {
             
         case .getKLine(let addr, _):
             return "/trade/kline/\(addr)"
+            
+        case .postGetSalt(let chainId, _):
+            return "/create2/get_salt?chain_id=\(chainId)"
         }
     }
     
@@ -54,7 +58,7 @@ enum API {
                 .getSignContent,
                 .getKLine
             : return .get
-        case .postJWT:
+        case .postJWT, .postGetSalt:
             return .post
         }
     }
@@ -85,6 +89,9 @@ enum API {
             
         case .getKLine(let address, let chainId):
             return ["address": address, "interval_name": "1d","chain_id": chainId]
+            
+        case .postGetSalt(_, let codeHash):
+            return ["init_code_hash": codeHash]
         }
     }
     

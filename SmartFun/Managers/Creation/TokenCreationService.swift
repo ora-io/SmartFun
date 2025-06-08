@@ -325,4 +325,29 @@ class TokenCreationService {
             }
         }
     }
+    
+    /// 从后端接口中获取salt
+    func fetchInitCodeSalt(chain: TokenChain = .base, initCode: String) async -> String? {
+        return await withCheckedContinuation { continuation in
+                NetworkManager.shared.request(
+                    .postGetSalt(chainId: TokenChain.base.rawValue, initCodeHash: initCode),
+                    type: ResponseObj<CreationInitCodeHashModel>.self
+                ) { result in
+                    switch result {
+                    case .success(let response):
+                        print()
+                        continuation.resume(returning: nil)
+                    case .failure(let error):
+                        print("Error fetching salt: \(error)")
+                        continuation.resume(returning: nil)
+                    }
+                }
+            }
+    }
 }
+
+struct CreationInitCodeHashModel: Decodable {
+    var task_id: String?
+    var salt: String?
+}
+

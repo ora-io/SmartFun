@@ -29,18 +29,23 @@ class CreateDetailViewController: SFBaseViewController {
     private var tokenPrompt: String!
     
     private var tokenInitCode: String?
+    private var tokenInitCodeHash: String?
+    private var tokenSalt: String?
     
     var tokenName: String!
     var tokenTicker: String!
     var tokenDesc: String?
     
-    private var confirmBtn: UIButton = {
+    private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .label
         btn.setTitleColor(.systemBackground, for: .normal)
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 10.0
         btn.isSkeletonable = true
+        btn.addAction(UIAction { _ in
+            self.create()
+        }, for: .touchUpInside)
         return btn
     }()
     
@@ -94,6 +99,9 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                           desc: self.tokenDesc ?? "",
                                                                                           id: self.tokenRandomId,
                                                                                           creator: wallAddr)
+                self.tokenInitCodeHash = self.tokenInitCode?.keccak256Hex()
+                
+                // 后续步骤在create()中
                 
                 await MainActor.run {
                     self.bLoading = false
@@ -282,6 +290,20 @@ class CreateDetailViewController: SFBaseViewController {
             sheet.prefersGrabberVisible = true
         }
         self.present(vc, animated: true)
+    }
+    
+    // MARK: -
+    private func create() {
+        Task {
+            if let hash = self.tokenInitCodeHash {
+                self.tokenSalt = await TokenCreationService.shared.fetchInitCodeSalt(initCode: hash)
+                if self.tokenSalt == nil {
+                    await MainActor.run {
+                        self.view.makeToast("Failed to get salt.", position: .center)
+                    }
+                }
+            }
+        }
     }
 }
 

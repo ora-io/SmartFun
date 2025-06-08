@@ -29,13 +29,19 @@ class NetworkManager {
             headers.add(name: "Authorization", value: "Bearer \(token)")
         }
         
-        AF.request(api.url, method: api.method, parameters: api.parameters, encoding: encoding, headers: headers)
+        var urlStr = api.url
+        if case .postGetSalt = api {
+#if DEBUG
+            urlStr = "https://test.washai.co\(api.path)"
+#endif
+        }
+        AF.request(urlStr, method: api.method, parameters: api.parameters, encoding: encoding, headers: headers)
             .validate()
             .responseData { rawResponse in
                 if let data = rawResponse.data,
                    let jsonString = String(data: data, encoding: .utf8) {
                     #if DEBUG
-                    print("request url: \(api.url)")
+                    print("request url: \(urlStr)")
                     print("📦 Raw JSON:\n\(jsonString)")
                     #endif
                 }
