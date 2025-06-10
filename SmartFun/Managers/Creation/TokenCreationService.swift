@@ -566,10 +566,18 @@ extension TokenCreationService {
             throw NSError(domain: "No wallet address", code: -1)
         }
 
-        // 2. 获取钱包实例
+        // 2. 获取钱包实例 & 切换privy的chainid
         guard let wallet = PrivyManager.shared.privyUser.embeddedEthereumWallets.first else {
             throw NSError(domain: "No embedded wallet", code: -1)
         }
+#if DEBUG
+        let chainId = 84532
+        let rpc = "https://base-sepolia-rpc.publicnode.com/"
+        #else
+        let chainId = TokenChain.base
+        let rpc = "https://mainnet.base.org"
+#endif
+        await wallet.provider.switchChain(chainId: chainId, rpcUrl: rpc)
 
         // 3. 准备合约调用数据
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
@@ -580,8 +588,6 @@ extension TokenCreationService {
         guard let abiData = SFABIConstants.createAIMemeToken_JSON.data(using: .utf8) else {
             throw NSError(domain: "Invalid ABI JSON", code: -10)
         }
-
-        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
 
         // 4. 构造合约调用参数
         let args = TokenCreationConfig(
@@ -600,13 +606,9 @@ extension TokenCreationService {
             s: signature.s,
             salt: salt
         )
-
-        // 5. 获取合约调用数据
+        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
         let data = contract["createAIMemeToken"]!(args).encodeABI()
-        print("Contract data: \(data?.hex() ?? "nil")") // 添加日志
         
-
-        // 6. 构造交易参数
         // 先检查当前网络
         let currentChainId = try await wallet.provider.request(
             EthereumRpcRequest(
@@ -614,34 +616,10 @@ extension TokenCreationService {
                 params: []
             )
         )
-        print("Current chainId: \(currentChainId)")
+        print("Parpare to create meme token, current chainId: \(currentChainId)")
         
-        // 确保在 Base Sepolia 网络上
-        if currentChainId != "0x14A34" {
-            // 切换到 Base Sepolia
-            try await wallet.provider.switchChain(
-                chainId: 84532,
-                rpcUrl: "https://base-sepolia-rpc.publicnode.com/"
-            )
-            
-            // 等待网络切换完成
-            var retryCount = 0
-            while retryCount < 5 {
-                let newChainId = try await wallet.provider.request(
-                    EthereumRpcRequest(
-                        method: "eth_chainId",
-                        params: []
-                    )
-                )
-                if newChainId == "0x14A34" {
-                    print("Successfully switched to Base Sepolia")
-                    break
-                }
-                try await Task.sleep(nanoseconds: 1_000_000_000) // 等待1秒
-                retryCount += 1
-            }
-        }
-        
+
+        // 5. 构造交易参数
         let tx = try JSONEncoder().encode([
             "to": contractAttr.aiMemeFactoryProxy,
             "value": "0x0", // 设置为 0 Wei
@@ -659,16 +637,13 @@ extension TokenCreationService {
             throw NSError(domain: "Failed to encode transaction", code: -1)
         }
         
-        print("Transaction parameters: \(txString)")
-        
-        // 7. 先签名交易
+        // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(
             EthereumRpcRequest(
                 method: "eth_signTransaction",
                 params: [txString]
             )
         )
-        
         print("Transaction signed: \(signedTx)")
         
         // 8. 发送签名后的交易
@@ -682,145 +657,6 @@ extension TokenCreationService {
         print("Transaction sent with hash: \(transactionHash)")
         return transactionHash
     }
-    
-    func createAIMemeTokenWithPrivy2(
-        memeName: String,
-        memeTicker: String,
-        prompt: String,
-        memeDescription: String,
-        id: String,
-        isInitialBuy: Bool,
-        initialBuyAmount: BigUInt?,
-        totalAmount: BigUInt,
-        signature: PermitSignature,
-        salt: String,
-        memeTwitter: String? = nil,
-        memeTelegram: String? = nil,
-        memeWebsite: String? = nil,
-        gasFee: Double,
-        nonce: BigUInt
-    ) async throws -> String {
-        // 1. 获取钱包地址
-        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
-            throw NSError(domain: "No wallet address", code: -1)
-        }
-
-        // 2. 获取钱包实例
-        guard let wallet = PrivyManager.shared.privyUser.embeddedEthereumWallets.first else {
-            throw NSError(domain: "No embedded wallet", code: -1)
-        }
-
-        // 3. 准备合约调用数据
-        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
-        guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
-            throw NSError(domain: "Invalid contract address", code: -1)
-        }
-
-        guard let abiData = SFABIConstants.createAIMemeToken_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
-        }
-
-        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-
-        // 4. 构造合约调用参数
-        let args = TokenCreationConfig(
-            name: memeName,
-            symbol: memeTicker,
-            ticker: memeTicker,
-            systemPrompt: prompt,
-            description: memeDescription,
-            ID: id,
-            creator: walletAddress,
-            isPermit: true,
-            permitFee: totalAmount,
-            permitDeadline: signature.deadline,
-            v: signature.v,
-            r: signature.r,
-            s: signature.s,
-            salt: salt
-        )
-
-        // 5. 获取合约调用数据
-        let data = contract["createAIMemeToken"]!(args).encodeABI()
-        print("Contract data: \(data?.hex() ?? "nil")") // 添加日志
-
-        // 6. 构造交易参数
-        // 先检查当前网络
-        let currentChainId = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_chainId",
-                params: []
-            )
-        )
-        print("Current chainId: \(currentChainId)")
-        
-        // 确保在 Base Sepolia 网络上
-        if currentChainId != "0x14A34" {
-            // 切换到 Base Sepolia
-            try await wallet.provider.switchChain(
-                chainId: 84532,
-                rpcUrl: "https://base-sepolia-rpc.publicnode.com/"
-            )
-            
-            // 等待网络切换完成
-            var retryCount = 0
-            while retryCount < 5 {
-                let newChainId = try await wallet.provider.request(
-                    EthereumRpcRequest(
-                        method: "eth_chainId",
-                        params: []
-                    )
-                )
-                if newChainId == "0x14A34" {
-                    print("Successfully switched to Base Sepolia")
-                    break
-                }
-                try await Task.sleep(nanoseconds: 1_000_000_000) // 等待1秒
-                retryCount += 1
-            }
-        }
-        
-        let tx = try JSONEncoder().encode([
-            "to": contractAttr.aiMemeFactoryProxy,
-            "value": "0x0", // 设置为 0 Wei
-            "chainId": "0x14A34", // Base Sepolia
-            "from": walletAddress,
-            "data": data?.hex() ?? "", // 直接使用 EthereumData 的 hex() 方法，它应该已包含 MethodID
-//            "nonce": "0x" + String(nonce, radix: 16), // 使用传入的 nonce 参数
-//            "gas": "0x" + String(BigUInt(5000000), radix: 16), // 设置一个较高的 gas limit
-//            "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16), // 3 Gwei
-//            "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16), // 1.5 Gwei
-//            "type": "0x2" // EIP-1559 交易类型
-        ])
-        
-        guard let txString = String(data: tx, encoding: .utf8) else {
-            throw NSError(domain: "Failed to encode transaction", code: -1)
-        }
-        
-        print("Transaction parameters: \(txString)")
-        
-        // 7. 先签名交易
-//        let signedTx = try await wallet.provider.request(
-//            EthereumRpcRequest(
-//                method: "eth_signTransaction",
-//                params: [txString]
-//            )
-//        )
-//        
-//        print("Transaction signed: \(signedTx)")
-        
-        // 8. 发送签名后的交易
-        let transactionHash = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_sendTransaction",
-                params: [txString]
-            )
-        )
-        
-        print("Transaction sent with hash: \(transactionHash)")
-        return transactionHash
-    }
-
 
 }
 

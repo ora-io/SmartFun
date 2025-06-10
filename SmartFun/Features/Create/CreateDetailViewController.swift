@@ -144,19 +144,6 @@ class CreateDetailViewController: SFBaseViewController {
                     return
                 }
                 
-                // 6.
-                
-                
-                   
-                var currentChainId = await PrivyManager.shared.privyUser.embeddedEthereumWallets[0].chainType
-#if DEBUG
-                await PrivyManager.shared.privyUser.embeddedEthereumWallets[0].provider.switchChain(chainId: 84532, rpcUrl: "https://sepolia.base.org")
-#endif          
-                
-//                   if currentChainId != 8453 {
-//                       await wallet.provider.switchChain(chainId: 8453, rpcUrl: "https://mainnet.base.org")
-//                }
-                
                 // 7. sign permit
                 let total = self.initialBuy + gasFee + creationFee
                 self.signPermit = try? await TokenCreationService.shared.signPermit(oraTokenData: oraData, totalPayOraAmount: BigUInt(total))
@@ -360,6 +347,9 @@ class CreateDetailViewController: SFBaseViewController {
     private func create() {
         Task {
             if let hash = self.tokenInitCodeHash {
+                
+                self.confirmBtn.isEnabled = false
+                
                 // 6. 从服务器拉取salt
                 self.tokenSalt = await TokenCreationService.shared.fetchInitCodeSalt(initCode: hash)
                 if self.tokenSalt == nil {
@@ -376,9 +366,9 @@ class CreateDetailViewController: SFBaseViewController {
                         }
                         return
                     }
+                    
                     do {
-                        print("nonce: \(nonce!)")
-                        self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPrivy2(memeName: tokenName,
+                        self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPrivy(memeName: tokenName,
                                                                                                         memeTicker: tokenTicker,
                                                                                                         prompt: tokenPrompt,
                                                                                                         memeDescription: tokenDesc ?? "",
@@ -391,9 +381,10 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                                         gasFee: self.gasFee!,
                                                                                                         nonce: BigUInt(nonce!))
                     } catch {
-                        print("error: \(error)")
+                        print("Failed to create meme token, error: \(error)")
                     }
                 }
+                self.confirmBtn.isEnabled = true
             }
         }
     }
