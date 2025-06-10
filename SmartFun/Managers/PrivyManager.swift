@@ -183,4 +183,22 @@ extension PrivyManager {
         )
         return signature
     }
+
+    func switchToBaseSepolia() async throws {
+        let wallet = privyUser.embeddedEthereumWallets[0]
+        try await wallet.provider.switchChain(chainId: 84532, rpcUrl: "https://base-sepolia-rpc.publicnode.com/")
+        
+        // 等待网络切换完成
+        var retryCount = 0
+        while retryCount < 5 {
+            let currentChainId = await wallet.provider.chainId
+            if currentChainId == 84532 {
+                print("Successfully switched to Base Sepolia")
+                return
+            }
+            try await Task.sleep(nanoseconds: 1_000_000_000) // 等待1秒
+            retryCount += 1
+        }
+        throw NSError(domain: "Failed to switch network", code: -1)
+    }
 }
