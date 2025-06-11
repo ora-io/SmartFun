@@ -572,9 +572,11 @@ extension TokenCreationService {
         }
 #if DEBUG
         let chainId = 84532
+        let chainIdHex = "0x14A34"
         let rpc = "https://base-sepolia-rpc.publicnode.com/"
         #else
         let chainId = TokenChain.base
+        let chainIdHex = "0x2105"
         let rpc = "https://mainnet.base.org"
 #endif
         await wallet.provider.switchChain(chainId: chainId, rpcUrl: rpc)
@@ -623,7 +625,7 @@ extension TokenCreationService {
         let tx = try JSONEncoder().encode([
             "to": contractAttr.aiMemeFactoryProxy,
             "value": "0x0", // 设置为 0 Wei
-            "chainId": "0x14A34", // Base Sepolia
+            "chainId": chainIdHex, // Base Sepolia
             "from": walletAddress,
             "data": data?.hex() ?? "", // 直接使用 EthereumData 的 hex() 方法，它应该已包含 MethodID
             "nonce": "0x" + String(nonce, radix: 16), // 使用传入的 nonce 参数
@@ -636,15 +638,16 @@ extension TokenCreationService {
         guard let txString = String(data: tx, encoding: .utf8) else {
             throw NSError(domain: "Failed to encode transaction", code: -1)
         }
+        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
         
         // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(
             EthereumRpcRequest(
                 method: "eth_signTransaction",
-                params: [txString]
+                params: [trimmedTx ]
             )
         )
-        print("Transaction signed: \(signedTx)")
+//        print("Transaction signed: \(signedTx)")
         
         // 8. 发送签名后的交易
         let transactionHash = try await wallet.provider.request(

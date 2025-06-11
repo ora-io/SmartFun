@@ -48,7 +48,7 @@ struct TokenCreationConfig: ABIEncodable {
             let saltBytes = try? salt.hexToBytes32()
             
             let fullArgs = SolidityTuple(
-                .tuple(tokenConfigWrapped),
+                tokenConfigWrapped,
                 .bool(isPermit),
                 .uint(permitFee),
                 .uint(permitDeadline),
@@ -58,7 +58,7 @@ struct TokenCreationConfig: ABIEncodable {
                 .bytes(saltBytes!)
             )
             
-            let encoded = fullArgs.abiEncode(dynamic: true)
+            let encoded = fullArgs.abiEncode(dynamic: false)
             return encoded
             
         } catch {
