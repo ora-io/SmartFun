@@ -23,7 +23,7 @@ class CreateDetailViewController: SFBaseViewController {
     private var ethBalance: Double?
     private var oraBalance: Double?
     private var creationFee: Double?
-    private var gas: Double?
+    private var gas: BigUInt?
     private var gasFee: Double?
     private var initialBuy: Double = 0
     
@@ -91,19 +91,25 @@ class CreateDetailViewController: SFBaseViewController {
                 }
                 
                 // 2. 计算gas fee
-                let gas = try? await TokenCreationService.shared.estimateGas()
-                guard let gas = gas else {
-                    await MainActor.run {
-                        self.view.makeToast("Failed to get estimated gas.")
+                do {
+                    self.gas = try await TokenCreationService.shared.estimateGas()
+                    guard let gas = self.gas else {
+                        throw NSError(domain: "TokenCreationError", code: 1003, userInfo: [NSLocalizedDescriptionKey: "estimated gas is nil"])
                     }
-                    return
+                } catch {
+                    await MainActor.run {
+                        self.handleRequestError(error, prefix: "Failed to estimate gas:")
+                    }
                 }
-                self.gasFee = try? await TokenCreationService.shared.calculateTotalGasFee(gasLimit: gas)
-                guard let gasFee = self.gasFee else {
-                    await MainActor.run {
-                        self.view.makeToast("Failed to get gas fee.")
+                do {
+                    self.gasFee = try await TokenCreationService.shared.calculateTotalGasFee(gasLimit: self.gas!)
+                    guard let gasFee = self.gasFee else {
+                        throw NSError(domain: "TokenCreationError", code: 1004, userInfo: [NSLocalizedDescriptionKey: "gas fee is nil"])
                     }
-                    return
+                } catch {
+                    await MainActor.run {
+                        self.handleRequestError(error, prefix: "Failed to calculate gas fee:")
+                    }
                 }
                 
                 let prices = await TokenAssetService.shared.fetchDexScreenerPrices(for: [TokenAttr.ora.address(for: .base), "0x4200000000000000000000000000000000000006"])
@@ -129,26 +135,39 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                           creator: wallAddr)
                 if let code = self.tokenInitCode {
                     self.tokenInitCodeHash = "0x" + code.hexToBytes().sha3(.keccak256).toHexString()
-                    print("init_code_hash = \(self.tokenInitCodeHash)")
                 } else {
                     await MainActor.run {
-                        self.view.makeToast("Failed to get init code.", position: .center)
+                        self.handleRequestError(nil, prefix: "Failed to get init code.")
                     }
                     return
                 }
 
                 // 5. 提前获取OraTokenData以供后续签名使用
-                self.oraTokenData = try? await TokenCreationService.shared.fetchOraTokenData()
-                guard let oraData = self.oraTokenData else {
-                    self.view.makeToast("Failed to get ORA token data.", position: .center)
+                do {
+                    self.oraTokenData = try await TokenCreationService.shared.fetchOraTokenData()
+                    guard let oraData = self.oraTokenData else {
+                        throw NSError(domain: "TokenCreationError", code: 1001, userInfo: [NSLocalizedDescriptionKey: "data is nil"])
+                    }
+                } catch {
+                    print("Failed to get ora data: \(error)")
+                    await MainActor.run {
+                        self.handleRequestError(error, prefix: "Failed to get ora data:")
+                    }
                     return
                 }
                 
                 // 7. sign permit
-                let total = self.initialBuy + gasFee + creationFee
-                self.signPermit = try? await TokenCreationService.shared.signPermit(oraTokenData: oraData, totalPayOraAmount: BigUInt(total))
-                guard let signPermit = self.signPermit else {
-                    self.view.makeToast("Failed to sign permit.", position: .center)
+                let total = self.initialBuy + self.gasFee! + creationFee
+                do {
+                    self.signPermit = try await TokenCreationService.shared.signPermit(oraTokenData: self.oraTokenData!, totalPayOraAmount: BigUInt(total))
+                    guard let signPermit = self.signPermit else {
+                        throw NSError(domain: "TokenCreationError", code: 1002, userInfo: [NSLocalizedDescriptionKey: "permit is nil"])
+                    }
+                } catch {
+                    print("Failed to sign permit: \(error)")
+                    await MainActor.run {
+                        self.handleRequestError(error, prefix: "Failed to sign permit:")
+                    }
                     return
                 }
                 
@@ -368,6 +387,7 @@ class CreateDetailViewController: SFBaseViewController {
                     }
                     
                     do {
+                        let creationFeeWei = BigUInt(self.creationFee! * pow(10.0, 18))
                         self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPrivy(memeName: tokenName,
                                                                                                         memeTicker: tokenTicker,
                                                                                                         prompt: tokenPrompt,
@@ -375,7 +395,7 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                                         id: tokenRandomId,
                                                                                                         isInitialBuy: false,
                                                                                                         initialBuyAmount: nil,
-                                                                                                        totalAmount: BigUInt(self.creationFee! + self.initialBuy),
+                                                                                                        totalAmount: BigUInt(creationFeeWei),
                                                                                                         signature: self.signPermit!,
                                                                                                         salt: self.tokenSalt!,
                                                                                                         gasFee: self.gasFee!,
@@ -386,6 +406,16 @@ class CreateDetailViewController: SFBaseViewController {
                 }
                 self.confirmBtn.isEnabled = true
             }
+        }
+    }
+    
+    private func handleRequestError(_ error: Error?, prefix: String) {
+        self.bLoading = false
+        self.hideLoading()
+        if error != nil {
+            self.view.makeToast("\(prefix): \(error!)", position: .center)
+        } else {
+            self.view.makeToast("\(prefix)", position: .center)
         }
     }
 }
