@@ -388,7 +388,7 @@ class CreateDetailViewController: SFBaseViewController {
                     }
                     
                     do {
-                        let creationFeeWei = BigUInt(self.creationFee! * pow(10.0, 18))
+                        let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
                         self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPrivy(memeName: tokenName,
                                                                                                         memeTicker: tokenTicker,
                                                                                                         prompt: tokenPrompt,
