@@ -638,7 +638,8 @@ extension TokenCreationService {
         guard let txString = String(data: tx, encoding: .utf8) else {
             throw NSError(domain: "Failed to encode transaction", code: -1)
         }
-        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
+//        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
+        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
         
         // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(

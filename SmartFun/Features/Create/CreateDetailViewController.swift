@@ -158,8 +158,9 @@ class CreateDetailViewController: SFBaseViewController {
                 
                 // 7. sign permit
                 let total = self.initialBuy + self.gasFee! + creationFee
+                let totalWei = BigUInt(total * pow(10.0, 18))
                 do {
-                    self.signPermit = try await TokenCreationService.shared.signPermit(oraTokenData: self.oraTokenData!, totalPayOraAmount: BigUInt(total))
+                    self.signPermit = try await TokenCreationService.shared.signPermit(oraTokenData: self.oraTokenData!, totalPayOraAmount: BigUInt(totalWei))
                     guard let signPermit = self.signPermit else {
                         throw NSError(domain: "TokenCreationError", code: 1002, userInfo: [NSLocalizedDescriptionKey: "permit is nil"])
                     }
