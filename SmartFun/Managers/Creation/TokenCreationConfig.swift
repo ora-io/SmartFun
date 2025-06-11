@@ -45,7 +45,7 @@ struct TokenCreationConfig: ABIEncodable {
                 .uint(idValue),
                 .address(creatorAddr)
             )
-            let saltBytes = try? salt.hexToBytes32()
+            let saltBytes = try salt.hexToBytes32()
             
             let fullArgs = SolidityTuple(
                 tokenConfigWrapped,
@@ -53,12 +53,12 @@ struct TokenCreationConfig: ABIEncodable {
                 .uint(permitFee),
                 .uint(permitDeadline),
                 .uint(v),
-                .bytes(r),
-                .bytes(s),
-                .bytes(saltBytes!)
+                .fixedBytes(r),
+                .fixedBytes(s),
+                .fixedBytes(saltBytes)
             )
             
-            let encoded = fullArgs.abiEncode(dynamic: false)
+            let encoded = fullArgs.abiEncode(dynamic: true)
             return encoded
             
         } catch {
@@ -68,13 +68,25 @@ struct TokenCreationConfig: ABIEncodable {
     }
 }
 
+//extension String {
+//    func hexToBytes32() throws -> Data {
+//        let hex = self.stripHexPrefix()
+////        guard let data = Data(hex: hex), data.count <= 32 else {
+////            throw NSError(domain: "HexTooLong", code: -1)
+////        }
+//        let data = Data(hex: hex)
+//        var padded = Data(repeating: 0, count: 32)
+//        padded.replaceSubrange((32 - data.count)..<32, with: data)
+//        return padded
+//    }
+//}
+
 extension String {
     func hexToBytes32() throws -> Data {
-        let hex = self.stripHexPrefix()
-//        guard let data = Data(hex: hex), data.count <= 32 else {
-//            throw NSError(domain: "HexTooLong", code: -1)
-//        }
-        let data = Data(hex: hex)
+        let hexOnly = self.components(separatedBy: "=>").first!.stripHexPrefix().trimmingCharacters(in: .whitespaces)
+        
+        let data = Data(hex: hexOnly)
+
         var padded = Data(repeating: 0, count: 32)
         padded.replaceSubrange((32 - data.count)..<32, with: data)
         return padded

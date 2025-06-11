@@ -510,7 +510,7 @@ extension TokenCreationService {
         )
         
         // 5. 解析签名
-        let signatureData = Data(hex: signature)
+        let signatureData = Data(hex: signature.stripHexPrefix())
         let r = signatureData[0..<32]
         let s = signatureData[32..<64]
         let v = signatureData[64]
@@ -558,7 +558,7 @@ extension TokenCreationService {
         memeTwitter: String? = nil,
         memeTelegram: String? = nil,
         memeWebsite: String? = nil,
-        gasFee: Double,
+//        gasFee: Double,
         nonce: BigUInt
     ) async throws -> String {
         // 1. 获取钱包地址
@@ -638,8 +638,8 @@ extension TokenCreationService {
         guard let txString = String(data: tx, encoding: .utf8) else {
             throw NSError(domain: "Failed to encode transaction", code: -1)
         }
-//        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
-        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
+        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
+//        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
         
         // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(

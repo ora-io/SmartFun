@@ -93,7 +93,7 @@ class CreateDetailViewController: SFBaseViewController {
                 // 2. 计算gas fee
                 do {
                     self.gas = try await TokenCreationService.shared.estimateGas()
-                    guard let gas = self.gas else {
+                    guard let _ = self.gas else {
                         throw NSError(domain: "TokenCreationError", code: 1003, userInfo: [NSLocalizedDescriptionKey: "estimated gas is nil"])
                     }
                 } catch {
@@ -103,7 +103,7 @@ class CreateDetailViewController: SFBaseViewController {
                 }
                 do {
                     self.gasFee = try await TokenCreationService.shared.calculateTotalGasFee(gasLimit: self.gas!)
-                    guard let gasFee = self.gasFee else {
+                    guard let _ = self.gasFee else {
                         throw NSError(domain: "TokenCreationError", code: 1004, userInfo: [NSLocalizedDescriptionKey: "gas fee is nil"])
                     }
                 } catch {
@@ -161,7 +161,7 @@ class CreateDetailViewController: SFBaseViewController {
                 let totalWei = BigUInt(total * pow(10.0, 18))
                 do {
                     self.signPermit = try await TokenCreationService.shared.signPermit(oraTokenData: self.oraTokenData!, totalPayOraAmount: BigUInt(totalWei))
-                    guard let signPermit = self.signPermit else {
+                    guard let _ = self.signPermit else {
                         throw NSError(domain: "TokenCreationError", code: 1002, userInfo: [NSLocalizedDescriptionKey: "permit is nil"])
                     }
                 } catch {
@@ -399,7 +399,7 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                                         totalAmount: BigUInt(creationFeeWei),
                                                                                                         signature: self.signPermit!,
                                                                                                         salt: self.tokenSalt!,
-                                                                                                        gasFee: self.gasFee!,
+//                                                                                                        gasFee: self.gasFee!,
                                                                                                         nonce: BigUInt(nonce!))
                     } catch {
                         print("Failed to create meme token, error: \(error)")
