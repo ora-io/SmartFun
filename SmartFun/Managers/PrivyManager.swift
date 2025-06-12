@@ -155,50 +155,50 @@ extension PrivyManager {
         }
     }
 
-    func signTypedData(domain: [String: Any], types: [String: Any], primaryType: String, message: [String: Any]) async throws -> String {
-        guard let wallet = privyUser?.embeddedEthereumWallets.first else {
-            throw NSError(domain: "No embedded wallet", code: -1)
-        }
-        
-        // 构造完整的 typedData 对象
-        let typedData: [String: Any] = [
-            "types": types,
-            "primaryType": primaryType,
-            "domain": domain,
-            "message": message
-        ]
-        
-        // 转换为 JSON 字符串
-        guard let jsonData = try? JSONSerialization.data(withJSONObject: typedData),
-              let jsonString = String(data: jsonData, encoding: .utf8) else {
-            throw NSError(domain: "Failed to serialize typed data", code: -2)
-        }
-        
-        // 发送签名请求
-        let signature = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_signTypedData_v4",
-                params: [wallet.address, jsonString]
-            )
-        )
-        return signature
-    }
-
-    func switchToBaseSepolia() async throws {
-        let wallet = privyUser.embeddedEthereumWallets[0]
-        try await wallet.provider.switchChain(chainId: 84532, rpcUrl: "https://base-sepolia-rpc.publicnode.com/")
-        
-        // 等待网络切换完成
-        var retryCount = 0
-        while retryCount < 5 {
-            let currentChainId = await wallet.provider.chainId
-            if currentChainId == 84532 {
-                print("Successfully switched to Base Sepolia")
-                return
-            }
-            try await Task.sleep(nanoseconds: 1_000_000_000) // 等待1秒
-            retryCount += 1
-        }
-        throw NSError(domain: "Failed to switch network", code: -1)
-    }
+//    func signTypedData(domain: [String: Any], types: [String: Any], primaryType: String, message: [String: Any]) async throws -> String {
+//        guard let wallet = privyUser?.embeddedEthereumWallets.first else {
+//            throw NSError(domain: "No embedded wallet", code: -1)
+//        }
+//        
+//        // 构造完整的 typedData 对象
+//        let typedData: [String: Any] = [
+//            "types": types,
+//            "primaryType": primaryType,
+//            "domain": domain,
+//            "message": message
+//        ]
+//        
+//        // 转换为 JSON 字符串
+//        guard let jsonData = try? JSONSerialization.data(withJSONObject: typedData),
+//              let jsonString = String(data: jsonData, encoding: .utf8) else {
+//            throw NSError(domain: "Failed to serialize typed data", code: -2)
+//        }
+//        
+//        // 发送签名请求
+//        let signature = try await wallet.provider.request(
+//            EthereumRpcRequest(
+//                method: "eth_signTypedData_v4",
+//                params: [wallet.address, jsonString]
+//            )
+//        )
+//        return signature
+//    }
+    
+//    func switchToBaseSepolia() async throws {
+//        let wallet = privyUser.embeddedEthereumWallets[0]
+//        try await wallet.provider.switchChain(chainId: 84532, rpcUrl: "https://base-sepolia-rpc.publicnode.com/")
+//        
+//        // 等待网络切换完成
+//        var retryCount = 0
+//        while retryCount < 5 {
+//            let currentChainId = await wallet.provider.chainId
+//            if currentChainId == 84532 {
+//                print("Successfully switched to Base Sepolia")
+//                return
+//            }
+//            try await Task.sleep(nanoseconds: 1_000_000_000) // 等待1秒
+//            retryCount += 1
+//        }
+//        throw NSError(domain: "Failed to switch network", code: -1)
+//    }
 }

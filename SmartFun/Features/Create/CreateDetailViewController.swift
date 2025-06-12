@@ -44,6 +44,8 @@ class CreateDetailViewController: SFBaseViewController {
     var tokenTicker: String!
     var tokenDesc: String?
     
+    let useApprove = true
+    
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .label
@@ -145,7 +147,7 @@ class CreateDetailViewController: SFBaseViewController {
                 // 5. 提前获取OraTokenData以供后续签名使用
                 do {
                     self.oraTokenData = try await TokenCreationService.shared.fetchOraTokenData()
-                    guard let oraData = self.oraTokenData else {
+                    guard let _ = self.oraTokenData else {
                         throw NSError(domain: "TokenCreationError", code: 1001, userInfo: [NSLocalizedDescriptionKey: "data is nil"])
                     }
                 } catch {
@@ -156,22 +158,29 @@ class CreateDetailViewController: SFBaseViewController {
                     return
                 }
                 
-                // 7. sign permit
-                let total = self.initialBuy + self.gasFee! + creationFee
-                let totalWei = BigUInt(total * pow(10.0, 18))
-                do {
-                    self.signPermit = try await TokenCreationService.shared.signPermit(oraTokenData: self.oraTokenData!, totalPayOraAmount: BigUInt(totalWei))
-                    guard let _ = self.signPermit else {
-                        throw NSError(domain: "TokenCreationError", code: 1002, userInfo: [NSLocalizedDescriptionKey: "permit is nil"])
-                    }
-                } catch {
-                    print("Failed to sign permit: \(error)")
-                    await MainActor.run {
-                        self.handleRequestError(error, prefix: "Failed to sign permit:")
-                    }
-                    return
-                }
+                // 7. Sign permit or Approve
                 
+                if self.useApprove {
+                    let hash = try await TokenCreationService.shared.approve()
+                    
+                } else {
+                    let total = self.initialBuy + self.gasFee! //+ creationFee
+                    let totalWei = BigUInt(total * pow(10.0, 18))
+                    
+                    do {
+                        self.signPermit = try await TokenCreationService.shared.signPermit(oraTokenData: self.oraTokenData!, totalPayOraAmount: BigUInt(totalWei))
+                        guard let _ = self.signPermit else {
+                            throw NSError(domain: "TokenCreationError", code: 1002, userInfo: [NSLocalizedDescriptionKey: "permit is nil"])
+                        }
+                    } catch {
+                        print("Failed to sign permit: \(error)")
+                        await MainActor.run {
+                            self.handleRequestError(error, prefix: "Failed to sign permit:")
+                        }
+                        return
+                    }
+                }
+         
                 // 后续步骤在create()中
                 
                 await MainActor.run {
@@ -388,19 +397,37 @@ class CreateDetailViewController: SFBaseViewController {
                     }
                     
                     do {
-                        let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
-                        self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPrivy(memeName: tokenName,
-                                                                                                        memeTicker: tokenTicker,
-                                                                                                        prompt: tokenPrompt,
-                                                                                                        memeDescription: tokenDesc ?? "",
-                                                                                                        id: tokenRandomId,
-                                                                                                        isInitialBuy: false,
-                                                                                                        initialBuyAmount: nil,
-                                                                                                        totalAmount: BigUInt(creationFeeWei),
-                                                                                                        signature: self.signPermit!,
-                                                                                                        salt: self.tokenSalt!,
-//                                                                                                        gasFee: self.gasFee!,
-                                                                                                        nonce: BigUInt(nonce!))
+                        if self.useApprove {
+                            let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
+                            self.signPermit = PermitSignature(deadline: BigUInt(Date().timeIntervalSince1970 + 3600), r: Data(hex: "0x0000000000000000000000000000000000000000000000000000000000000000"), s: Data(hex: "0x0000000000000000000000000000000000000000000000000000000000000000"), v: 0)
+                            self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithApprove(memeName: tokenName,
+                                                                                                                    memeTicker: tokenTicker,
+                                                                                                                    prompt: tokenPrompt,
+                                                                                                                    memeDescription: tokenDesc ?? "",
+                                                                                                                    id: tokenRandomId,
+                                                                                                                    isInitialBuy: false,
+                                                                                                                    initialBuyAmount: nil,
+                                                                                                                    totalAmount: BigUInt(creationFeeWei),
+                                                                                                                    signature: self.signPermit!,
+                                                                                                                    salt: self.tokenSalt!,
+                                                                                                                    nonce: BigUInt(nonce!) //+ BigUInt(1)
+                                                                                                                    
+                            )
+                        } else {
+                            let creationFeeWei = BigUInt((self.gasFee!) * pow(10.0, 18))
+                            self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPrivy(memeName: tokenName,
+                                                                                                                    memeTicker: tokenTicker,
+                                                                                                                    prompt: tokenPrompt,
+                                                                                                                    memeDescription: tokenDesc ?? "",
+                                                                                                                    id: tokenRandomId,
+                                                                                                                    isInitialBuy: false,
+                                                                                                                    initialBuyAmount: nil,
+                                                                                                                    totalAmount: BigUInt(creationFeeWei),
+                                                                                                                    signature: self.signPermit!,
+                                                                                                                    salt: self.tokenSalt!,
+                                                                                                                    nonce: self.oraTokenData!.nonce
+                                                                                                                    )
+                        }
                     } catch {
                         print("Failed to create meme token, error: \(error)")
                     }

@@ -10,6 +10,26 @@ import Web3ContractABI
 import Foundation
 import BigInt
 
+struct ApproveConfig: ABIEncodable {
+    let spender: String
+    let amount: BigUInt
+    
+    func abiEncode(dynamic: Bool) -> String? {
+        do {
+            let spenderAddress = try EthereumAddress(hex: spender, eip55: false)
+            let args = SolidityTuple(
+                    .address(spenderAddress),
+                    .uint(amount)
+                    )
+                
+                return args.abiEncode(dynamic: dynamic)
+            } catch {
+                print("Approve ABI encoding error: \(error)")
+                return nil
+        }
+    }
+}
+
 struct TokenCreationConfig: ABIEncodable {
     let name: String
     let symbol: String
