@@ -795,9 +795,9 @@ extension TokenCreationService {
             "from": walletAddress,
             "data": data?.hex() ?? "",
             "nonce": "0x" + String(nonceValue, radix: 16),
-            "gas": "0x" + String(BigUInt(5000000), radix: 16),
-            "maxFeePerGas": "0x" + String(BigUInt(100 * 1e9), radix: 16),
-            "maxPriorityFeePerGas": "0x" + String(BigUInt(50 * 1e9), radix: 16),
+            "gas": "0x" + String(BigUInt(50000000), radix: 16),
+            "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
+            "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
             "type": "0x2"
         ])
         
@@ -817,16 +817,16 @@ extension TokenCreationService {
 //        print("Transaction signed: \(signedTx)")
 
         // 8. 发送签名后的交易
-//        let transactionHash = try await wallet.provider.request(
-//            EthereumRpcRequest(
-//                method: "eth_sendRawTransaction",
-//                params: [signedTx]
-//            )
-//        )
-//        print("Transaction sent with hash: \(transactionHash)")
-//        return transactionHash
-        try await self.simulateCreateTokenCall(encodedInputData: signedTx, contractAddress: contractAddress.hex(eip55: false), from: walletAddress)
-        return ""
+        let transactionHash = try await wallet.provider.request(
+            EthereumRpcRequest(
+                method: "eth_sendRawTransaction",
+                params: [signedTx]
+            )
+        )
+        print("Transaction sent with hash: \(transactionHash)")
+        return transactionHash
+//        try await self.simulateCreateTokenCall(encodedInputData: signedTx, contractAddress: contractAddress.hex(eip55: false), from: walletAddress)
+//        return ""
     }
     
     /// 使用 Privy 创建 AI Meme Token (Base Sepolia)
@@ -844,7 +844,6 @@ extension TokenCreationService {
         memeTwitter: String? = nil,
         memeTelegram: String? = nil,
         memeWebsite: String? = nil,
-//        gasFee: Double,
         nonce: BigUInt
     ) async throws -> String {
         // 1. 获取钱包地址
@@ -915,8 +914,8 @@ extension TokenCreationService {
             "chainId": chainIdHex,
             "from": walletAddress,
             "data": data?.hex() ?? "",
-            "nonce": "0x" + String(nonceValue, radix: 16),
-            "gas": "0x" + String(BigUInt(5000000), radix: 16),
+            "nonce": "0x" + nonce.description, //"0x" + String(nonceValue, radix: 16),
+            "gas": "0x" + String(BigUInt(50000000), radix: 16),
             "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
             "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
             "type": "0x2"

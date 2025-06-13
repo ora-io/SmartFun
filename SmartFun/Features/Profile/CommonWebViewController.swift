@@ -38,7 +38,8 @@ class CommonWebViewController: SFBaseViewController, WKUIDelegate, WKNavigationD
         
         Task {
             if let addr = await PrivyManager.shared.embeddedWalletAddress() {
-                let apiKey = "pk_test_01JWDFFAZBZ653SX0NHRA3F9DH"
+//                let apiKey = "pk_test_01JWDFFAZBZ653SX0NHRA3F9DH"
+                let apiKey = "pk_prod_01JXF0F5Y5HKQGTY6Y5X344P7K"
                 let urlStr = "https://buy.onramper.dev?apiKey=\(apiKey)&wallets=btc:\(addr)&mode=buy&redirectAtCheckout=true"
                 guard let url = URL(string: urlStr) else { return }
                 

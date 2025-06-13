@@ -32,7 +32,7 @@ class NetworkManager {
         var urlStr = api.url
         if case .postGetSalt = api {
 #if DEBUG
-            urlStr = "https://test.washai.co\(api.path)"
+            urlStr = "https://api.smart.fun\(api.path)"//"https://test.washai.co\(api.path)"
 #endif
         }
         AF.request(urlStr, method: api.method, parameters: api.parameters, encoding: encoding, headers: headers)

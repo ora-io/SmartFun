@@ -44,7 +44,7 @@ class CreateDetailViewController: SFBaseViewController {
     var tokenTicker: String!
     var tokenDesc: String?
     
-    let useApprove = true
+    let useApprove = false
     
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -161,7 +161,7 @@ class CreateDetailViewController: SFBaseViewController {
                 // 7. Sign permit or Approve
                 
                 if self.useApprove {
-                    let hash = try await TokenCreationService.shared.approve()
+//                    let hash = try await TokenCreationService.shared.approve()
                     
                 } else {
                     let total = self.initialBuy + self.gasFee! //+ creationFee
