@@ -6,7 +6,11 @@
 //
 
 enum TokenChain: Int {
+    #if DEBUG
+    case base = 84532
+    #else
     case base = 8453
+    #endif
     case ethereum = 1
     
     var name: String {
@@ -39,9 +43,6 @@ enum TokenAttr {
             
         case (.eth, .ethereum): return "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"    // WETH
         case (.eth, .base): return "0x4200000000000000000000000000000000000006"    //WETH
-            
-        default:
-            return ""
         }
     }
     

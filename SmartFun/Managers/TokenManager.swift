@@ -20,7 +20,7 @@ class TokenManager {
 
     /// 首页token（Pool）列表
     func fetchTokenList(page: Int = 1, pageSize: Int = 10, creatorAddr: String? = nil, completion: @escaping (TokenListData?, Error?) -> Void) {
-        NetworkManager.shared.request(.getTokenList(page: page, pageSize: pageSize, creatorAddr: creatorAddr),
+        NetworkManager.shared.request(.getTokenList(chainId: TokenChain.base.rawValue, page: page, pageSize: pageSize, creatorAddr: creatorAddr),
                                       type: ResponseObj<TokenListData>.self) { result in
             switch result {
             case .success(let response):
