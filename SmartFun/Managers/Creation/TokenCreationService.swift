@@ -479,7 +479,7 @@ extension TokenCreationService {
         }
         
         // 3. 切换网络到Base Sepolia
-        await wallet.provider.switchChain(chainId: 84532, rpcUrl: "https://base-sepolia-rpc.publicnode.com/")
+        await wallet.provider.switchChain(chainId: TokenChain.base.rawValue, rpcUrl: "https://base-sepolia-rpc.publicnode.com/")
         
         // 4. 准备合约调用数据
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
@@ -529,6 +529,7 @@ extension TokenCreationService {
         // 7. 获取nonce
         let nonce = try await fetchTransactionNonce()
         let nonceValue = try BigUInt(nonce.quantity)
+        print("Approve nonce: \(nonceValue)")
         
         // 8. 构造交易参数
         let tx = try JSONEncoder().encode([
@@ -602,31 +603,6 @@ extension TokenCreationService {
         let deadline = try BigUInt(block.timestamp) + BigUInt(3600)
         
         // 3. 准备 EIP-712 签名数据
-//        let domain = [
-//            "name": oraTokenData.eip712Domain.name,
-//            "version": oraTokenData.eip712Domain.version,
-//            "chainId": oraTokenData.eip712Domain.chainId, //BigUInt(oraTokenData.eip712Domain.chainId) ?? BigUInt(0),
-//            "verifyingContract": oraTokenData.eip712Domain.verifyingContract
-//        ] as [String: Any]
-        
-//        let types = [
-//            "Permit": [
-//                ["name": "owner", "type": "address"],
-//                ["name": "spender", "type": "address"],
-//                ["name": "value", "type": "uint256"],
-//                ["name": "nonce", "type": "uint256"],
-//                ["name": "deadline", "type": "uint256"]
-//            ]
-//        ] as [String: Any]
-    
-//        let message = [
-//            "owner": walletAddress,
-//            "spender": contractAttr.aiMemeFactoryProxy,
-//            "value": totalPayOraAmount.description,
-//            "nonce": oraTokenData.nonce,
-//            "deadline": deadline.description
-//        ] as [String: Any]
-        
         let domain = EIP712Domain(
                 name: oraTokenData.eip712Domain.name,
                 version: oraTokenData.eip712Domain.version,
@@ -635,11 +611,13 @@ extension TokenCreationService {
             )
         
         let nonce = try await self.fetchTransactionNonce()
+        print("signPermit(wallet) nonce: \(nonce), ora nonce: \(oraTokenData.nonce.description)")
         let message = PermitMessage(
                 owner: walletAddress,
                 spender: contractAttr.aiMemeFactoryProxy,
                 value: totalPayOraAmount.description,
-                nonce: nonce.quantity.description, //oraTokenData.nonce.description,
+//                nonce: nonce.quantity.description,
+                nonce: oraTokenData.nonce.description,
                 deadline: deadline.description
             )
         
@@ -739,11 +717,11 @@ extension TokenCreationService {
             throw NSError(domain: "No embedded wallet", code: -1)
         }
 #if DEBUG
-        let chainId = 84532
+        let chainId = TokenChain.base.rawValue
         let chainIdHex = "0x14A34"
         let rpc = "https://base-sepolia-rpc.publicnode.com/"
         #else
-        let chainId = TokenChain.base
+        let chainId = TokenChain.base.rawValue
         let chainIdHex = "0x2105"
         let rpc = "https://mainnet.base.org"
 #endif
@@ -774,19 +752,11 @@ extension TokenCreationService {
         )
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
         let data = contract["createSmartToken"]!(args).encodeABI()
-        
-        // 先检查当前网络
-        let currentChainId = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_chainId",
-                params: []
-            )
-        )
-        print("Parpare to create meme token, current chainId: \(currentChainId)")
 
         // 5. 构造交易参数
         let nonce2 = try await self.fetchTransactionNonce()
-        let nonceValue = nonce2.quantity
+        let nonceValue = nonce2.quantity + 1
+        print("Create(approve) nonce: \(nonceValue)")
         let tx = try JSONEncoder().encode([
             "to": contractAttr.aiMemeFactoryProxy,
             "value": "0x0",
@@ -839,7 +809,8 @@ extension TokenCreationService {
         salt: String,
         memeTwitter: String? = nil,
         memeTelegram: String? = nil,
-        memeWebsite: String? = nil
+        memeWebsite: String? = nil,
+        nonce: BigUInt
     ) async throws -> String {
         // 1. 获取钱包地址
         guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
@@ -903,13 +874,15 @@ extension TokenCreationService {
         // 5. 构造交易参数
         let nonce2 = try await self.fetchTransactionNonce()
         let nonceValue = nonce2.quantity
+        print("Create(permit) nonce: \(nonceValue), permit nonce: \(nonce)")
         let tx = try JSONEncoder().encode([
             "to": contractAttr.aiMemeFactoryProxy,
             "value": "0x0",
             "chainId": chainIdHex,
             "from": walletAddress,
             "data": data?.hex() ?? "",
-            "nonce": "0x" +  String(nonceValue, radix: 16), //"0x" + String(nonceValue, radix: 16),
+//            "nonce": "0x" + String(nonce, radix: 16),
+            "nonce": "0x" + String(nonceValue, radix: 16),
             "gas": "0x" + String(BigUInt(50000000), radix: 16),
             "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
             "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
