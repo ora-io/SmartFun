@@ -39,8 +39,6 @@ struct TokenCreationConfigWithPermit: ABIEncodable {
     let ID: String
     let creator: String
     
-    let isPermit: Bool
-    let permitFee: BigUInt
     let permitDeadline: BigUInt
     let v: UInt8
     let r: Data
@@ -49,10 +47,6 @@ struct TokenCreationConfigWithPermit: ABIEncodable {
     
     let tokenIn: String
     let tokenInAmount: BigUInt
-    
-//    // for initialBuy
-//    let tokenAmountMin: BigUInt?
-//    let collateralAmount: BigUInt?
     
     func abiEncode(dynamic: Bool) -> String? {
         do {
@@ -71,17 +65,7 @@ struct TokenCreationConfigWithPermit: ABIEncodable {
                 .address(creatorAddr)
             )
             let saltBytes = try salt.hexToBytes32()
-            
-//            let fullArgs = SolidityTuple(
-//                tokenConfigWrapped,
-//                .bool(isPermit),
-//                .uint(permitFee),
-//                .uint(permitDeadline),
-//                .uint(v),
-//                .fixedBytes(r),
-//                .fixedBytes(s),
-//                .fixedBytes(saltBytes)
-//            )
+
             let fullArgs = SolidityTuple(
                 tokenConfigWrapped,
                 .address(tokenInAddr),
@@ -103,6 +87,7 @@ struct TokenCreationConfigWithPermit: ABIEncodable {
     }
 }
 
+/// Approve
 struct TokenCreationConfig: ABIEncodable {
     let name: String
     let symbol: String

@@ -44,7 +44,7 @@ class CreateDetailViewController: SFBaseViewController {
     var tokenTicker: String!
     var tokenDesc: String?
     
-    let useApprove = true
+    let useApprove = false
     
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -388,18 +388,17 @@ class CreateDetailViewController: SFBaseViewController {
                 } else {
                     
                     // 7. 获取transaction nonce
-                    let nonce = try? await TokenCreationService.shared.fetchTransactionNonce()
-                    if nonce == nil {
-                        await MainActor.run {
-                            self.view.makeToast("Failed to get transaction nonce.", position: .center)
-                        }
-                        return
-                    }
+//                    let nonce = try? await TokenCreationService.shared.fetchTransactionNonce()
+//                    if nonce == nil {
+//                        await MainActor.run {
+//                            self.view.makeToast("Failed to get transaction nonce.", position: .center)
+//                        }
+//                        return
+//                    }
                     
                     do {
                         if self.useApprove {
                             let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
-                            self.signPermit = PermitSignature(deadline: BigUInt(Date().timeIntervalSince1970 + 3600), r: Data(hex: "0x0000000000000000000000000000000000000000000000000000000000000000"), s: Data(hex: "0x0000000000000000000000000000000000000000000000000000000000000000"), v: 0)
                             self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithApprove(memeName: tokenName,
                                                                                                                     memeTicker: tokenTicker,
                                                                                                                     prompt: tokenPrompt,
@@ -407,14 +406,11 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                                                     id: tokenRandomId,
                                                                                                                     isInitialBuy: false,
                                                                                                                     initialBuyAmount: nil,
-                                                                                                                    totalAmount: BigUInt(creationFeeWei),
-                                                                                                                    signature: self.signPermit!,
-                                                                                                                    salt: self.tokenSalt!,
-                                                                                                                    nonce: BigUInt(nonce!) //+ BigUInt(1)
+                                                                                                                    totalAmount: creationFeeWei,
+                                                                                                                    salt: self.tokenSalt!)
                                                                                                                     
-                            )
                         } else {
-                            let creationFeeWei = BigUInt((self.gasFee!) * pow(10.0, 18))
+                            let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
                             self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPermit(memeName: tokenName,
                                                                                                                     memeTicker: tokenTicker,
                                                                                                                     prompt: tokenPrompt,
@@ -422,10 +418,10 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                                                     id: tokenRandomId,
                                                                                                                     isInitialBuy: false,
                                                                                                                     initialBuyAmount: nil,
-                                                                                                                    totalAmount: BigUInt(creationFeeWei),
+                                                                                                                    totalAmount: creationFeeWei,
                                                                                                                     signature: self.signPermit!,
-                                                                                                                    salt: self.tokenSalt!,
-                                                                                                                    nonce: self.oraTokenData!.nonce
+                                                                                                                    salt: self.tokenSalt!//,
+//                                                                                                                    nonce: BigUInt(nonce!)//self.oraTokenData!.nonce
                                                                                                                     )
                         }
                     } catch {

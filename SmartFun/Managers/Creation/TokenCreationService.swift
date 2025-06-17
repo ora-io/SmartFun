@@ -724,12 +724,10 @@ extension TokenCreationService {
         isInitialBuy: Bool,
         initialBuyAmount: BigUInt?,
         totalAmount: BigUInt,
-        signature: PermitSignature,
         salt: String,
         memeTwitter: String? = nil,
         memeTelegram: String? = nil,
-        memeWebsite: String? = nil,
-        nonce: BigUInt
+        memeWebsite: String? = nil
     ) async throws -> String {
         // 1. 获取钱包地址
         guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
@@ -792,7 +790,7 @@ extension TokenCreationService {
         let tx = try JSONEncoder().encode([
             "to": contractAttr.aiMemeFactoryProxy,
             "value": "0x0",
-            "chainId": "0x14A34",
+            "chainId": chainIdHex,
             "from": walletAddress,
             "data": data?.hex() ?? "",
             "nonce": "0x" + String(nonceValue, radix: 16),
@@ -807,7 +805,6 @@ extension TokenCreationService {
         }
         let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
 //        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
-//        print("trimmedTx: \(trimmedTx)")
         // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(
             EthereumRpcRequest(
@@ -826,8 +823,6 @@ extension TokenCreationService {
         )
         print("Transaction sent with hash: \(transactionHash)")
         return transactionHash
-//        try await self.simulateCreateTokenCall(encodedInputData: signedTx, contractAddress: contractAddress.hex(eip55: false), from: walletAddress)
-//        return ""
     }
     
     /// 使用 Privy 创建 AI Meme Token (Base Sepolia)
@@ -844,8 +839,7 @@ extension TokenCreationService {
         salt: String,
         memeTwitter: String? = nil,
         memeTelegram: String? = nil,
-        memeWebsite: String? = nil,
-        nonce: BigUInt
+        memeWebsite: String? = nil
     ) async throws -> String {
         // 1. 获取钱包地址
         guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
@@ -857,11 +851,11 @@ extension TokenCreationService {
             throw NSError(domain: "No embedded wallet", code: -1)
         }
 #if DEBUG
-        let chainId = 84532
+        let chainId = TokenChain.base.rawValue
         let chainIdHex = "0x14A34"
         let rpc = "https://base-sepolia-rpc.publicnode.com/"
         #else
-        let chainId = TokenChain.base
+        let chainId = TokenChain.base.rawValue
         let chainIdHex = "0x2105"
         let rpc = "https://mainnet.base.org"
 #endif
@@ -886,8 +880,6 @@ extension TokenCreationService {
             description: memeDescription,
             ID: id,
             creator: walletAddress,
-            isPermit: true,
-            permitFee: totalAmount,
             permitDeadline: signature.deadline,
             v: signature.v,
             r: signature.r,
@@ -900,13 +892,13 @@ extension TokenCreationService {
         let data = contract["createSmartTokenWithPermit"]!(args).encodeABI()
         
         // 先检查当前网络
-        let currentChainId = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_chainId",
-                params: []
-            )
-        )
-        print("Parpare to create meme token, current chainId: \(currentChainId)")
+//        let currentChainId = try await wallet.provider.request(
+//            EthereumRpcRequest(
+//                method: "eth_chainId",
+//                params: []
+//            )
+//        )
+//        print("Parpare to create meme token, current chainId: \(currentChainId)")
         
         // 5. 构造交易参数
         let nonce2 = try await self.fetchTransactionNonce()
@@ -930,6 +922,7 @@ extension TokenCreationService {
         let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
 //        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
 //        print("trimmedTx: \(trimmedTx)")
+        
         // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(
             EthereumRpcRequest(
@@ -939,7 +932,7 @@ extension TokenCreationService {
         )
 //        print("Transaction signed: \(signedTx)")
         
-        // 8. 发送签名后的交易
+        // 7. 发送签名后的交易
         let transactionHash = try await wallet.provider.request(
             EthereumRpcRequest(
                 method: "eth_sendRawTransaction",
