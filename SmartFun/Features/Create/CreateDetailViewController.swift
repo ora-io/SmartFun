@@ -44,7 +44,7 @@ class CreateDetailViewController: SFBaseViewController {
     var tokenTicker: String!
     var tokenDesc: String?
     
-    let useApprove = false
+    let useApprove = true
     
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -161,7 +161,7 @@ class CreateDetailViewController: SFBaseViewController {
                 // 7. Sign permit or Approve
                 
                 if self.useApprove {
-//                    let hash = try await TokenCreationService.shared.approve()
+                    let hash = try await TokenCreationService.shared.approve()
                     
                 } else {
                     let total = self.initialBuy + self.gasFee! //+ creationFee
@@ -415,7 +415,7 @@ class CreateDetailViewController: SFBaseViewController {
                             )
                         } else {
                             let creationFeeWei = BigUInt((self.gasFee!) * pow(10.0, 18))
-                            self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPrivy(memeName: tokenName,
+                            self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPermit(memeName: tokenName,
                                                                                                                     memeTicker: tokenTicker,
                                                                                                                     prompt: tokenPrompt,
                                                                                                                     memeDescription: tokenDesc ?? "",

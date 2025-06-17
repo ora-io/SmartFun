@@ -30,7 +30,7 @@ struct ApproveConfig: ABIEncodable {
     }
 }
 
-struct TokenCreationConfig: ABIEncodable {
+struct TokenCreationConfigWithPermit: ABIEncodable {
     let name: String
     let symbol: String
     let ticker: String
@@ -47,6 +47,9 @@ struct TokenCreationConfig: ABIEncodable {
     let s: Data
     let salt: String
     
+    let tokenIn: String
+    let tokenInAmount: BigUInt
+    
 //    // for initialBuy
 //    let tokenAmountMin: BigUInt?
 //    let collateralAmount: BigUInt?
@@ -56,6 +59,8 @@ struct TokenCreationConfig: ABIEncodable {
             let hexString = String(ID.dropFirst(2))
             let idValue = BigUInt(hexString, radix: 16) ?? BigUInt(0)
             let creatorAddr = try EthereumAddress(hex: creator, eip55: false)
+            let tokenInAddr = try EthereumAddress(hex: tokenIn, eip55: false)
+            
             let tokenConfigWrapped: SolidityWrappedValue = .tuple(
                 .string(name),
                 .string(symbol),
@@ -67,10 +72,20 @@ struct TokenCreationConfig: ABIEncodable {
             )
             let saltBytes = try salt.hexToBytes32()
             
+//            let fullArgs = SolidityTuple(
+//                tokenConfigWrapped,
+//                .bool(isPermit),
+//                .uint(permitFee),
+//                .uint(permitDeadline),
+//                .uint(v),
+//                .fixedBytes(r),
+//                .fixedBytes(s),
+//                .fixedBytes(saltBytes)
+//            )
             let fullArgs = SolidityTuple(
                 tokenConfigWrapped,
-                .bool(isPermit),
-                .uint(permitFee),
+                .address(tokenInAddr),
+                .uint(tokenInAmount),
                 .uint(permitDeadline),
                 .uint(v),
                 .fixedBytes(r),
@@ -88,18 +103,54 @@ struct TokenCreationConfig: ABIEncodable {
     }
 }
 
-//extension String {
-//    func hexToBytes32() throws -> Data {
-//        let hex = self.stripHexPrefix()
-////        guard let data = Data(hex: hex), data.count <= 32 else {
-////            throw NSError(domain: "HexTooLong", code: -1)
-////        }
-//        let data = Data(hex: hex)
-//        var padded = Data(repeating: 0, count: 32)
-//        padded.replaceSubrange((32 - data.count)..<32, with: data)
-//        return padded
-//    }
-//}
+struct TokenCreationConfig: ABIEncodable {
+    let name: String
+    let symbol: String
+    let ticker: String
+    let systemPrompt: String
+    let description: String
+    let ID: String
+    let creator: String
+    
+    let tokenIn: String
+    let tokenInAmount: BigUInt
+    let salt: String
+
+    func abiEncode(dynamic: Bool) -> String? {
+        do {
+            let hexString = String(ID.dropFirst(2))
+            let idValue = BigUInt(hexString, radix: 16) ?? BigUInt(0)
+            let creatorAddr = try EthereumAddress(hex: creator, eip55: false)
+            let tokenInAddr = try EthereumAddress(hex: tokenIn, eip55: false)
+            
+            let tokenConfigWrapped: SolidityWrappedValue = .tuple(
+                .string(name),
+                .string(symbol),
+                .string(ticker),
+                .string(systemPrompt),
+                .string(description),
+                .uint(idValue),
+                .address(creatorAddr)
+            )
+            let saltBytes = try salt.hexToBytes32()
+
+            let fullArgs = SolidityTuple(
+                tokenConfigWrapped,
+                .address(tokenInAddr),
+                .uint(tokenInAmount),
+                .fixedBytes(saltBytes)
+            )
+            
+            let encoded = fullArgs.abiEncode(dynamic: true)
+            return encoded
+            
+        } catch {
+            print("Creation ABI encoding error: \(error)")
+            return nil
+        }
+    }
+}
+
 
 extension String {
     func hexToBytes32() throws -> Data {

@@ -123,11 +123,11 @@ enum SFABIConstants {
         """
 
     // MARK: - AIMemeFactoryProxy ABI
-    static let createAIMemeToken_JSON = """
+    static let createSmartTokenWithPermit_JSON = """
     [
       {
         "type": "function",
-        "name": "createAIMemeToken",
+        "name": "createSmartToken",
         "inputs": [
           {
             "name": "_tokenConfig",
@@ -143,8 +143,35 @@ enum SFABIConstants {
               { "name": "creator", "type": "address", "internalType": "address" }
             ]
           },
-          { "name": "_isPermit", "type": "bool", "internalType": "bool" },
-          { "name": "_permitFee", "type": "uint256", "internalType": "uint256" },
+          { "name": "_tokenIn", "type": "address", "internalType": "address" },
+          { "name": "_tokenInAmount", "type": "uint256", "internalType": "uint256" },
+          { "name": "_salt", "type": "bytes32", "internalType": "bytes32" }
+        ],
+        "outputs": [
+          { "name": "tokenAddress", "type": "address", "internalType": "address" }
+        ],
+        "stateMutability": "payable"
+      },
+      {
+        "type": "function",
+        "name": "createSmartTokenWithPermit",
+        "inputs": [
+          {
+            "name": "_tokenConfig",
+            "type": "tuple",
+            "internalType": "struct DataTypes.TokenConfig",
+            "components": [
+              { "name": "name", "type": "string", "internalType": "string" },
+              { "name": "symbol", "type": "string", "internalType": "string" },
+              { "name": "ticker", "type": "string", "internalType": "string" },
+              { "name": "systemPrompt", "type": "string", "internalType": "string" },
+              { "name": "description", "type": "string", "internalType": "string" },
+              { "name": "ID", "type": "uint256", "internalType": "uint256" },
+              { "name": "creator", "type": "address", "internalType": "address" }
+            ]
+          },
+          { "name": "_tokenIn", "type": "address", "internalType": "address" },
+          { "name": "_tokenInAmount", "type": "uint256", "internalType": "uint256" },
           { "name": "_permitDeadline", "type": "uint256", "internalType": "uint256" },
           { "name": "_v", "type": "uint8", "internalType": "uint8" },
           { "name": "_r", "type": "bytes32", "internalType": "bytes32" },

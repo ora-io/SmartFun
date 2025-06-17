@@ -23,9 +23,14 @@ class SFContractAttrModel {
         if chain == .base {
 #if DEBUG
             oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
-            aiMemeFactoryProxy = "0x2C7fc9c0e3c7afBB6AF598F8eE6370ae9a2088E7"
-            uniswapV3Swap = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
-            baseRpcUrl = "https://base-sepolia-rpc.publicnode.com/" //"https://sepolia.base.org"//"https://base-sepolia.g.alchemy.com/v2/Es8xxYV4E6G3III3hVkfgVA7f2zFoo3G"//"https://base-sepolia-rpc.publicnode.com/"
+            baseRpcUrl = "https://base-sepolia-rpc.publicnode.com/"
+            // v1
+//            aiMemeFactoryProxy = "0x2C7fc9c0e3c7afBB6AF598F8eE6370ae9a2088E7"
+//            uniswapV3Swap = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
+            // v2
+            aiMemeFactoryProxy = "0x5ba95822E67204129Fa2D4f86977CB362d1f70f0"
+            uniswapV3Swap = "0xE3E5C04B4A6d558713f49db96690FD1c369e694F"
+            
 #else
             oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
             aiMemeFactoryProxy = "0xecF3331C75803634408F876b155648c47503643f"
@@ -752,7 +757,7 @@ extension TokenCreationService {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
 
-        guard let abiData = SFABIConstants.createAIMemeToken_JSON.data(using: .utf8) else {
+        guard let abiData = SFABIConstants.createSmartTokenWithPermit_JSON.data(using: .utf8) else {
             throw NSError(domain: "Invalid ABI JSON", code: -10)
         }
 
@@ -765,16 +770,12 @@ extension TokenCreationService {
             description: memeDescription,
             ID: id,
             creator: walletAddress,
-            isPermit: false,
-            permitFee: BigUInt(0),//totalAmount,
-            permitDeadline: BigUInt(0),//signature.deadline,
-            v: signature.v,
-            r: signature.r,
-            s: signature.s,
+            tokenIn: SFContractAttrModel(chain: .base).oraToken,
+            tokenInAmount: totalAmount,
             salt: salt
         )
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-        let data = contract["createAIMemeToken"]!(args).encodeABI()
+        let data = contract["createSmartToken"]!(args).encodeABI()
         
         // 先检查当前网络
         let currentChainId = try await wallet.provider.request(
@@ -806,7 +807,7 @@ extension TokenCreationService {
         }
         let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
 //        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
-        print("trimmedTx: \(trimmedTx)")
+//        print("trimmedTx: \(trimmedTx)")
         // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(
             EthereumRpcRequest(
@@ -830,7 +831,7 @@ extension TokenCreationService {
     }
     
     /// 使用 Privy 创建 AI Meme Token (Base Sepolia)
-    func createAIMemeTokenWithPrivy(
+    func createAIMemeTokenWithPermit(
         memeName: String,
         memeTicker: String,
         prompt: String,
@@ -872,12 +873,12 @@ extension TokenCreationService {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
 
-        guard let abiData = SFABIConstants.createAIMemeToken_JSON.data(using: .utf8) else {
+        guard let abiData = SFABIConstants.createSmartTokenWithPermit_JSON.data(using: .utf8) else {
             throw NSError(domain: "Invalid ABI JSON", code: -10)
         }
 
         // 4. 构造合约调用参数
-        let args = TokenCreationConfig(
+        let args = TokenCreationConfigWithPermit(
             name: memeName,
             symbol: memeTicker,
             ticker: memeTicker,
@@ -891,10 +892,12 @@ extension TokenCreationService {
             v: signature.v,
             r: signature.r,
             s: signature.s,
-            salt: salt
+            salt: salt,
+            tokenIn: contractAttr.oraToken,
+            tokenInAmount: totalAmount
         )
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-        let data = contract["createAIMemeToken"]!(args).encodeABI()
+        let data = contract["createSmartTokenWithPermit"]!(args).encodeABI()
         
         // 先检查当前网络
         let currentChainId = try await wallet.provider.request(
@@ -914,7 +917,7 @@ extension TokenCreationService {
             "chainId": chainIdHex,
             "from": walletAddress,
             "data": data?.hex() ?? "",
-            "nonce": "0x" + nonce.description, //"0x" + String(nonceValue, radix: 16),
+            "nonce": "0x" +  String(nonceValue, radix: 16), //"0x" + String(nonceValue, radix: 16),
             "gas": "0x" + String(BigUInt(50000000), radix: 16),
             "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
             "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
@@ -926,7 +929,7 @@ extension TokenCreationService {
         }
         let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
 //        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
-        print("trimmedTx: \(trimmedTx)")
+//        print("trimmedTx: \(trimmedTx)")
         // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(
             EthereumRpcRequest(
@@ -935,8 +938,6 @@ extension TokenCreationService {
             )
         )
 //        print("Transaction signed: \(signedTx)")
-        
-//        try await self.simulateCreateTokenCall(encodedInputData: signedTx, contractAddress: contractAddress.hex(eip55: false), from: walletAddress)
         
         // 8. 发送签名后的交易
         let transactionHash = try await wallet.provider.request(
