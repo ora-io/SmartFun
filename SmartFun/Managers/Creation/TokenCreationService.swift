@@ -468,6 +468,16 @@ extension TokenCreationService {
     }
     
     func approve() async throws -> String? {
+#if DEBUG
+        let chainId = TokenChain.base.rawValue
+        let chainIdHex = "0x14A34"
+        let rpc = "https://base-sepolia-rpc.publicnode.com/"
+#else
+        let chainId = TokenChain.base.rawValue
+        let chainIdHex = "0x2105"
+        let rpc = "https://mainnet.base.org"
+#endif
+        
         // 1. 获取钱包地址
         guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
             throw NSError(domain: "No wallet address", code: -1)
@@ -522,7 +532,8 @@ extension TokenCreationService {
         
         // 6. 创建合约对象
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
+//        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
+        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(10) * BigUInt(10).power(18))
         let data = contract["approve"]!(args).encodeABI()
         
         
@@ -535,7 +546,7 @@ extension TokenCreationService {
         let tx = try JSONEncoder().encode([
             "to": contractAttr.oraToken,
             "value": "0x0",
-            "chainId": "0x14A34",
+            "chainId": chainIdHex,
             "from": walletAddress,
             "data": data?.hex(),
             "nonce": "0x" + String(nonceValue, radix: 16),  // 确保nonce有0x前缀
