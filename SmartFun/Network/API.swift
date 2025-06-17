@@ -106,7 +106,7 @@ enum API {
 
 enum Environment {
     #if DEBUG
-    static let baseURL = "https://test.washai.co"
+    static let baseURL = "https://test.washai.co/v2"
     #else
     static let baseURL = "https://api.smart.fun"
     #endif
