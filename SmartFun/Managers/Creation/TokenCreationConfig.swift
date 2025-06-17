@@ -125,7 +125,56 @@ struct TokenCreationConfig: ABIEncodable {
                 .uint(tokenInAmount),
                 .fixedBytes(saltBytes)
             )
+            let encoded = fullArgs.abiEncode(dynamic: true)
+            return encoded
             
+        } catch {
+            print("Creation ABI encoding error: \(error)")
+            return nil
+        }
+    }
+}
+
+struct TokenCreationAndBuyConfig: ABIEncodable {
+    let name: String
+    let symbol: String
+    let ticker: String
+    let systemPrompt: String
+    let description: String
+    let ID: String
+    let creator: String
+    let tokenAmountMin: BigUInt
+    let collateralAmount: BigUInt
+    let tokenIn: String
+    let tokenInAmount: BigUInt
+    let salt: String
+
+    func abiEncode(dynamic: Bool) -> String? {
+        do {
+            let hexString = String(ID.dropFirst(2))
+            let idValue = BigUInt(hexString, radix: 16) ?? BigUInt(0)
+            let creatorAddr = try EthereumAddress(hex: creator, eip55: false)
+            let tokenInAddr = try EthereumAddress(hex: tokenIn, eip55: false)
+            
+            let tokenConfigWrapped: SolidityWrappedValue = .tuple(
+                .string(name),
+                .string(symbol),
+                .string(ticker),
+                .string(systemPrompt),
+                .string(description),
+                .uint(idValue),
+                .address(creatorAddr)
+            )
+            let saltBytes = try salt.hexToBytes32()
+
+            let fullArgs = SolidityTuple(
+                tokenConfigWrapped,
+                .uint(tokenAmountMin),
+                .uint(collateralAmount),
+                .address(tokenInAddr),
+                .uint(tokenInAmount),
+                .fixedBytes(saltBytes)
+            )
             let encoded = fullArgs.abiEncode(dynamic: true)
             return encoded
             

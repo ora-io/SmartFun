@@ -533,7 +533,7 @@ extension TokenCreationService {
         // 6. 创建合约对象
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
 //        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
-        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(10) * BigUInt(10).power(18))
+        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(10 ) * BigUInt(10).power(18))
         let data = contract["approve"]!(args).encodeABI()
         
         

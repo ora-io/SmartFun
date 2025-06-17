@@ -185,7 +185,7 @@ enum SFABIConstants {
       },
       {
         "type": "function",
-        "name": "createAIMemeTokenAndBuy",
+        "name": "createSmartTokenAndBuy",
         "inputs": [
           {
             "name": "_tokenConfig",
@@ -203,12 +203,8 @@ enum SFABIConstants {
           },
           { "name": "_tokenAmountMin", "type": "uint256", "internalType": "uint256" },
           { "name": "_collateralAmount", "type": "uint256", "internalType": "uint256" },
-          { "name": "_isPermit", "type": "bool", "internalType": "bool" },
-          { "name": "_permitFee", "type": "uint256", "internalType": "uint256" },
-          { "name": "_permitDeadline", "type": "uint256", "internalType": "uint256" },
-          { "name": "_v", "type": "uint8", "internalType": "uint8" },
-          { "name": "_r", "type": "bytes32", "internalType": "bytes32" },
-          { "name": "_s", "type": "bytes32", "internalType": "bytes32" },
+          { "name": "_tokenIn", "type": "address", "internalType": "address" },
+          { "name": "_tokenInAmount", "type": "uint256", "internalType": "uint256" },
           { "name": "_salt", "type": "bytes32", "internalType": "bytes32" }
         ],
         "outputs": [
