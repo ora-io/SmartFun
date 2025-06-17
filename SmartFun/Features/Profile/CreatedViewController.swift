@@ -59,7 +59,7 @@ class CreatedViewController: SFBaseViewController {
     private func fetchData() {
         Task {
             self.tableView.showAnimatedGradientSkeleton()
-            TokenManager.shared.fetchUserCreatedList() { [weak self] data, error in
+            TokenManager.shared.fetchUserCreatedList(chainId: TokenChain.base.rawValue) { [weak self] data, error in
                 guard let self = self else { return }
                 self.tableView.hideSkeleton()
                 self.refreshControl.endRefreshing()

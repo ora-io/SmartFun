@@ -15,7 +15,7 @@ enum API {
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
     case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)    // 指定代币的所有持有者
     case getUserHoldingList(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10)
-    case getUserCreatedList(chainId: Int=8453)
+    case getUserCreatedList(chainId: Int)
     case getSignContent(address: String)
     case postJWT(address: String, message: String, signature: String)
     case getKLine(address: String, chainId: Int=8453)
