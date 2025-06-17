@@ -749,20 +749,43 @@ extension TokenCreationService {
         }
 
         // 4. 构造合约调用参数
-        let args = TokenCreationConfig(
-            name: memeName,
-            symbol: memeTicker,
-            ticker: memeTicker,
-            systemPrompt: prompt,
-            description: memeDescription,
-            ID: id,
-            creator: walletAddress,
-            tokenIn: SFContractAttrModel(chain: .base).oraToken,
-            tokenInAmount: totalAmount,
-            salt: salt
-        )
-        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-        let data = contract["createSmartToken"]!(args).encodeABI()
+        
+        let args: ABIEncodable
+        let funcName: String
+        
+        if isInitialBuy {
+            funcName = "createSmartTokenAndBuy"
+            args = TokenCreationAndBuyConfig(
+                name: memeName,
+                symbol: memeTicker,
+                ticker: memeTicker,
+                systemPrompt: prompt,
+                description: memeDescription,
+                ID: id,
+                creator: walletAddress,
+                tokenAmountMin: 0,
+                collateralAmount: 0,
+                tokenIn: SFContractAttrModel(chain: .base).oraToken,
+                tokenInAmount: totalAmount,
+                salt: salt
+            )
+        } else {
+            funcName = "createSmartToken"
+            args = TokenCreationConfig(
+                name: memeName,
+                symbol: memeTicker,
+                ticker: memeTicker,
+                systemPrompt: prompt,
+                description: memeDescription,
+                ID: id,
+                creator: walletAddress,
+                tokenIn: SFContractAttrModel(chain: .base).oraToken,
+                tokenInAmount: totalAmount,
+                salt: salt
+            )
+        }
+        var contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+        var data = contract[funcName]!(args).encodeABI()
 
         // 5. 构造交易参数
         let nonce2 = try await self.fetchTransactionNonce()
@@ -786,6 +809,7 @@ extension TokenCreationService {
         }
         let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
 //        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
+        
         // 6. Privy签名交易
         let signedTx = try await wallet.provider.request(
             EthereumRpcRequest(
@@ -795,7 +819,7 @@ extension TokenCreationService {
         )
 //        print("Transaction signed: \(signedTx)")
 
-        // 8. 发送签名后的交易
+        // 7. 发送签名后的交易
         let transactionHash = try await wallet.provider.request(
             EthereumRpcRequest(
                 method: "eth_sendRawTransaction",

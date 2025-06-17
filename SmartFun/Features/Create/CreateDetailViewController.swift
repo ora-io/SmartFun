@@ -338,6 +338,9 @@ class CreateDetailViewController: SFBaseViewController {
     // MARK: -
     private func create() {
         
+        if let text = self.balanceView.amountTf.text, let amount = Double(text) {
+            self.initialBuy = amount
+        }
         
         Task {
             if let hash = self.tokenInitCodeHash {
@@ -357,15 +360,16 @@ class CreateDetailViewController: SFBaseViewController {
                         
                         // 3. Create
                         let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
-                        self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithApprove(memeName: tokenName,
-                                                                                                                memeTicker: tokenTicker,
-                                                                                                                prompt: tokenPrompt,
-                                                                                                                memeDescription: tokenDesc ?? "",
-                                                                                                                id: tokenRandomId,
-                                                                                                                isInitialBuy: false,
-                                                                                                                initialBuyAmount: nil,
-                                                                                                                totalAmount: creationFeeWei,
-                                                                                                                  salt: self.tokenSalt!)
+                        self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithApprove(
+                            memeName: tokenName,
+                            memeTicker: tokenTicker,
+                            prompt: tokenPrompt,
+                            memeDescription: tokenDesc ?? "",
+                            id: tokenRandomId,
+                            isInitialBuy: (self.initialBuy > 0.0),
+                            initialBuyAmount: BigUInt(self.initialBuy),
+                            totalAmount: creationFeeWei,
+                            salt: self.tokenSalt!)
                     } else {
                         
                         // 2. 获取OraTokenData
