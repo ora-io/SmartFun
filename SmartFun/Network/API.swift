@@ -20,6 +20,7 @@ enum API {
     case postJWT(address: String, message: String, signature: String)
     case getKLine(address: String, chainId: Int=8453)
     case postGetSalt(chainId: Int = 8453, initCodeHash: String)
+    case postCoinImage(chainId: Int, tokenAddress: String)
     
     var path: String {
         switch self {
@@ -48,6 +49,9 @@ enum API {
             
         case .postGetSalt(let chainId, _):
             return "/coin/create2/get_salt?chain_id=\(chainId)"
+            
+        case .postCoinImage(let chainId, let tokenAddress):
+            return "/coin/\(tokenAddress)/image"
         }
     }
     
@@ -58,7 +62,7 @@ enum API {
                 .getSignContent,
                 .getKLine
             : return .get
-        case .postJWT, .postGetSalt:
+        case .postJWT, .postGetSalt, .postCoinImage:
             return .post
         }
     }
@@ -92,15 +96,14 @@ enum API {
             
         case .postGetSalt(_, let codeHash):
             return ["init_code_hash": codeHash]
+            
+        case .postCoinImage(let chainId, _):
+            return ["chain_id": chainId]
         }
     }
     
     var url: String {
         return Environment.baseURL + path
-//        guard let url = URL(string: Environment.baseURL + path) else {
-//            fatalError("Invalid URL: \(Environment.baseURL + path)")
-//        }
-//        return url
     }
 }
 
@@ -110,8 +113,4 @@ enum Environment {
     #else
     static let baseURL = "https://api.smart.fun"
     #endif
-}
-
-enum Chain: Int {
-    case BASE = 8453
 }
