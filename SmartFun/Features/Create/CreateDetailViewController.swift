@@ -44,7 +44,7 @@ class CreateDetailViewController: SFBaseViewController {
     var tokenTicker: String!
     var tokenDesc: String?
     
-    let useApprove = true
+    let useApprove = false
     
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -389,15 +389,15 @@ class CreateDetailViewController: SFBaseViewController {
                         // 3. Premit
                         let total = self.initialBuy + self.gasFee! //+ creationFee
                         let totalWei = BigUInt(total * pow(10.0, 18))
-                        
+                        let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
                         do {
-                            self.signPermit = try await TokenCreationService.shared.signPermit(oraTokenData: self.oraTokenData!, totalPayOraAmount: BigUInt(totalWei))
+                            self.signPermit = try await TokenCreationService.shared.signPermit(oraTokenData: self.oraTokenData!, totalPayOraAmount: creationFeeWei)
                             guard let _ = self.signPermit else {
                                 throw NSError(domain: "TokenCreationError", code: 1002, userInfo: [NSLocalizedDescriptionKey: "permit is nil"])
                             }
                             
                             // 4. Create
-                            let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
+                            
                             self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPermit(memeName: tokenName,
                                                                                                                     memeTicker: tokenTicker,
                                                                                                                     prompt: tokenPrompt,

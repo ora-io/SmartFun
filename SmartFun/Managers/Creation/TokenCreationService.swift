@@ -370,16 +370,53 @@ struct PermitSignature {
 struct EIP712Domain: Codable {
     let name: String
     let version: String
-    let chainId: Int
+    let chainId: BigUInt
     let verifyingContract: String
+    
+    enum CodingKeys: String, CodingKey {
+        case name, version, chainId, verifyingContract
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(name, forKey: .name)
+        try container.encode(version, forKey: .version)
+        try container.encodeNumeric(chainId, forKey: .chainId)
+        try container.encode(verifyingContract, forKey: .verifyingContract)
+    }
 }
 
 struct PermitMessage: Codable {
     let owner: String
     let spender: String
-    let value: String
-    let nonce: String
-    let deadline: String
+    let value: BigUInt
+    let nonce: BigUInt
+    let deadline: BigUInt
+    
+    enum CodingKeys: String, CodingKey {
+        case owner, spender, value, nonce, deadline
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(owner, forKey: .owner)
+        try container.encode(spender, forKey: .spender)
+        try container.encodeNumeric(value, forKey: .value)
+        try container.encodeNumeric(nonce, forKey: .nonce)
+        try container.encodeNumeric(deadline, forKey: .deadline)
+    }
+}
+
+// MARK: - 扩展 JSONEncoder 支持 BigUInt 裸数字编码
+extension KeyedEncodingContainer {
+    mutating func encodeNumeric(_ value: BigUInt, forKey key: K) throws {
+        // 将 BigUInt 转换为 Decimal 编码为裸数字（不带引号）
+        if let decimal = Decimal(string: value.description) {
+            try encode(decimal, forKey: key)
+        } else {
+            throw EncodingError.invalidValue(value, EncodingError.Context(codingPath: [key], debugDescription: "Cannot encode BigUInt as number"))
+        }
+    }
 }
 
 struct TypedPermitData: Codable {
@@ -452,7 +489,7 @@ extension TokenCreationService {
                     let eip712Domain = EIP712Domain(
                         name: name,
                         version: version,
-                        chainId: Int(chainId),
+                        chainId: chainId,
                         verifyingContract: verifyingContract.hex(eip55: false)
                     )
                     
@@ -617,20 +654,13 @@ extension TokenCreationService {
         let domain = EIP712Domain(
                 name: oraTokenData.eip712Domain.name,
                 version: oraTokenData.eip712Domain.version,
-                chainId: Int(oraTokenData.eip712Domain.chainId),
+                chainId: oraTokenData.eip712Domain.chainId,
                 verifyingContract: oraTokenData.eip712Domain.verifyingContract
             )
         
         let nonce = try await self.fetchTransactionNonce()
         print("signPermit(wallet) nonce: \(nonce), ora nonce: \(oraTokenData.nonce.description)")
-        let message = PermitMessage(
-                owner: walletAddress,
-                spender: contractAttr.aiMemeFactoryProxy,
-                value: totalPayOraAmount.description,
-//                nonce: nonce.quantity.description,
-                nonce: oraTokenData.nonce.description,
-                deadline: deadline.description
-            )
+
         
         let types: [String: [[String: String]]] = [
                 "EIP712Domain": [
@@ -648,18 +678,23 @@ extension TokenCreationService {
                 ]
             ]
         
-        let typedData = TypedPermitData(
-                types: types,
-                primaryType: "Permit",
-                domain: domain,
-                message: message
-            )
+        let message = PermitMessage(
+            owner: walletAddress,
+            spender: contractAttr.aiMemeFactoryProxy,
+            value: totalPayOraAmount,
+//                nonce: nonce.quantity.description,
+            nonce: oraTokenData.nonce,
+            deadline: deadline
+        )
+        
+        let typedData = TypedPermitData(types: types, primaryType: "Permit", domain: domain, message: message)
         
         let encoder = JSONEncoder()
 //        encoder.outputFormatting = [.sortedKeys]
 
         let data = try encoder.encode(typedData)
         let jsonString = String(data: data, encoding: .utf8)!
+        print("typed data: \(jsonString)")
         
         // 4. 使用 Privy SDK 签名
         let signature = try await wallet.provider.request(
@@ -671,9 +706,18 @@ extension TokenCreationService {
         
         // 5. 解析签名
         let signatureData = Data(hex: signature.stripHexPrefix())
+        // 检查签名长度
+        guard signatureData.count == 65 else {
+            throw NSError(domain: "Invalid signature length", code: -1)
+        }
+
         let r = signatureData[0..<32]
         let s = signatureData[32..<64]
         let v = signatureData[64]
+
+        print("r: \(r.map { String(format: "%02x", $0) }.joined())")
+        print("s: \(s.map { String(format: "%02x", $0) }.joined())")
+        print("v: \(v)")
         
         return PermitSignature(
             deadline: deadline,
