@@ -14,6 +14,7 @@ final class PrivyManager {
     static let shared = PrivyManager()
     var privy: Privy!
     var privyUser: PrivyUser!
+    var privyAccessToken: String?
     
     private init() {}
     

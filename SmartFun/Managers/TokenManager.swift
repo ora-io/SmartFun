@@ -100,8 +100,9 @@ class TokenManager {
     
     /// 指定用户创建的列表
     func fetchUserCreatedList(chainId: Int, completion: @escaping (TokenListData?, Error?) -> Void) {
-        NetworkManager.shared.request(.getUserCreatedList(chainId: chainId),
-                                      type: ResponseObj<UserCreatedData>.self) { result in
+        
+        NetworkManager.shared.request(.getTokenList(chainId: chainId, page: 1, pageSize: 20, creatorAddr: "0x654b18992E5d286F2A6Dce2389e849FeC420502c"),
+                                      type: ResponseObj<TokenListData>.self) { result in
             switch result {
             case .success(let response):
                 print()

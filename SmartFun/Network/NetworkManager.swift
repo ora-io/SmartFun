@@ -26,7 +26,11 @@ class NetworkManager {
         }()
         
         var headers = HTTPHeaders()
-        if let token = SFUserManager.shared.sfJWT?.access_token {
+//        if let token = SFUserManager.shared.sfJWT?.access_token {
+//            headers.add(name: "Authorization", value: "Bearer \(token)")
+//        }
+        // 使用privy token
+        if let token = PrivyManager.shared.privyAccessToken {
             headers.add(name: "Authorization", value: "Bearer \(token)")
         }
         
