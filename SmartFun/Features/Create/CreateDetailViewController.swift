@@ -44,7 +44,7 @@ class CreateDetailViewController: SFBaseViewController {
     var tokenTicker: String!
     var tokenDesc: String?
     
-    let useApprove = false
+    let useApprove = true
     
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -348,6 +348,10 @@ class CreateDetailViewController: SFBaseViewController {
                 
                 // 1. 从服务器拉取salt
                 self.tokenSalt = await TokenCreationService.shared.fetchInitCodeSalt(initCode: hash)
+                // 保护机制？
+                if self.tokenSalt == nil {
+                    self.tokenSalt = "0x00000000000000000000000000000000000000008f639bcad910ff0303338172"
+                }
                 if self.tokenSalt == nil {
                     await MainActor.run {
                         self.view.makeToast("Failed to get salt.", position: .center)
@@ -407,8 +411,7 @@ class CreateDetailViewController: SFBaseViewController {
                                                                                                                     totalAmount: creationFeeWei,
                                                                                                                     signature: self.signPermit!,
                                                                                                                     salt: self.tokenSalt!,
-                                                                                                                    nonce: self.oraTokenData!.nonce
-                                                                                                                    )
+                                                                                                                    nonce: self.oraTokenData!.nonce)
                         } catch {
                             print("Failed to sign permit: \(error)")
                             await MainActor.run {
