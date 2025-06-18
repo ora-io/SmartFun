@@ -27,8 +27,11 @@ enum API {
         switch self {
         case .getTokenDetail(let address, _):
             return "/coin/\(address)"
-        case .getTokenList:
-            return "/coin"
+        case .getTokenList(let chainId, let page, let pageSize, let creator):
+            if creator == nil {
+                return "/coin/?chain_id=\(chainId)&page=\(page)&page_size=\(pageSize)"
+            }
+            return "/coin/?chain_id=\(chainId)&page=\(page)&page_size=\(pageSize)&creator=\(creator!)"
         case .searchToken(_):
             return "/coin"
         case .getRecList(_, _, _):
@@ -75,7 +78,8 @@ enum API {
     var parameters: Parameters? {
         switch self {
         case .getTokenList(let chainId, let page, let pageSize, let creatorAddr):
-            if creatorAddr != nil { return ["chain_id": chainId, "page": page, "page_size": pageSize, "creator": creatorAddr] }
+//            if creatorAddr != nil { return ["chain_id": chainId, "page": page, "page_size": pageSize, "creator": creatorAddr] }
+            if creatorAddr != nil { return nil }
             return ["chain_id": chainId, "page": page, "page_size": pageSize]
         case .getTokenDetail(let address, let chainId):
             return ["address": address, "chain_id": chainId]

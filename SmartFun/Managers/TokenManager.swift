@@ -108,10 +108,8 @@ class TokenManager {
                                       type: ResponseObj<TokenListData>.self) { result in
             switch result {
             case .success(let response):
-                print()
-                completion(nil, nil)
+                completion(response.data, nil)
             case .failure(let error):
-                print("❌ Error: \(error.localizedDescription)")
                 completion(nil, error)
             }
         }
