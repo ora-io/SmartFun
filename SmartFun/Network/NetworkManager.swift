@@ -84,15 +84,19 @@ class NetworkManager {
         type: ResponseObj<T>.Type,
         completion: @escaping (Result<ResponseObj<T>, Error>) -> Void
     ) {
-        guard let imageData = image.jpegData(compressionQuality: 0.8) else {
+//        guard let imageData = image.pngData() else {
+        guard let imageData = image.jpegData(compressionQuality: 0.75) else {
             let error = NSError(domain: "Upload", code: -1, userInfo: [NSLocalizedDescriptionKey: "无法获取图片数据"])
             completion(.failure(error))
             return
         }
         
         var headers = HTTPHeaders()
-        if let token = SFUserManager.shared.sfJWT?.access_token {
+        if let token = PrivyManager.shared.privyAccessToken {
             headers.add(name: "Authorization", value: "Bearer \(token)")
+        }
+        if let addr = PrivyManager.shared.privyWalletAddress {
+            headers.add(name: "Wallet-Address", value: addr)
         }
         
         let urlStr = api.url

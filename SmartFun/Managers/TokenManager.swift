@@ -141,7 +141,7 @@ struct ResponseObj<T: Decodable>: Decodable {
 
 // MARK: -
 struct UploadImageResponse: Decodable {
-    let ipfs_hash: String
+    
 }
 
 // MARK: -

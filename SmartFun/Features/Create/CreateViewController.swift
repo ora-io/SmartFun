@@ -152,29 +152,29 @@ class CreateViewController: SFBaseViewController {
     }
     
     private func launch() {
-//        let api = API.postCoinImage(chainId: 84532, tokenAddress: "0x281F3245A2e70a940793eDF25C4Ec44b85efef4E")
-//        NetworkManager.shared.uploadImage(api, image: self.tokenImage!, type: ResponseObj<UploadImageResponse>.self) { result in
-//            switch result {
-//            case .success(let response):
-//                print("✅ 上传成功: \(response.data)")
-//            case .failure(let error):
-//                print("❌ 上传失败: \(error.localizedDescription)")
-//            }
-//        }
+        let api = API.postCoinCreate(chainId: 84532, hash: "0xb733bbd82df5871efcd2524f9f62cd0f319666c0cbacaa0f5769a660358f08e7", name: "Approve2", symbol: "App2", description: "App2")
+        NetworkManager.shared.uploadImage(api, image: self.tokenImage!, type: ResponseObj<UploadImageResponse>.self) { result in
+            switch result {
+            case .success(let response):
+                print("✅ 上传成功: \(response.data)")
+            case .failure(let error):
+                print("❌ 上传失败: \(error.localizedDescription)")
+            }
+        }
         
-        guard let name = self.nameInputView.textView.text,
-              let ticker = self.tickerInputView.textView.text else {
-            self.view.makeToast("Name and ticker are required.", position: .center)
-            return
-        }
-        if name.isEmpty || ticker.isEmpty {
-            self.view.makeToast("Name and ticker are required.", position: .center)
-            return
-        }
-        let dst = CreateDetailViewController()
-        dst.tokenName = name
-        dst.tokenTicker = ticker
-        dst.tokenDesc = self.descInputView.textView.text
-        self.present(dst, animated: true)
+//        guard let name = self.nameInputView.textView.text,
+//              let ticker = self.tickerInputView.textView.text else {
+//            self.view.makeToast("Name and ticker are required.", position: .center)
+//            return
+//        }
+//        if name.isEmpty || ticker.isEmpty {
+//            self.view.makeToast("Name and ticker are required.", position: .center)
+//            return
+//        }
+//        let dst = CreateDetailViewController()
+//        dst.tokenName = name
+//        dst.tokenTicker = ticker
+//        dst.tokenDesc = self.descInputView.textView.text
+//        self.present(dst, animated: true)
     }
 }
