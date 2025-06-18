@@ -34,6 +34,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                     print("Failed to get privy access token!!!")
                 }
                 
+                // Init Privy wallet address
+                PrivyManager.shared.privyWalletAddress = await PrivyManager.shared.embeddedWalletAddress()
+                
+                
 //                if let token = KeychainHelper.shared.readToken() {
 //                    SFUserManager.shared.sfJWT = SFJWTResult(
 //                        access_token: token,

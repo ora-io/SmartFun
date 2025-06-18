@@ -33,13 +33,16 @@ class NetworkManager {
         if let token = PrivyManager.shared.privyAccessToken {
             headers.add(name: "Authorization", value: "Bearer \(token)")
         }
+        if let addr = PrivyManager.shared.privyWalletAddress {
+            headers.add(name: "Wallet-Address", value: addr)
+        }
         
         var urlStr = api.url
-        if case .postGetSalt = api {
-#if DEBUG
-            urlStr = "https://api.smart.fun\(api.path)"//"https://test.washai.co\(api.path)"
-#endif
-        }
+//        if case .postGetSalt = api {
+//#if DEBUG
+//            urlStr = "https://api.smart.fun\(api.path)"//"https://test.washai.co\(api.path)"
+//#endif
+//        }
         AF.request(urlStr, method: api.method, parameters: api.parameters, encoding: encoding, headers: headers)
             .validate()
             .responseData { rawResponse in

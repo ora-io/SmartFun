@@ -100,8 +100,11 @@ class TokenManager {
     
     /// 指定用户创建的列表
     func fetchUserCreatedList(chainId: Int, completion: @escaping (TokenListData?, Error?) -> Void) {
-        
-        NetworkManager.shared.request(.getTokenList(chainId: chainId, page: 1, pageSize: 20, creatorAddr: "0x654b18992E5d286F2A6Dce2389e849FeC420502c"),
+        guard let walletAddr = PrivyManager.shared.privyWalletAddress else {
+            completion(nil, NSError(domain: "Internal", code: -1000, userInfo: [NSLocalizedDescriptionKey: "wallet error"]))
+            return
+        }
+        NetworkManager.shared.request(.getTokenList(chainId: chainId, page: 1, pageSize: 20, creatorAddr: walletAddr),
                                       type: ResponseObj<TokenListData>.self) { result in
             switch result {
             case .success(let response):

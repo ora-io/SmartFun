@@ -397,7 +397,6 @@ class CreateDetailViewController: SFBaseViewController {
                             }
                             
                             // 4. Create
-                            
                             self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPermit(memeName: tokenName,
                                                                                                                     memeTicker: tokenTicker,
                                                                                                                     prompt: tokenPrompt,

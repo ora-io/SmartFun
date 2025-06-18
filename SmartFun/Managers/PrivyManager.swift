@@ -14,7 +14,9 @@ final class PrivyManager {
     static let shared = PrivyManager()
     var privy: Privy!
     var privyUser: PrivyUser!
+    
     var privyAccessToken: String?
+    var privyWalletAddress: String?
     
     private init() {}
     
@@ -49,6 +51,7 @@ final class PrivyManager {
         } else {
             do {
                 let wallet = try await privyUser.createEthereumWallet(allowAdditional: false)
+                self.privyWalletAddress = wallet.address
                 return wallet.address
             } catch {
                 print("创建钱包失败: \(error)")
