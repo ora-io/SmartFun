@@ -11,6 +11,7 @@ import SkeletonView
 class CreatedViewController: SFBaseViewController {
     
     private var myList = Array<TokenItem>()
+    private var bLoading = false
     
     private lazy var tableView: UITableView = {
         let v = UITableView()
@@ -57,12 +58,24 @@ class CreatedViewController: SFBaseViewController {
     }
     
     private func fetchData() {
+        if bLoading { return }
+        bLoading = true
         Task {
             self.tableView.showAnimatedGradientSkeleton()
             TokenManager.shared.fetchUserCreatedList(chainId: TokenChain.base.rawValue) { [weak self] data, error in
                 guard let self = self else { return }
+                self.bLoading = false
                 self.tableView.hideSkeleton()
                 self.refreshControl.endRefreshing()
+                if error != nil {
+                    self.view.makeToast(error?.localizedDescription, position: .center)
+                } else {
+                    if let list = data?.items {
+                        self.myList = list
+                    }
+                    self.tableView.refreshControl = refreshControl
+                    self.tableView.reloadData()
+                }
             }
         }
     }
@@ -89,6 +102,15 @@ extension CreatedViewController: UITableViewDelegate, UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return TokenCell.height
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: false)
+        if indexPath.row < self.myList.count {
+            let dst = TokenDetailViewController()
+            dst.currentToken = self.myList[indexPath.row]
+            self.navigationController?.pushViewController(dst, animated: true)
+        }
     }
 }
 
