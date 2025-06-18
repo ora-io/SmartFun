@@ -122,7 +122,99 @@ enum SFABIConstants {
         ]
         """
 
-    // MARK: - AIMemeFactoryProxy ABI
+    static let estimateTokenAmount_JSON = """
+    [
+      {
+        "type": "function",
+        "name": "estimateTokenAmount",
+        "inputs": [
+          {
+            "name": "tokenAddr",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "tokenIn",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "amountCollateral",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "tokensOut",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "oraAmount",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "creationFeeAmount",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "helioFee",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "dexFee",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      }
+    ]
+    """
+    
+    static let estimateCollateralAmount_JSON = """
+    [
+      {
+        "type": "function",
+        "name": "estimateCollateralAmount",
+        "inputs": [
+          {
+            "name": "tokenAddr",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "tokenAmount",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "collateralOut",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "helioFee",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "dexFee",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "stateMutability": "view"
+      }
+    ]
+    """
+    
     static let createSmartTokenWithPermit_JSON = """
     [
       {
@@ -211,18 +303,6 @@ enum SFABIConstants {
           { "name": "tokenAddress", "type": "address", "internalType": "address" }
         ],
         "stateMutability": "payable"
-      },
-      {
-        "type": "event",
-        "name": "NewAIMemeToken",
-        "inputs": [
-          { "name": "tokenId", "type": "uint256", "indexed": true, "internalType": "uint256" },
-          { "name": "addr", "type": "address", "indexed": true, "internalType": "address" },
-          { "name": "creator", "type": "address", "indexed": true, "internalType": "address" },
-          { "name": "permitFee", "type": "uint256", "indexed": false, "internalType": "uint256" },
-          { "name": "creationFee", "type": "uint256", "indexed": false, "internalType": "uint256" }
-        ],
-        "anonymous": false
       }
     ]
     """
