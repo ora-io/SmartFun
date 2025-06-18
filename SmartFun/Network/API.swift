@@ -21,6 +21,7 @@ enum API {
     case getKLine(address: String, chainId: Int=8453)
     case postGetSalt(chainId: Int = 8453, initCodeHash: String)
     case postCoinImage(chainId: Int, tokenAddress: String)
+    case getCheckCoinExist(chainId: Int, tokenAddress: String)
     
     var path: String {
         switch self {
@@ -52,6 +53,9 @@ enum API {
             
         case .postCoinImage(let chainId, let tokenAddress):
             return "/coin/\(tokenAddress)/image"
+            
+        case .getCheckCoinExist(let chainId, let tokenAddress):
+            return "/coin/check_coin_exist?chain_id=\(chainId)&hash=\(tokenAddress)"
         }
     }
     
@@ -60,7 +64,8 @@ enum API {
         case .getTokenDetail, .getTokenList, .searchToken, .getRecList, .getCoinMartketHolders,
                 .getUserHoldingList, .getUserCreatedList,
                 .getSignContent,
-                .getKLine
+                .getKLine,
+                .getCheckCoinExist
             : return .get
         case .postJWT, .postGetSalt, .postCoinImage:
             return .post
@@ -99,6 +104,9 @@ enum API {
             
         case .postCoinImage(let chainId, _):
             return ["chain_id": chainId]
+            
+        case .getCheckCoinExist(let chainId, let tokenAddress):
+            return ["chain_id": chainId, "hash": tokenAddress]
         }
     }
     

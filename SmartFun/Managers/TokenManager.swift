@@ -150,6 +150,11 @@ struct DomesticOhlcvData: Decodable {
     var kline: [DomesticOhlcvObj]?
 }
 
+// MARK: -
+struct CheckCoinExistResponse: Decodable {
+    var token: String?
+    var chain_id: Int?
+}
 
 /// 内盘的历史价格，从服务器拉。外盘的从GeckoTerminal拉，GeckoOhlcvObj
 struct DomesticOhlcvObj: Decodable {

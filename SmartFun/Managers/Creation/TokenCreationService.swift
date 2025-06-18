@@ -999,6 +999,20 @@ extension TokenCreationService {
 
 
 extension TokenCreationService {
+    func checkCoinExist(chainId: Int, addr: String, completion: @escaping (CheckCoinExistResponse?, Error?) -> Void) {
+        NetworkManager.shared.request(.getCheckCoinExist(chainId: chainId, tokenAddress: addr),
+                                      type: ResponseObj<CheckCoinExistResponse>.self) { result in
+            switch result {
+            case .success(let response):
+                completion(response.data, nil)
+            case .failure(let error):
+                completion(nil, error)
+            }
+        }
+    }
+}
+
+extension TokenCreationService {
 
     func simulateCreateTokenCall(encodedInputData: String, contractAddress: String, from: String) async throws {
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)

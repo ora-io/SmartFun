@@ -44,6 +44,15 @@ class CreateViewController: SFBaseViewController {
         super.viewDidLoad()
         
         addDismissKeyboard()
+        
+//        TokenCreationService.shared.checkCoinExist(chainId: 84532,
+//                                                   addr: "0xb88477e6cfb0f4f52a0a9dd2ca4f33415076c0d9ea3b2747ce8c60108e73a31f") { data, error in
+//            if error == nil {
+//                
+//            } else {
+//                
+//            }
+//        }
     }
     
     override func setupViews() {
