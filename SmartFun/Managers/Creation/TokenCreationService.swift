@@ -569,8 +569,8 @@ extension TokenCreationService {
         
         // 6. 创建合约对象
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-//        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
-        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(10 ) * BigUInt(10).power(18))
+        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
+//        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(10 ) * BigUInt(10).power(18))
         let data = contract["approve"]!(args).encodeABI()
         
         
@@ -798,21 +798,26 @@ extension TokenCreationService {
         let funcName: String
         
         if isInitialBuy {
-            funcName = "createSmartTokenAndBuy"
-            args = TokenCreationAndBuyConfig(
-                name: memeName,
-                symbol: memeTicker,
-                ticker: memeTicker,
-                systemPrompt: prompt,
-                description: memeDescription,
-                ID: id,
-                creator: walletAddress,
-                tokenAmountMin: 0,
-                collateralAmount: 0,
-                tokenIn: SFContractAttrModel(chain: .base).oraToken,
-                tokenInAmount: totalAmount,
-                salt: salt
-            )
+            let obj = try await TokenTradingService.shared.estimateTokenAmount(tokenIn: contractAttr.oraToken, amount: initialBuyAmount!)
+            if let obj = obj, let tokenAmountMin = obj.tokensOut, let oraAmount = obj.oraAmount {
+                funcName = "createSmartTokenAndBuy"
+                args = TokenCreationAndBuyConfig(
+                    name: memeName,
+                    symbol: memeTicker,
+                    ticker: memeTicker,
+                    systemPrompt: prompt,
+                    description: memeDescription,
+                    ID: id,
+                    creator: walletAddress,
+                    tokenAmountMin: tokenAmountMin,
+                    collateralAmount: oraAmount,
+                    tokenIn: SFContractAttrModel(chain: .base).oraToken,
+                    tokenInAmount: totalAmount,
+                    salt: salt
+                )
+            } else {
+                throw NSError(domain: "Failed to estimate token amount", code: -1)
+            }
         } else {
             funcName = "createSmartToken"
             args = TokenCreationConfig(

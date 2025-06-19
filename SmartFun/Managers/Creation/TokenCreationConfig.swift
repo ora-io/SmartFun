@@ -135,6 +135,10 @@ struct TokenCreationConfig: ABIEncodable {
     }
 }
 
+/*
+ * 从合约estimateTokenAmount中获得tokenAmountMin
+ * collateralAmount
+ */
 struct TokenCreationAndBuyConfig: ABIEncodable {
     let name: String
     let symbol: String

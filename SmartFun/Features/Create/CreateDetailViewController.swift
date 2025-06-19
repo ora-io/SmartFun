@@ -363,7 +363,7 @@ class CreateDetailViewController: SFBaseViewController {
                         let hash = try await TokenCreationService.shared.approve()
                         
                         // 3. Create
-                        let creationFeeWei = BigUInt((self.creationFee! + self.gasFee!) * pow(10.0, 18))
+                        let creationFeeWei = BigUInt((self.creationFee! + self.gasFee! + self.initialBuy) * pow(10.0, 18))
                         self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithApprove(
                             memeName: tokenName,
                             memeTicker: tokenTicker,
@@ -371,7 +371,7 @@ class CreateDetailViewController: SFBaseViewController {
                             memeDescription: tokenDesc ?? "",
                             id: tokenRandomId,
                             isInitialBuy: (self.initialBuy > 0.0),
-                            initialBuyAmount: BigUInt(self.initialBuy),
+                            initialBuyAmount: Utils.amountToWei(self.initialBuy),
                             totalAmount: creationFeeWei,
                             salt: self.tokenSalt!)
                     } else {

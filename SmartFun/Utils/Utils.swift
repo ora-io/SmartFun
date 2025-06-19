@@ -7,6 +7,7 @@
 
 import Foundation
 import UIKit
+import BigInt
 
 class Utils {
     static func startProcessingAnimation(on button: UIButton) -> Timer {
@@ -25,5 +26,36 @@ class Utils {
         formatter.dateFormat = format
 //        formatter.timeZone = TimeZone.current  // 或 TimeZone(abbreviation: "UTC") 视需要而定
         return formatter.string(from: date)
+    }
+    
+    static func amountToWei(_ amount: Double, decimals: Int = 18) -> BigUInt? {
+        guard amount >= 0 else { return nil }
+        
+        // 使用字符串格式化来避免浮点精度问题
+        let formatter = NumberFormatter()
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = decimals
+        formatter.usesGroupingSeparator = false
+        
+        guard let amountString = formatter.string(from: NSNumber(value: amount)) else {
+            return nil
+        }
+        
+        // 处理小数点
+        let components = amountString.components(separatedBy: ".")
+        let integerPart = components[0]
+        let decimalPart = components.count > 1 ? components[1] : ""
+        
+        // 补齐小数位数
+        let paddedDecimalPart = decimalPart.padding(toLength: decimals, withPad: "0", startingAt: 0)
+        
+        // 组合整数和小数部分
+        let weiString = integerPart + paddedDecimalPart
+        
+        // 移除前导零，但保留至少一个零
+        let trimmedWeiString = weiString.replacingOccurrences(of: "^0+", with: "", options: .regularExpression)
+        let finalWeiString = trimmedWeiString.isEmpty ? "0" : trimmedWeiString
+        
+        return BigUInt(finalWeiString)
     }
 }
