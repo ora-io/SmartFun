@@ -257,11 +257,6 @@ class CreateDetailViewController: SFBaseViewController {
         initialBuyFeeView.titleLabel.text = "Initial Buy".localized()
         gasFeeView.titleLabel.text = "Gas Fee".localized()
         totalFeeView.titleLabel.text = "Total".localized()
-        
-//        creationFeeView.subtitleLabel.text = "1 ORA"
-//        initialBuyFeeView.subtitleLabel.text = "0 ORA"
-//        gasFeeView.subtitleLabel.text = "406.04966 ORA"
-//        totalFeeView.subtitleLabel.text = "407.04966 ORA"
     }
     
     private func setupFeeFont(_ label: [UILabel]) {
@@ -362,8 +357,8 @@ class CreateDetailViewController: SFBaseViewController {
                         // 2. Approve
                         let hash = try await TokenCreationService.shared.approve()
                         
-                        // 3. Create
-                        let creationFeeWei = BigUInt((self.creationFee! + self.gasFee! + self.initialBuy) * pow(10.0, 18))
+                        // 3. Create, totalAmount不需要gasFee
+                        let totalAmount = BigUInt((self.creationFee! + self.initialBuy) * pow(10.0, 18))
                         self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithApprove(
                             memeName: tokenName,
                             memeTicker: tokenTicker,
@@ -372,7 +367,7 @@ class CreateDetailViewController: SFBaseViewController {
                             id: tokenRandomId,
                             isInitialBuy: (self.initialBuy > 0.0),
                             initialBuyAmount: Utils.amountToWei(self.initialBuy),
-                            totalAmount: creationFeeWei,
+                            totalAmount: totalAmount,
                             salt: self.tokenSalt!)
                     } else {
                         
