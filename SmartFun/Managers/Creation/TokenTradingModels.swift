@@ -8,6 +8,38 @@
 import Web3
 import Web3ContractABI
 
+// MARK: - buy
+struct BuyExactInConfig: ABIEncodable {
+    let token: String
+    let amountOutMin: BigUInt
+    let collateralAmount: BigUInt
+    let tokenIn: String
+    let amountIn: BigUInt
+    
+    func abiEncode(dynamic: Bool) -> String? {
+        do {
+            let addr1 = try EthereumAddress(hex: token, eip55: false)
+            let addr2 = try EthereumAddress(hex: tokenIn, eip55: false)
+            let args = SolidityTuple(
+                .address(addr1),
+                .uint(amountOutMin),
+                .uint(collateralAmount),
+                .address(addr2),
+                .uint(amountIn)
+            )
+                
+            return args.abiEncode(dynamic: dynamic)
+            }
+        catch {
+            print("BuyExactInConfig ABI encoding error: \(error)")
+            return nil
+        }
+    }
+}
+
+struct BuyExactInResponse {
+    
+}
 
 // MARK: - EstimateTokenAmount
 struct EstimateTokenAmountConfig: ABIEncodable {
@@ -80,7 +112,7 @@ struct EstimateCollateralConfig: ABIEncodable {
     }
 }
 
-
+/// 合约返回结果
 struct EstimateCollateralAmountResponse {
     var collateralOut: BigUInt?
     var helioFee: BigUInt?

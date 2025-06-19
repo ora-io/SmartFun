@@ -446,118 +446,6 @@ extension TokenCreationService {
         }
     }
     
-    func approve() async throws -> String? {
-#if DEBUG
-        let chainId = TokenChain.base.rawValue
-        let chainIdHex = "0x14A34"
-        let rpc = "https://base-sepolia-rpc.publicnode.com/"
-#else
-        let chainId = TokenChain.base.rawValue
-        let chainIdHex = "0x2105"
-        let rpc = "https://mainnet.base.org"
-#endif
-        
-        // 1. 获取钱包地址
-        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
-            throw NSError(domain: "No wallet address", code: -1)
-        }
-        
-        // 2. 获取钱包实例
-        guard let wallet = PrivyManager.shared.privyUser.embeddedEthereumWallets.first else {
-            throw NSError(domain: "No embedded wallet", code: -1)
-        }
-        
-        // 3. 切换网络到Base Sepolia
-        await wallet.provider.switchChain(chainId: TokenChain.base.rawValue, rpcUrl: "https://base-sepolia-rpc.publicnode.com/")
-        
-        // 4. 准备合约调用数据
-        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
-        guard let contractAddress = try? EthereumAddress(hex: contractAttr.oraToken, eip55: false) else {
-            throw NSError(domain: "Invalid contract address", code: -1)
-        }
-        
-        // 5. 准备ABI
-        let abiJSON = """
-        [
-            {
-                "constant": false,
-                "inputs": [
-                    {
-                        "name": "spender",
-                        "type": "address"
-                    },
-                    {
-                        "name": "amount",
-                        "type": "uint256"
-                    }
-                ],
-                "name": "approve",
-                "outputs": [
-                    {
-                        "name": "",
-                        "type": "bool"
-                    }
-                ],
-                "payable": false,
-                "stateMutability": "nonpayable",
-                "type": "function"
-            }
-        ]
-        """
-        
-        guard let abiData = abiJSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
-        }
-        
-        // 6. 创建合约对象
-        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
-//        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(10 ) * BigUInt(10).power(18))
-        let data = contract["approve"]!(args).encodeABI()
-        
-        
-        // 7. 获取nonce
-        let nonce = try await fetchTransactionNonce()
-        let nonceValue = try BigUInt(nonce.quantity)
-        print("Approve nonce: \(nonceValue)")
-        
-        // 8. 构造交易参数
-        let tx = try JSONEncoder().encode([
-            "to": contractAttr.oraToken,
-            "value": "0x0",
-            "chainId": chainIdHex,
-            "from": walletAddress,
-            "data": data?.hex(),
-            "nonce": "0x" + String(nonceValue, radix: 16),  // 确保nonce有0x前缀
-            "gas": "0x" + String(BigUInt(5000000), radix: 16),
-            "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
-            "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
-            "type": "0x2"
-        ])
-        
-        guard let txString = String(data: tx, encoding: .utf8) else {
-            throw NSError(domain: "Failed to encode transaction", code: -1)
-        }
-        
-        // 9. Privy签名交易
-        let signedTx = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_signTransaction",
-                params: [txString]
-            )
-        )
-        
-        // 10. 发送交易
-        let transactionHash = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_sendRawTransaction",
-                params: [signedTx]
-            )
-        )
-        print("approve: \(transactionHash)")
-        return transactionHash
-    }
-    
     func signPermit(oraTokenData: OraTokenData, totalPayOraAmount: BigUInt) async throws -> PermitSignature {
         guard let wallet = PrivyManager.shared.privyUser?.embeddedEthereumWallets.first else {
             throw NSError(domain: "No embedded wallet", code: -1)
@@ -690,138 +578,6 @@ extension TokenCreationService {
     }
     
     /// 使用 Privy 创建 AI Meme Token (Base Sepolia)
-    func createAIMemeTokenWithApprove(
-        memeName: String,
-        memeTicker: String,
-        prompt: String,
-        memeDescription: String,
-        id: String,
-        isInitialBuy: Bool,
-        initialBuyAmount: BigUInt?,
-        totalAmount: BigUInt,
-        salt: String,
-        memeTwitter: String? = nil,
-        memeTelegram: String? = nil,
-        memeWebsite: String? = nil
-    ) async throws -> String {
-        // 1. 获取钱包地址
-        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
-            throw NSError(domain: "No wallet address", code: -1)
-        }
-
-        // 2. 获取钱包实例 & 切换privy的chainid
-        guard let wallet = PrivyManager.shared.privyUser.embeddedEthereumWallets.first else {
-            throw NSError(domain: "No embedded wallet", code: -1)
-        }
-#if DEBUG
-        let chainId = TokenChain.base.rawValue
-        let chainIdHex = "0x14A34"
-        let rpc = "https://base-sepolia-rpc.publicnode.com/"
-        #else
-        let chainId = TokenChain.base.rawValue
-        let chainIdHex = "0x2105"
-        let rpc = "https://mainnet.base.org"
-#endif
-        await wallet.provider.switchChain(chainId: chainId, rpcUrl: rpc)
-
-        // 3. 准备合约调用数据
-        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
-        guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
-            throw NSError(domain: "Invalid contract address", code: -1)
-        }
-
-        guard let abiData = SFABIConstants.createSmartTokenWithPermit_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
-        }
-
-        // 4. 构造合约调用参数
-        
-        let args: ABIEncodable
-        let funcName: String
-        
-        if isInitialBuy {
-            let obj = try await TokenTradingService.shared.estimateTokenAmount(tokenIn: contractAttr.oraToken, amount: initialBuyAmount!)
-            if let obj = obj, let tokenAmountMin = obj.tokensOut, let oraAmount = obj.oraAmount {
-                funcName = "createSmartTokenAndBuy"
-                args = TokenCreationAndBuyConfig(
-                    name: memeName,
-                    symbol: memeTicker,
-                    ticker: memeTicker,
-                    systemPrompt: prompt,
-                    description: memeDescription,
-                    ID: id,
-                    creator: walletAddress,
-                    tokenAmountMin: tokenAmountMin,
-                    collateralAmount: oraAmount,
-                    tokenIn: SFContractAttrModel(chain: .base).oraToken,
-                    tokenInAmount: totalAmount,
-                    salt: salt
-                )
-            } else {
-                throw NSError(domain: "Failed to estimate token amount", code: -1)
-            }
-        } else {
-            funcName = "createSmartToken"
-            args = TokenCreationConfig(
-                name: memeName,
-                symbol: memeTicker,
-                ticker: memeTicker,
-                systemPrompt: prompt,
-                description: memeDescription,
-                ID: id,
-                creator: walletAddress,
-                tokenIn: SFContractAttrModel(chain: .base).oraToken,
-                tokenInAmount: totalAmount,
-                salt: salt
-            )
-        }
-        var contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-        var data = contract[funcName]!(args).encodeABI()
-
-        // 5. 构造交易参数
-        let nonce2 = try await self.fetchTransactionNonce()
-        let nonceValue = nonce2.quantity + 1
-        print("Create(approve) nonce: \(nonceValue)")
-        let tx = try JSONEncoder().encode([
-            "to": contractAttr.aiMemeFactoryProxy,
-            "value": "0x0",
-            "chainId": chainIdHex,
-            "from": walletAddress,
-            "data": data?.hex() ?? "",
-            "nonce": "0x" + String(nonceValue, radix: 16),
-            "gas": "0x" + String(BigUInt(50000000), radix: 16),
-            "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
-            "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
-            "type": "0x2"
-        ])
-        
-        guard let txString = String(data: tx, encoding: .utf8) else {
-            throw NSError(domain: "Failed to encode transaction", code: -1)
-        }
-        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
-//        let trimmedTx = txString.replacingOccurrences(of: "", with: "")
-        
-        // 6. Privy签名交易
-        let signedTx = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_signTransaction",
-                params: [trimmedTx]
-            )
-        )
-//        print("Transaction signed: \(signedTx)")
-
-        // 7. 发送签名后的交易
-        let transactionHash = try await wallet.provider.request(
-            EthereumRpcRequest(
-                method: "eth_sendRawTransaction",
-                params: [signedTx]
-            )
-        )
-        print("Transaction sent with hash: \(transactionHash)")
-        return transactionHash
-    }
-    
-    /// 使用 Privy 创建 AI Meme Token (Base Sepolia)
     func createAIMemeTokenWithPermit(
         memeName: String,
         memeTicker: String,
@@ -847,16 +603,7 @@ extension TokenCreationService {
         guard let wallet = PrivyManager.shared.privyUser.embeddedEthereumWallets.first else {
             throw NSError(domain: "No embedded wallet", code: -1)
         }
-#if DEBUG
-        let chainId = TokenChain.base.rawValue
-        let chainIdHex = "0x14A34"
-        let rpc = "https://base-sepolia-rpc.publicnode.com/"
-        #else
-        let chainId = TokenChain.base.rawValue
-        let chainIdHex = "0x2105"
-        let rpc = "https://mainnet.base.org"
-#endif
-        await wallet.provider.switchChain(chainId: chainId, rpcUrl: rpc)
+        await wallet.provider.switchChain(chainId: contractAttr.chainId, rpcUrl: contractAttr.baseRpcUrl)
 
         // 3. 准备合约调用数据
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
@@ -904,7 +651,7 @@ extension TokenCreationService {
         let tx = try JSONEncoder().encode([
             "to": contractAttr.aiMemeFactoryProxy,
             "value": "0x0",
-            "chainId": chainIdHex,
+            "chainId": contractAttr.chainIdHex,
             "from": walletAddress,
             "data": data?.hex() ?? "",
 //            "nonce": "0x" + String(nonce, radix: 16),
@@ -944,7 +691,229 @@ extension TokenCreationService {
     }
 }
 
+// MARK: - Approve
+extension TokenCreationService {
+    func approve() async throws -> String? {
+        // 1. 获取钱包地址
+        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
+            throw NSError(domain: "No wallet address", code: -1)
+        }
+        
+        // 2. 获取钱包实例
+        guard let wallet = PrivyManager.shared.privyUser.embeddedEthereumWallets.first else {
+            throw NSError(domain: "No embedded wallet", code: -1)
+        }
+        
+        // 3. 切换网络到Base Sepolia
+        await wallet.provider.switchChain(chainId: contractAttr.chainId, rpcUrl: contractAttr.baseRpcUrl)
+        
+        // 4. 准备合约调用数据
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        guard let contractAddress = try? EthereumAddress(hex: contractAttr.oraToken, eip55: false) else {
+            throw NSError(domain: "Invalid contract address", code: -1)
+        }
+        
+        // 5. 准备ABI
+        let abiJSON = """
+        [
+            {
+                "constant": false,
+                "inputs": [
+                    {
+                        "name": "spender",
+                        "type": "address"
+                    },
+                    {
+                        "name": "amount",
+                        "type": "uint256"
+                    }
+                ],
+                "name": "approve",
+                "outputs": [
+                    {
+                        "name": "",
+                        "type": "bool"
+                    }
+                ],
+                "payable": false,
+                "stateMutability": "nonpayable",
+                "type": "function"
+            }
+        ]
+        """
+        
+        guard let abiData = abiJSON.data(using: .utf8) else {
+            throw NSError(domain: "Invalid ABI JSON", code: -10)
+        }
+        
+        // 6. 创建合约对象 ---- 最大授权
+        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
+        let data = contract["approve"]!(args).encodeABI()
+        
+        // 7. 获取nonce
+        let nonce = try await fetchTransactionNonce()
+        let nonceValue = try BigUInt(nonce.quantity)
+        print("Approve nonce: \(nonceValue)")
+        
+        // 8. 构造交易参数
+        let tx = try JSONEncoder().encode([
+            "to": contractAttr.oraToken,
+            "value": "0x0",
+            "chainId": contractAttr.chainIdHex,
+            "from": walletAddress,
+            "data": data?.hex(),
+            "nonce": "0x" + String(nonceValue, radix: 16),  // 确保nonce有0x前缀
+            "gas": "0x" + String(BigUInt(5000000), radix: 16),
+            "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
+            "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
+            "type": "0x2"
+        ])
+        
+        guard let txString = String(data: tx, encoding: .utf8) else {
+            throw NSError(domain: "Failed to encode transaction", code: -1)
+        }
+        
+        // 9. Privy签名交易
+        let signedTx = try await wallet.provider.request(
+            EthereumRpcRequest(
+                method: "eth_signTransaction",
+                params: [txString]
+            )
+        )
+        
+        // 10. 发送交易
+        let transactionHash = try await wallet.provider.request(
+            EthereumRpcRequest(
+                method: "eth_sendRawTransaction",
+                params: [signedTx]
+            )
+        )
+        print("approve: \(transactionHash)")
+        return transactionHash
+    }
+    
+    func createAIMemeTokenWithApprove(
+        memeName: String,
+        memeTicker: String,
+        prompt: String,
+        memeDescription: String,
+        id: String,
+        isInitialBuy: Bool,
+        initialBuyAmount: BigUInt?,
+        totalAmount: BigUInt,
+        salt: String,
+        memeTwitter: String? = nil,
+        memeTelegram: String? = nil,
+        memeWebsite: String? = nil
+    ) async throws -> String {
+        // 1. 获取钱包地址
+        guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
+            throw NSError(domain: "No wallet address", code: -1)
+        }
 
+        // 2. 获取钱包实例 & 切换privy的chainid
+        guard let wallet = PrivyManager.shared.privyUser.embeddedEthereumWallets.first else {
+            throw NSError(domain: "No embedded wallet", code: -1)
+        }
+        await wallet.provider.switchChain(chainId: contractAttr.chainId, rpcUrl: contractAttr.baseRpcUrl)
+
+        // 3. 准备合约调用数据
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        guard let contractAddress = try? EthereumAddress(hex: contractAttr.aiMemeFactoryProxy, eip55: false) else {
+            throw NSError(domain: "Invalid contract address", code: -1)
+        }
+
+        guard let abiData = SFABIConstants.createSmartTokenWithPermit_JSON.data(using: .utf8) else {
+            throw NSError(domain: "Invalid ABI JSON", code: -10)
+        }
+
+        // 4. 构造合约调用参数
+        let args: ABIEncodable
+        let funcName: String
+        if isInitialBuy {
+            let obj = try await TokenTradingService.shared.estimateTokenAmount(tokenIn: contractAttr.oraToken, amount: initialBuyAmount!)
+            if let obj = obj, let tokenAmountMin = obj.tokensOut, let oraAmount = obj.oraAmount {
+                funcName = "createSmartTokenAndBuy"
+                args = TokenCreationAndBuyConfig(
+                    name: memeName,
+                    symbol: memeTicker,
+                    ticker: memeTicker,
+                    systemPrompt: prompt,
+                    description: memeDescription,
+                    ID: id,
+                    creator: walletAddress,
+                    tokenAmountMin: tokenAmountMin,
+                    collateralAmount: oraAmount,
+                    tokenIn: SFContractAttrModel(chain: .base).oraToken,
+                    tokenInAmount: totalAmount,
+                    salt: salt
+                )
+            } else {
+                throw NSError(domain: "Failed to estimate token amount", code: -1)
+            }
+        } else {
+            funcName = "createSmartToken"
+            args = TokenCreationConfig(
+                name: memeName,
+                symbol: memeTicker,
+                ticker: memeTicker,
+                systemPrompt: prompt,
+                description: memeDescription,
+                ID: id,
+                creator: walletAddress,
+                tokenIn: SFContractAttrModel(chain: .base).oraToken,
+                tokenInAmount: totalAmount,
+                salt: salt
+            )
+        }
+        var contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+        var data = contract[funcName]!(args).encodeABI()
+
+        // 5. 构造交易参数
+        let nonce2 = try await self.fetchTransactionNonce()
+        let nonceValue = nonce2.quantity + 1
+        print("Create(approve) nonce: \(nonceValue)")
+        let tx = try JSONEncoder().encode([
+            "to": contractAttr.aiMemeFactoryProxy,
+            "value": "0x0",
+            "chainId": contractAttr.chainIdHex,
+            "from": walletAddress,
+            "data": data?.hex() ?? "",
+            "nonce": "0x" + String(nonceValue, radix: 16),
+            "gas": "0x" + String(BigUInt(50000000), radix: 16),
+            "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
+            "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
+            "type": "0x2"
+        ])
+        
+        guard let txString = String(data: tx, encoding: .utf8) else {
+            throw NSError(domain: "Failed to encode transaction", code: -1)
+        }
+        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
+        
+        // 6. Privy签名交易
+        let signedTx = try await wallet.provider.request(
+            EthereumRpcRequest(
+                method: "eth_signTransaction",
+                params: [trimmedTx]
+            )
+        )
+//        print("Transaction signed: \(signedTx)")
+
+        // 7. 发送签名后的交易
+        let transactionHash = try await wallet.provider.request(
+            EthereumRpcRequest(
+                method: "eth_sendRawTransaction",
+                params: [signedTx]
+            )
+        )
+        print("Transaction sent with hash: \(transactionHash)")
+        return transactionHash
+    }
+}
+
+// MARK: -
 extension TokenCreationService {
     func checkCoinExist(chainId: Int, addr: String, completion: @escaping (CheckCoinExistResponse?, Error?) -> Void) {
         NetworkManager.shared.request(.getCheckCoinExist(chainId: chainId, tokenAddress: addr),
@@ -958,35 +927,3 @@ extension TokenCreationService {
         }
     }
 }
-
-extension TokenCreationService {
-
-    func simulateCreateTokenCall(encodedInputData: String, contractAddress: String, from: String) async throws {
-        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
-
-        let call = EthereumCall(
-            from: try EthereumAddress(hex: from, eip55: false),
-            to: try EthereumAddress(hex: contractAddress, eip55: false),
-            gas: nil,
-            gasPrice: nil,
-            value: EthereumQuantity(quantity: BigUInt(0 * pow(10.0, 18))),  // 如果合约是 payable 且需要 ETH，可改
-            data: try EthereumData(ethereumValue: encodedInputData.stripHexPrefix())
-        )
-
-//        let result: EthereumData = try await withCheckedThrowingContinuation { continuation in
-        let result: EthereumQuantity = try await withCheckedThrowingContinuation { continuation in
-            web3.eth.estimateGas(call: call) { response in
-//            web3.eth.call(call: call, block: .latest) { response in
-                if let error = response.error {
-                    continuation.resume(throwing: error)
-                } else if let result = response.result {
-                    print("✅ callStatic 成功：\(result)")
-                    continuation.resume(returning: result)
-                } else {
-                    continuation.resume(throwing: NSError(domain: "Unknown error", code: -1))
-                }
-            }
-        }
-    }
-}
-
