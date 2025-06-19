@@ -31,7 +31,11 @@ class TokenTradingService {
 // MARK: - Estimate
 extension TokenTradingService {
     /// Estimate token amount
-    func estimateTokenAmount(tokenIn: String, amount: BigUInt) async throws -> EstimateTokenAmountResponse? {
+    /// - Parameters:
+    ///     - tokenAddr: SmartToken地址（查询初始化数量时，即create时，传0）
+    ///     - tokenIn: 支付的抵押资产地址（如oraToken，USDC等）
+    ///     - amount: 支持的抵押资产的数量
+    func estimateTokenAmount(tokenAddr: String = "0x0000000000000000000000000000000000000000", tokenIn: String, amount: BigUInt) async throws -> EstimateTokenAmountResponse? {
         guard let contractAddress = getContractAddress() else {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
@@ -39,7 +43,7 @@ extension TokenTradingService {
             throw NSError(domain: "Invalid ABI JSON", code: -10)
         }
         
-        let args = EstimateTokenAmountConfig(tokenAddr: "0x0000000000000000000000000000000000000000", tokenIn: tokenIn, amountCollateral: amount)
+        let args = EstimateTokenAmountConfig(tokenAddr: tokenAddr, tokenIn: tokenIn, amountCollateral: amount)
         let web3 = getWeb3Client()
         do {
             let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
@@ -94,7 +98,11 @@ extension TokenTradingService {
 // MARK: - BuyExactIn
 extension TokenTradingService {
     
-    func buyExactIn(token: String, collateralAmount: Double) async throws {
+    /// 买入smart token
+    ///  - parameters:
+    ///      - targetToken: 要买入的smart token
+    ///      - collateralAmount: 愿意抵押的ora token数量
+    func buyExactIn(targetToken: String, collateralAmount: Double) async throws {
         guard let walletAddress = PrivyManager.shared.privyWalletAddress else {
             throw NSError(domain: "Invalid wallet address", code: -1)
         }
@@ -112,22 +120,33 @@ extension TokenTradingService {
         
         let web3 = getWeb3Client()
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+
+        let testToken = "0x64bd7e4f2e18907bdf9613c1de7e14a81facc528"
+        let bigAmount = Utils.amountToWei(collateralAmount)
+        guard let estimateRes = try await self.estimateTokenAmount(tokenAddr: testToken, tokenIn: contractAttr.oraToken, amount: bigAmount!),
+              let tokensOut = estimateRes.tokensOut else {
+            throw NSError(domain: "Failed to estimate token amount", code: -200)
+        }
         
+#warning("滑点逻辑？？？？？")
+        let outMin = tokensOut
         
+        // 先假设抵押100个ora
         guard let cAmount = Utils.amountToWei(collateralAmount) else {
             throw NSError(domain: "Failed to convert params", code: -100)
         }
-        let config = BuyExactInConfig(token: token,
-                                      amountOutMin: 0,
+        
+        let config = BuyExactInConfig(token: testToken,
+                                      amountOutMin: outMin,
                                       collateralAmount: cAmount,
                                       tokenIn: contractAttr.oraToken,
-                                      amountIn: 100)
-        var data = contract["buyExactIn"]!(config).encodeABI()
+                                      amountIn: cAmount)
+        let data = contract["buyExactIn"]!(config).encodeABI()
         
         // 5. 构造交易参数
         let nonce2 = try await TokenCreationService.shared.fetchTransactionNonce()
         let nonceValue = nonce2.quantity + 1
-        print("Create(approve) nonce: \(nonceValue)")
+        print("Buy (approve) nonce: \(nonceValue)")
         let tx = try JSONEncoder().encode([
             "to": contractAttr.aiMemeFactoryProxy,
             "value": "0x0",
