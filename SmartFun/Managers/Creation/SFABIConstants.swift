@@ -8,6 +8,7 @@
 
 enum SFABIConstants {
     
+    /// EIP712 - Ora token data
     static let eip712_JSON = """
             [
               {
@@ -306,4 +307,45 @@ enum SFABIConstants {
       }
     ]
     """
+}
+
+// MARK: - 
+class SFContractAttrModel {
+    var oraToken: String
+    var aiMemeFactoryProxy: String
+    var uniswapV3Swap: String
+    var baseRpcUrl: String
+    
+    init(chain: TokenChain) {
+        if chain == .base {
+#if DEBUG
+            oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
+            baseRpcUrl = "https://base-sepolia-rpc.publicnode.com/"
+            // v1
+//            aiMemeFactoryProxy = "0x2C7fc9c0e3c7afBB6AF598F8eE6370ae9a2088E7"
+//            uniswapV3Swap = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
+            // v2
+            aiMemeFactoryProxy = "0x5ba95822E67204129Fa2D4f86977CB362d1f70f0"
+            uniswapV3Swap = "0xE3E5C04B4A6d558713f49db96690FD1c369e694F"
+            
+#else
+            oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
+            aiMemeFactoryProxy = "0xecF3331C75803634408F876b155648c47503643f"
+            uniswapV3Swap = "0xf5583eE54af403409193a0C0caE83b4FF61706Ba"
+            baseRpcUrl = "https://mainnet.base.org"
+#endif
+        } else {
+#if DEBUG
+            oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
+            aiMemeFactoryProxy = "0x2C7fc9c0e3c7afBB6AF598F8eE6370ae9a2088E7"
+            uniswapV3Swap = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
+            baseRpcUrl = "https://sepolia.base.org"
+#else
+            oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
+            aiMemeFactoryProxy = "0xecF3331C75803634408F876b155648c47503643f"
+            uniswapV3Swap = "0xf5583eE54af403409193a0C0caE83b4FF61706Ba"
+            baseRpcUrl = "https://mainnet.base.org"
+#endif
+        }
+    }
 }
