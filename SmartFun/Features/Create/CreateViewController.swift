@@ -176,6 +176,7 @@ class CreateViewController: SFBaseViewController {
         dst.tokenName = name
         dst.tokenTicker = ticker
         dst.tokenDesc = desc
+        dst.parentVC = self
         self.present(dst, animated: true)
         
 //        Task {

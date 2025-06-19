@@ -19,7 +19,7 @@ class CreateDetailViewController: SFBaseViewController {
     private var gasFeeView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
     private var totalFeeView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
     
-    private var bLoading = true
+    private var bLoading = true    // 一上来就需要加载数据，所以默认值为true
     private var ethBalance: Double?
     private var oraBalance: Double?
     private var creationFee: Double?
@@ -38,13 +38,15 @@ class CreateDetailViewController: SFBaseViewController {
     
     private var signPermit: PermitSignature?
     
-    private var newTokenAddress: String?    // 成功创建后返回的结果
+    private var creationTransactionHash: String?    // 成功创建后返回的结果
     
     var tokenName: String!
     var tokenTicker: String!
     var tokenDesc: String?
     
     let useApprove = true
+    
+    var parentVC: SFBaseViewController!
     
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -339,8 +341,9 @@ class CreateDetailViewController: SFBaseViewController {
         
         Task {
             if let hash = self.tokenInitCodeHash {
-                self.confirmBtn.isEnabled = false
-                
+                await MainActor.run {
+                    self.confirmBtn.showLoadingWithTitle()
+                }
                 // 1. 从服务器拉取salt
                 self.tokenSalt = await TokenCreationService.shared.fetchInitCodeSalt(initCode: hash)
                 // 保护机制？
@@ -359,7 +362,7 @@ class CreateDetailViewController: SFBaseViewController {
                         
                         // 3. Create, totalAmount不需要gasFee
                         let totalAmount = BigUInt((self.creationFee! + self.initialBuy) * pow(10.0, 18))
-                        self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithApprove(
+                        self.creationTransactionHash = try await TokenCreationService.shared.createAIMemeTokenWithApprove(
                             memeName: tokenName,
                             memeTicker: tokenTicker,
                             prompt: tokenPrompt,
@@ -370,7 +373,6 @@ class CreateDetailViewController: SFBaseViewController {
                             totalAmount: totalAmount,
                             salt: self.tokenSalt!)
                     } else {
-                        
                         // 2. 获取OraTokenData
                         do {
                             self.oraTokenData = try await TokenCreationService.shared.fetchOraTokenData()
@@ -396,7 +398,7 @@ class CreateDetailViewController: SFBaseViewController {
                             }
                             
                             // 4. Create
-                            self.newTokenAddress = try await TokenCreationService.shared.createAIMemeTokenWithPermit(memeName: tokenName,
+                            self.creationTransactionHash = try await TokenCreationService.shared.createAIMemeTokenWithPermit(memeName: tokenName,
                                                                                                                     memeTicker: tokenTicker,
                                                                                                                     prompt: tokenPrompt,
                                                                                                                     memeDescription: tokenDesc ?? "",
@@ -416,7 +418,29 @@ class CreateDetailViewController: SFBaseViewController {
                         }
                     }
                 }
-                self.confirmBtn.isEnabled = true
+//                try? await Task.sleep(nanoseconds: 5 * 1_000_000_000)  // 10秒（单位是纳秒）
+                await MainActor.run {
+                    self.confirmBtn.hideLoadingWithTitle()
+                    self.dismiss(animated: true) {
+                        let vc = ConfirmSheetVC()
+                        vc.modalPresentationStyle = .pageSheet
+                        if let sheet = vc.sheetPresentationController {
+                            sheet.detents = [.custom(resolver: { _ in return 250 })]
+                            sheet.preferredCornerRadius = 0  // 去掉圆角
+                            sheet.delegate = self
+                        }
+                        if let hash = self.creationTransactionHash {
+                            vc.descLabel.text = "\(hash)"
+                        } else {
+                            vc.descLabel.text = "Your smart token is created successfully."
+                        }
+                        vc.button.addAction(UIAction { _ in
+                            vc.dismiss(animated: true)
+                        }, for: .touchUpInside)
+                        vc.button.setTitle("Done".localized(), for: .normal)
+                        self.parentVC.present(vc, animated: true)
+                    }
+                }
             }
         }
     }
@@ -430,6 +454,12 @@ class CreateDetailViewController: SFBaseViewController {
             self.view.makeToast("\(prefix)", position: .center)
         }
     }
+}
+
+extension CreateDetailViewController: UISheetPresentationControllerDelegate {
+    func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
+            return !bLoading
+        }
 }
 
 extension CreateDetailViewController: UITextFieldDelegate {
