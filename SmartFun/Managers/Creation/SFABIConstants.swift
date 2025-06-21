@@ -46,6 +46,34 @@ enum SFABIConstants {
     ]
     """
     
+    static let sellExactIn_JSON = """
+    [
+      {
+        "type": "function",
+        "name": "sellExactIn",
+        "inputs": [
+          {
+            "name": "_token",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "_tokenAmount",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "_amountCollateralMin",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ],
+        "outputs": [],
+        "stateMutability": "payable"
+      }
+    ]
+    """
+    
     /// EIP712 - Ora token data
     static let eip712_JSON = """
             [

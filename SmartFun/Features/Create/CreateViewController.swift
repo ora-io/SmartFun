@@ -162,30 +162,31 @@ class CreateViewController: SFBaseViewController {
 //            }
 //        }
         
-        guard let name = self.nameInputView.textView.text,
-              let ticker = self.tickerInputView.textView.text,
-                  let desc = self.descInputView.textView.text else{
-            self.view.makeToast("Name, ticker and description are required.", position: .center)
-            return
-        }
-        if name.isEmpty || ticker.isEmpty || desc.isEmpty {
-            self.view.makeToast("Name, ticker and description are required.", position: .center)
-            return
-        }
-        let dst = CreateDetailViewController()
-        dst.tokenName = name
-        dst.tokenTicker = ticker
-        dst.tokenDesc = desc
-        dst.parentVC = self
-        self.present(dst, animated: true)
-        
-//        Task {
-//            do {
-//                try await TokenCreationService.shared.approve()
-//                try await TokenTradingService.shared.buyExactIn(targetToken: "", collateralAmount: 22)
-//            } catch {
-//                print("Failed to buy: \(error.localizedDescription)")
-//            }
+//        guard let name = self.nameInputView.textView.text,
+//              let ticker = self.tickerInputView.textView.text,
+//                  let desc = self.descInputView.textView.text else{
+//            self.view.makeToast("Name, ticker and description are required.", position: .center)
+//            return
 //        }
+//        if name.isEmpty || ticker.isEmpty || desc.isEmpty {
+//            self.view.makeToast("Name, ticker and description are required.", position: .center)
+//            return
+//        }
+//        let dst = CreateDetailViewController()
+//        dst.tokenName = name
+//        dst.tokenTicker = ticker
+//        dst.tokenDesc = desc
+//        dst.parentVC = self
+//        self.present(dst, animated: true)
+        
+        Task {
+            do {
+                try await TokenCreationService.shared.approve()
+//                try await TokenTradingService.shared.buyExactIn(targetToken: "", collateralAmount: 22)
+                try await TokenTradingService.shared.sellExactIn(targetToken: "", tokenAmount: 1300000)
+            } catch {
+                print("Failed to buy: \(error.localizedDescription)")
+            }
+        }
     }
 }

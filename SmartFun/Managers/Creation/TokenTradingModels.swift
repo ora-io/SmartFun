@@ -41,6 +41,34 @@ struct BuyExactInResponse {
     
 }
 
+// MARK: Sell
+struct SellExactInConfig: ABIEncodable {
+    let token: String
+    let tokenAmount: BigUInt
+    let amountCollateralMin: BigUInt
+    
+    func abiEncode(dynamic: Bool) -> String? {
+        do {
+            let addr1 = try EthereumAddress(hex: token, eip55: false)
+            let args = SolidityTuple(
+                .address(addr1),
+                .uint(tokenAmount),
+                .uint(amountCollateralMin)
+            )
+                
+            return args.abiEncode(dynamic: dynamic)
+            }
+        catch {
+            print("SellExactInConfig ABI encoding error: \(error)")
+            return nil
+        }
+    }
+}
+
+struct SellExactInResponse {
+    
+}
+
 // MARK: - EstimateTokenAmount
 struct EstimateTokenAmountConfig: ABIEncodable {
     let tokenAddr: String
