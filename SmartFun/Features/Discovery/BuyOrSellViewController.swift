@@ -7,7 +7,7 @@
 
 import UIKit
 
-class TopupViewController: SFBaseViewController {
+class BuyOrSellViewController: SFBaseViewController {
     
     enum OpType {
         case topup
@@ -28,7 +28,7 @@ class TopupViewController: SFBaseViewController {
     private var textField: UITextField = {
         let tf = UITextField()
         tf.isEnabled = false
-        tf.placeholder = "$100"
+        tf.placeholder = "100"
         tf.textColor = .label
         tf.font = UIFont.appFont(size: 50, weight: .semibold)
         tf.textAlignment = .center
@@ -169,7 +169,11 @@ class TopupViewController: SFBaseViewController {
             do {
                 let _ = try await TokenCreationService.shared.approve()
                 if self.opType == .buy {
-                    try await TokenTradingService.shared.buyExactIn(targetToken: "", collateralAmount: amount)
+                    if self.targetToken.is_migrate {    // 外盘走uniswap
+                        
+                    } else {    // 内盘走合约
+                        try await TokenTradingService.shared.buyExactIn(targetToken: "", collateralAmount: amount)
+                    }
                 } else {
                     try await TokenTradingService.shared.sellExactIn(targetToken: "", tokenAmount: amount)
                 }
@@ -218,7 +222,7 @@ class TopupViewController: SFBaseViewController {
 //    }
 //}
 
-extension TopupViewController: MTSlideToOpenDelegate {
+extension BuyOrSellViewController: MTSlideToOpenDelegate {
     func mtSlideToOpenDelegateDidFinish(_ sender: MTSlideToOpenView) {
         print("fjkdlsfjldjfldsjfkldjfksldfjdlskfjdlk")
     }

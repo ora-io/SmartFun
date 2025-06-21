@@ -121,13 +121,15 @@ class TokenDetailViewController: SFBaseViewController {
 
         if self.currentToken.is_migrate {
             Task {
-                self.poolObj = await TokenAssetService.shared.fetchPoolByTokenAddress(self.currentToken.address)
-                guard let pool = self.poolObj, let poolAddr = pool.address else { return }
+//                self.poolObj = await TokenAssetService.shared.fetchPoolByTokenAddress(self.currentToken.address)
+//                guard let pool = self.poolObj, let poolAddr = pool.address else { return }
+                
+                guard let poolAddr = self.currentToken.pool else { return }
                 
                 // 填充一些数据
                 await MainActor.run {
                     self.hideLoading()
-                    self.updateTokenInfo(pool: pool)
+                    self.updateTokenInfo()
                 }
                     
                 self.ohlcvList = await TokenAssetService.shared.fetchOhlcvByPoolAddress(poolAddr)
@@ -325,13 +327,13 @@ class TokenDetailViewController: SFBaseViewController {
         }
         
         buyBtn.addAction(UIAction { _ in
-            let dst = TopupViewController()
+            let dst = BuyOrSellViewController()
             dst.targetToken = self.currentToken
             dst.opType = .buy
             self.present(dst, animated: true)
         }, for: .touchUpInside)
         sellBtn.addAction(UIAction { _ in
-            let dst = TopupViewController()
+            let dst = BuyOrSellViewController()
             dst.targetToken = self.currentToken
             dst.opType = .sell
             self.present(dst, animated: true)
