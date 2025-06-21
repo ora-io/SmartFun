@@ -185,10 +185,10 @@ class CreateViewController: SFBaseViewController {
 //                try await TokenTradingService.shared.checkPoolExists(tokenA: "0x3767df90b5BcFC1637288a2f7f0391085611475e",
 //                                                                     tokenB: "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A",
 //                                                                     fee: 10000)
-                try await TokenTradingService.shared.checkPoolExists(tokenA: "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A",
-                                                                     tokenB: "0x3767df90b5BcFC1637288a2f7f0391085611475e",
-                                                                     fee: 10000)
-//                try await TokenTradingService.shared.buyUniswapV3(tokenAddr: "0x3767df90b5BcFC1637288a2f7f0391085611475e", amount: "100000")
+//                try await TokenTradingService.shared.checkPoolExists(tokenA: "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A",
+//                                                                     tokenB: "0x3767df90b5BcFC1637288a2f7f0391085611475e",
+//                                                                     fee: 10000)
+                try await TokenTradingService.shared.buyUniswapV3(tokenAddr: "0x3767df90b5BcFC1637288a2f7f0391085611475e", amount: "100000")
 //                try await TokenTradingService.shared.buyExactIn(targetToken: "", collateralAmount: 22)
 //                try await TokenTradingService.shared.sellExactIn(targetToken: "", tokenAmount: 1300000)
             } catch {

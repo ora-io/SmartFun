@@ -377,85 +377,32 @@ enum SFABIConstants {
     /// UniswapV3 Swap ABI
     static let uniswapV3Swap_JSON = """
     [
-      {
-        "type": "function",
-        "name": "exactInputSingle",
-        "inputs": [
           {
-            "name": "params",
-            "type": "tuple",
-            "components": [
-              { "name": "tokenIn", "type": "address" },
-              { "name": "tokenOut", "type": "address" },
-              { "name": "fee", "type": "uint24" },
-              { "name": "recipient", "type": "address" },
-              { "name": "deadline", "type": "uint256" },
-              { "name": "amountIn", "type": "uint256" },
-              { "name": "amountOutMinimum", "type": "uint256" },
-              { "name": "sqrtPriceLimitX96", "type": "uint160" }
-            ]
+            "inputs": [
+              {
+                "components": [
+                  { "internalType": "address", "name": "tokenIn", "type": "address" },
+                  { "internalType": "address", "name": "tokenOut", "type": "address" },
+                  { "internalType": "uint256", "name": "amount", "type": "uint256" },
+                  { "internalType": "uint24", "name": "fee", "type": "uint24" },
+                  { "internalType": "uint160", "name": "sqrtPriceLimitX96", "type": "uint160" }
+                ],
+                "internalType": "struct IQuoterV2.QuoteExactOutputSingleParams",
+                "name": "params",
+                "type": "tuple"
+              }
+            ],
+            "name": "quoteExactOutputSingle",
+            "outputs": [
+              { "internalType": "uint256", "name": "amountIn", "type": "uint256" },
+              { "internalType": "uint160", "name": "sqrtPriceX96After", "type": "uint160" },
+              { "internalType": "uint32", "name": "initializedTicksCrossed", "type": "uint32" },
+              { "internalType": "uint256", "name": "gasEstimate", "type": "uint256" }
+            ],
+            "stateMutability": "view",
+            "type": "function"
           }
-        ],
-        "outputs": [
-          { "name": "amountOut", "type": "uint256" }
-        ],
-        "stateMutability": "payable"
-      },
-      {
-        "type": "function",
-        "name": "exactOutputSingle",
-        "inputs": [
-          {
-            "name": "params",
-            "type": "tuple",
-            "components": [
-              { "name": "tokenIn", "type": "address" },
-              { "name": "tokenOut", "type": "address" },
-              { "name": "fee", "type": "uint24" },
-              { "name": "recipient", "type": "address" },
-              { "name": "deadline", "type": "uint256" },
-              { "name": "amountOut", "type": "uint256" },
-              { "name": "amountInMaximum", "type": "uint256" },
-              { "name": "sqrtPriceLimitX96", "type": "uint160" }
-            ]
-          }
-        ],
-        "outputs": [
-          { "name": "amountIn", "type": "uint256" }
-        ],
-        "stateMutability": "payable"
-      },
-      {
-        "type": "function",
-        "name": "quoteExactInputSingle",
-        "inputs": [
-          { "name": "tokenIn", "type": "address" },
-          { "name": "tokenOut", "type": "address" },
-          { "name": "fee", "type": "uint24" },
-          { "name": "amountIn", "type": "uint256" },
-          { "name": "sqrtPriceLimitX96", "type": "uint160" }
-        ],
-        "outputs": [
-          { "name": "amountOut", "type": "uint256" }
-        ],
-        "stateMutability": "nonpayable"
-      },
-      {
-        "type": "function",
-        "name": "quoteExactOutputSingle",
-        "inputs": [
-          { "name": "tokenIn", "type": "address" },
-          { "name": "tokenOut", "type": "address" },
-          { "name": "fee", "type": "uint24" },
-          { "name": "amountOut", "type": "uint256" },
-          { "name": "sqrtPriceLimitX96", "type": "uint160" }
-        ],
-        "outputs": [
-          { "name": "amountIn", "type": "uint256" }
-        ],
-        "stateMutability": "nonpayable"
-      }
-    ]
+        ]
     """
 }
 

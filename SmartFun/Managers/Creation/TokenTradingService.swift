@@ -22,20 +22,13 @@ class TokenTradingService {
         }
         return contractAddress
     }
-    
-    private func getUniswapV3ContractAddress() -> EthereumAddress? {
-        guard let contractAddress = try? EthereumAddress(hex: contractAttr.smartFunSwapAddress, eip55: false) else {
-            return nil
-        }
-        return contractAddress
-    }
-    
+
     private func getWeb3Client() -> Web3 {
         return Web3(rpcURL: contractAttr.baseRpcUrl)
     }
 }
 
-// MARK: - Estimate
+// MARK: - Estimate - SmartFun合约
 extension TokenTradingService {
     /// Estimate token amount
     /// - Parameters:
@@ -93,132 +86,6 @@ extension TokenTradingService {
                         continuation.resume(returning: obj)
                     } else {
                         continuation.resume(throwing: NSError(domain: "No dadta returned", code: -2))
-                    }
-                }
-            }
-        } catch {
-            throw error
-        }
-    }
-    
-    /// Estimate ORA amount needed for UniswapV3 swap
-    func estimateUniswapV3OraAmount(tokenAddr: String, tokenAmount: BigUInt) async throws -> UniswapV3QuoteResponse? {
-        guard let contractAddress = getUniswapV3ContractAddress() else {
-            throw NSError(domain: "Invalid UniswapV3 contract address", code: -1)
-        }
-        guard let abiData = SFABIConstants.uniswapV3Swap_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
-        }
-        
-        // 使用 0.3% 的费率（3000）
-        let fee: UInt32 = 10000
-        // sqrtPriceLimitX96 = 0 表示没有价格限制
-        let sqrtPriceLimitX96 = BigUInt(0)
-        
-        let args = UniswapV3QuoteConfig(
-            tokenIn: contractAttr.oraToken,
-            tokenOut: tokenAddr,
-            fee: fee,
-            amountIn: tokenAmount,
-            sqrtPriceLimitX96: sqrtPriceLimitX96
-        )
-        
-        let web3 = getWeb3Client()
-        do {
-            let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-            return try await withCheckedThrowingContinuation { continuation in
-                contract["quoteExactInputSingle"]!(args).call { (result, error) in
-                    if let error = error {
-                        continuation.resume(throwing: error)
-                    } else if let result = result {
-                        let obj = UniswapV3QuoteResponse(from: result)
-                        continuation.resume(returning: obj)
-                    } else {
-                        continuation.resume(throwing: NSError(domain: "No data returned", code: -2))
-                    }
-                }
-            }
-        } catch {
-            throw error
-        }
-    }
-    
-    /// Estimate how many userTokens can be bought with given ORA amount
-    func estimateUniswapV3TokenAmount(tokenAddr: String, oraAmount: BigUInt) async throws -> UniswapV3QuoteResponse? {
-        guard let contractAddress = getUniswapV3ContractAddress() else {
-            throw NSError(domain: "Invalid UniswapV3 contract address", code: -1)
-        }
-        guard let abiData = SFABIConstants.uniswapV3Swap_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
-        }
-        
-        // 使用 1% 的费率（10000）
-        let fee: UInt32 = 10000
-        // sqrtPriceLimitX96 = 0 表示没有价格限制
-        let sqrtPriceLimitX96 = BigUInt(0)
-        
-        let args = UniswapV3QuoteConfig(
-            tokenIn: contractAttr.oraToken,
-            tokenOut: tokenAddr,
-            fee: fee,
-            amountIn: oraAmount,
-            sqrtPriceLimitX96: sqrtPriceLimitX96
-        )
-        
-        let web3 = getWeb3Client()
-        do {
-            let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-            return try await withCheckedThrowingContinuation { continuation in
-                contract["quoteExactInputSingle"]!(args).call { (result, error) in
-                    if let error = error {
-                        continuation.resume(throwing: error)
-                    } else if let result = result {
-                        let obj = UniswapV3QuoteResponse(from: result)
-                        continuation.resume(returning: obj)
-                    } else {
-                        continuation.resume(throwing: NSError(domain: "No data returned", code: -2))
-                    }
-                }
-            }
-        } catch {
-            throw error
-        }
-    }
-    
-    /// Estimate how much ORA is needed to buy given amount of userToken
-    func estimateUniswapV3OraAmountForToken(tokenAddr: String, tokenAmount: BigUInt) async throws -> UniswapV3QuoteOutputResponse? {
-        guard let contractAddress = getUniswapV3ContractAddress() else {
-            throw NSError(domain: "Invalid UniswapV3 contract address", code: -1)
-        }
-        guard let abiData = SFABIConstants.uniswapV3Swap_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
-        }
-        
-        // 使用 1% 的费率（10000）
-        let fee: UInt32 = 10000
-        // sqrtPriceLimitX96 = 0 表示没有价格限制
-        let sqrtPriceLimitX96 = BigUInt(0)
-        
-        let args = UniswapV3QuoteOutputConfig(
-            tokenIn: contractAttr.oraToken,
-            tokenOut: tokenAddr,
-            fee: fee,
-            amountOut: tokenAmount,
-            sqrtPriceLimitX96: sqrtPriceLimitX96
-        )
-        
-        let web3 = getWeb3Client()
-        do {
-            let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-            return try await withCheckedThrowingContinuation { continuation in
-                contract["quoteExactOutputSingle"]!(args).call { (result, error) in
-                    if let error = error {
-                        continuation.resume(throwing: error)
-                    } else if let result = result {
-                        let obj = UniswapV3QuoteOutputResponse(from: result)
-                        continuation.resume(returning: obj)
-                    } else {
-                        continuation.resume(throwing: NSError(domain: "No data returned", code: -2))
                     }
                 }
             }
@@ -305,8 +172,7 @@ extension TokenTradingService {
                 params: [trimmedTx]
             )
         )
-//        print("Transaction signed: \(signedTx)")
-
+        
         // 7. 发送签名后的交易
         let transactionHash = try await wallet.provider.request(
             EthereumRpcRequest(
@@ -335,206 +201,60 @@ extension TokenTradingService {
             throw NSError(domain: "Invalid token amount", code: -100)
         }
         
-        let quoteResponse = try await getUserTokenAmountOut(userTokenAddress: tokenAddr, amountIn: tokenAmount)
-        print(quoteResponse)
+        // 2. 估算需要多少ORA来购买指定数量的userToken
+        let oraAmountNeeded = try await estimateOraNeeded(userTokenAddress: tokenAddr, amountIn: tokenAmount)
+        let divisor = pow(10.0, 18.0)
+        let v1 = Double(String(oraAmountNeeded))! / divisor
+        let v2 = Double(String(tokenAmount))! / divisor
+        print("需要 \(v1) ORA 来购买 \(v2) 个 userToken")
         print()
         
-//        // 2. 直接通过 UniswapV3 查询需要多少 ORA 来购买指定数量的 userToken
-//        guard let quoteResponse = try await estimateUniswapV3OraAmountForToken(tokenAddr: tokenAddr, tokenAmount: tokenAmount) else {
-//            throw NSError(domain: "Failed to estimate ORA amount", code: -200)
-//        }
-//        
-//        let oraAmountNeeded = quoteResponse.amountIn
-//        print("需要 \(oraAmountNeeded) ORA 来购买 \(tokenAmount) 个 userToken")
-//        
-//        // 3. 设置滑点保护（这里设置为 1% 的滑点）
-//        let slippageTolerance = BigUInt(101) // 101% = 1% 滑点
-//        let amountInMaximum = (oraAmountNeeded * slippageTolerance) / BigUInt(100)
-//        
-//        // 4. 设置交易截止时间（当前时间 + 20 分钟）
-//        let deadline = BigUInt(Date().timeIntervalSince1970) + BigUInt(1200) // 20 分钟
-//        
-//        // 5. 准备 UniswapV3 交换参数
-//        guard let contractAddress = getUniswapV3ContractAddress() else {
-//            throw NSError(domain: "Invalid UniswapV3 contract address", code: -1)
-//        }
-//        guard let abiData = SFABIConstants.uniswapV3Swap_JSON.data(using: .utf8) else {
-//            throw NSError(domain: "Invalid ABI JSON", code: -10)
-//        }
-//        
-//        let web3 = getWeb3Client()
-//        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-//        
-//        // 使用 1% 的费率（10000）
-//        let fee: UInt32 = 10000
-//        // sqrtPriceLimitX96 = 0 表示没有价格限制
-//        let sqrtPriceLimitX96 = BigUInt(0)
-//        
-//        let swapConfig = UniswapV3SwapOutputConfig(
-//            tokenIn: contractAttr.oraToken,
-//            tokenOut: tokenAddr,
-//            fee: fee,
-//            recipient: walletAddress,
-//            deadline: deadline,
-//            amountOut: tokenAmount,
-//            amountInMaximum: amountInMaximum,
-//            sqrtPriceLimitX96: sqrtPriceLimitX96
-//        )
-//        
-//        let data = contract["exactOutputSingle"]!(swapConfig).encodeABI()
-//        
-//        // 6. 构造交易参数
-//        let nonce = try await TokenCreationService.shared.fetchTransactionNonce()
-//        let nonceValue = nonce.quantity + 1
-//        print("UniswapV3 swap nonce: \(nonceValue)")
-//        
-//        let tx = try JSONEncoder().encode([
-//            "to": contractAttr.uniswapV3Swap,
-//            "value": "0x0",
-//            "chainId": contractAttr.chainIdHex,
-//            "from": walletAddress,
-//            "data": data?.hex() ?? "",
-//            "nonce": "0x" + String(nonceValue, radix: 16),
-//            "gas": "0x" + String(BigUInt(500000), radix: 16),
-//            "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
-//            "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
-//            "type": "0x2"
-//        ])
-//        
-//        guard let txString = String(data: tx, encoding: .utf8) else {
-//            throw NSError(domain: "Failed to encode transaction", code: -1)
-//        }
-//        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
-//        
-//        // 7. Privy 签名交易
-//        let signedTx = try await wallet.provider.request(
-//            EthereumRpcRequest(
-//                method: "eth_signTransaction",
-//                params: [trimmedTx]
-//            )
-//        )
-//        
-//        // 8. 发送签名后的交易
-//        let transactionHash = try await wallet.provider.request(
-//            EthereumRpcRequest(
-//                method: "eth_sendRawTransaction",
-//                params: [signedTx]
-//            )
-//        )
-//        print("UniswapV3 swap sent with hash: \(transactionHash)")
+        // TODO: 继续实现swap逻辑
+        // 3. 设置滑点保护
+        // 4. 执行swap交易
     }
     
-    func getUserTokenAmountOut(userTokenAddress: String, amountIn: BigUInt ) async throws -> BigUInt {
+    /// 估算购买指定token所需的ORA Coin
+    /// - Parameters:
+    ///    - userTokenAddress: 要买入的token
+    ///    - amountIn: 要买入的数量
+    func estimateOraNeeded(userTokenAddress: String, amountIn: BigUInt) async throws -> BigUInt {
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
-        
-        let abi = """
-        [
-          {
-            "inputs": [
-              {
-                "internalType": "address",
-                "name": "tokenIn",
-                "type": "address"
-              },
-              {
-                "internalType": "address",
-                "name": "tokenOut",
-                "type": "address"
-              },
-              {
-                "internalType": "uint24",
-                "name": "fee",
-                "type": "uint24"
-              },
-              {
-                "internalType": "uint256",
-                "name": "amountIn",
-                "type": "uint256"
-              },
-              {
-                "internalType": "uint160",
-                "name": "sqrtPriceLimitX96",
-                "type": "uint160"
-              }
-            ],
-            "name": "quoteExactInputSingle",
-            "outputs": [
-              {
-                "internalType": "uint256",
-                "name": "amountOut",
-                "type": "uint256"
-              }
-            ],
-            "stateMutability": "view",
-            "type": "function"
-          }
-        ]
-        """
-        
-        let contract = try web3.eth.Contract(json: abi.data(using: .utf8)!, abiKey: nil, address: try EthereumAddress(hex: contractAttr.uniswapV3_QuoterV2Address, eip55: false))
-        let result = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<BigUInt, Error>) in
-            contract["quoteExactInputSingle"]!(
-                contractAttr.oraToken,
-                userTokenAddress,
-                10000,
-                amountIn,
-                0 // sqrtPriceLimitX96 = 0 means no price limit
-            ).call { response, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else if let result = response, let out = result["amountOut"] as? BigUInt {
-                    continuation.resume(returning: out)
-                } else {
-                    continuation.resume(throwing: NSError(domain: "Invalid output", code: -1))
-                }
-            }
-        }
-        
-        return result
-    }
-    
-    func checkPoolExists(tokenA: String, tokenB: String, fee: UInt32) async throws -> String? {
-        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
-        
-        let abi = """
-        [
-          {
-            "inputs": [
-              { "internalType": "address", "name": "tokenA", "type": "address" },
-              { "internalType": "address", "name": "tokenB", "type": "address" },
-              { "internalType": "uint24", "name": "fee", "type": "uint24" }
-            ],
-            "name": "getPool",
-            "outputs": [
-              { "internalType": "address", "name": "pool", "type": "address" }
-            ],
-            "stateMutability": "view",
-            "type": "function"
-          }
-        ]
-        """
-        
         let contract = try web3.eth.Contract(
-            json: abi.data(using: .utf8)!,
+            json: SFABIConstants.uniswapV3Swap_JSON.data(using: .utf8)!,
             abiKey: nil,
-            address: try EthereumAddress(hex: contractAttr.uniswapV3_FactoryAddress, eip55: false)
+            address: try EthereumAddress(hex: contractAttr.uniswapV3_QuoterV2Address, eip55: false)
         )
 
-        return try await withCheckedThrowingContinuation { continuation in
-            contract["getPool"]!(
-                contractAttr.oraToken,
-                tokenB,
-                fee
-            ).call { result, error in
+        let oraToken = try EthereumAddress(hex: contractAttr.oraToken, eip55: false)
+        let userToken = try EthereumAddress(hex: userTokenAddress, eip55: false)
+
+        // 创建参数元组 - amount 参数表示要获得的目标代币数量
+        let paramsTuple: SolidityWrappedValue = .tuple(
+            .address(oraToken),
+            .address(userToken),
+            .uint(amountIn),
+            .uint(BigUInt(contractAttr.poolFee)),
+
+            .uint(BigUInt(0))
+        )
+        let inputTuple = SolidityTuple(paramsTuple)
+
+        let result = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<BigUInt, Error>) in
+            contract["quoteExactOutputSingle"]!(inputTuple).call { response, error in
                 if let error = error {
+                    print("Quote error: \(error)")
                     continuation.resume(throwing: error)
-                } else if let result = result, let poolAddress = result["pool"] as? EthereumAddress {
-                    continuation.resume(returning: poolAddress.hex(eip55: true))
+                } else if let result = response, let amountIn = result["amountIn"] as? BigUInt {
+                    continuation.resume(returning: amountIn) // 返回需要的ORA数量
                 } else {
-                    continuation.resume(returning: nil) // pool 不存在
+                    print("Invalid response: \(String(describing: response))")
+                    continuation.resume(throwing: NSError(domain: "Invalid response", code: -1))
                 }
             }
         }
+
+        return result
     }
 }
 
