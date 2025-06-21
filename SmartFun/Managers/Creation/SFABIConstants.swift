@@ -373,26 +373,117 @@ enum SFABIConstants {
       }
     ]
     """
+    
+    /// UniswapV3 Swap ABI
+    static let uniswapV3Swap_JSON = """
+    [
+      {
+        "type": "function",
+        "name": "exactInputSingle",
+        "inputs": [
+          {
+            "name": "params",
+            "type": "tuple",
+            "components": [
+              { "name": "tokenIn", "type": "address" },
+              { "name": "tokenOut", "type": "address" },
+              { "name": "fee", "type": "uint24" },
+              { "name": "recipient", "type": "address" },
+              { "name": "deadline", "type": "uint256" },
+              { "name": "amountIn", "type": "uint256" },
+              { "name": "amountOutMinimum", "type": "uint256" },
+              { "name": "sqrtPriceLimitX96", "type": "uint160" }
+            ]
+          }
+        ],
+        "outputs": [
+          { "name": "amountOut", "type": "uint256" }
+        ],
+        "stateMutability": "payable"
+      },
+      {
+        "type": "function",
+        "name": "exactOutputSingle",
+        "inputs": [
+          {
+            "name": "params",
+            "type": "tuple",
+            "components": [
+              { "name": "tokenIn", "type": "address" },
+              { "name": "tokenOut", "type": "address" },
+              { "name": "fee", "type": "uint24" },
+              { "name": "recipient", "type": "address" },
+              { "name": "deadline", "type": "uint256" },
+              { "name": "amountOut", "type": "uint256" },
+              { "name": "amountInMaximum", "type": "uint256" },
+              { "name": "sqrtPriceLimitX96", "type": "uint160" }
+            ]
+          }
+        ],
+        "outputs": [
+          { "name": "amountIn", "type": "uint256" }
+        ],
+        "stateMutability": "payable"
+      },
+      {
+        "type": "function",
+        "name": "quoteExactInputSingle",
+        "inputs": [
+          { "name": "tokenIn", "type": "address" },
+          { "name": "tokenOut", "type": "address" },
+          { "name": "fee", "type": "uint24" },
+          { "name": "amountIn", "type": "uint256" },
+          { "name": "sqrtPriceLimitX96", "type": "uint160" }
+        ],
+        "outputs": [
+          { "name": "amountOut", "type": "uint256" }
+        ],
+        "stateMutability": "nonpayable"
+      },
+      {
+        "type": "function",
+        "name": "quoteExactOutputSingle",
+        "inputs": [
+          { "name": "tokenIn", "type": "address" },
+          { "name": "tokenOut", "type": "address" },
+          { "name": "fee", "type": "uint24" },
+          { "name": "amountOut", "type": "uint256" },
+          { "name": "sqrtPriceLimitX96", "type": "uint160" }
+        ],
+        "outputs": [
+          { "name": "amountIn", "type": "uint256" }
+        ],
+        "stateMutability": "nonpayable"
+      }
+    ]
+    """
 }
 
 // MARK: - 
 class SFContractAttrModel {
     var oraToken: String
     var aiMemeFactoryProxy: String
-    var uniswapV3Swap: String
+    var smartFunSwapAddress: String
     var baseRpcUrl: String
     let chainId: Int
     let chainIdHex: String
+    let uniswapV3_FactoryAddress: String
+    let uniswapV3_RouterAddress: String
+    let uniswapV3_QuoterV2Address: String
+    let poolFee = 10000
     
     init(chain: TokenChain) {
         if chain == .base {
 #if DEBUG
             oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
             aiMemeFactoryProxy = "0x5ba95822E67204129Fa2D4f86977CB362d1f70f0"
-            uniswapV3Swap = "0xE3E5C04B4A6d558713f49db96690FD1c369e694F"
+            smartFunSwapAddress = "0xE3E5C04B4A6d558713f49db96690FD1c369e694F"
             baseRpcUrl = "https://base-sepolia-rpc.publicnode.com/"
             chainId = 84532
             chainIdHex = "0x14A34"
+            uniswapV3_FactoryAddress = "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24"
+            uniswapV3_RouterAddress = "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4"
+            uniswapV3_QuoterV2Address = "0xC5290058841028F1614F3A6F0F5816cAd0df5E27"
             
 #else
             oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
@@ -401,15 +492,21 @@ class SFContractAttrModel {
             baseRpcUrl = "https://mainnet.base.org"
             chainId = 8453
             chainIdHex = "0x2105"
+            uniswapV3_FactoryAddress = "0x33128a8fC17869897dcE68Ed026d694621f6FDfD"
+            uniswapV3_RouterAddress = "0x2626664c2603336E57B271c5C0b26F421741e481"
+            uniswapV3_QuoterV2Address = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"
 #endif
         } else {
 #if DEBUG
             oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
             aiMemeFactoryProxy = "0x2C7fc9c0e3c7afBB6AF598F8eE6370ae9a2088E7"
-            uniswapV3Swap = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
+            smartFunSwapAddress = "0x7d4E81589fE0F01fADc117ae5108B34e97160354"
             baseRpcUrl = "https://sepolia.base.org"
             chainId = TokenChain.base.rawValue
             chainIdHex = "0x14A34"
+            uniswapV3_FactoryAddress = "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24"
+            uniswapV3_RouterAddress = "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4"
+            uniswapV3_QuoterV2Address = "0xC5290058841028F1614F3A6F0F5816cAd0df5E27"
 #else
             oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
             aiMemeFactoryProxy = "0xecF3331C75803634408F876b155648c47503643f"
@@ -417,6 +514,9 @@ class SFContractAttrModel {
             baseRpcUrl = "https://mainnet.base.org"
             chainId = TokenChain.base.rawValue
             chainIdHex = "0x2105"
+            uniswapV3_FactoryAddress = "0x33128a8fC17869897dcE68Ed026d694621f6FDfD"
+            uniswapV3_RouterAddress = "0x2626664c2603336E57B271c5C0b26F421741e481"
+            uniswapV3_QuoterV2Address = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"
 #endif
         }
     }
