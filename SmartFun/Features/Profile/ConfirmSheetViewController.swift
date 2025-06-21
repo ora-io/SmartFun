@@ -70,6 +70,6 @@ class ConfirmSheetVC: SFBaseViewController {
     
     override func updateLocalizedText() {
         self.titleLabel.text = "Transaction".localized()
-        self.button.setTitle("Confirm".localized(), for: .normal)
+        self.button.setTitle("Done".localized(), for: .normal)
     }
 }

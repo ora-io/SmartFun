@@ -15,6 +15,9 @@ class TopupViewController: SFBaseViewController {
         case sell
     }
     var opType: OpType = .topup
+    var targetToken: TokenItem!
+    private var bLoading = false
+    private var tokenAmount: Double?
     
     private lazy var navBar: AppNavigationBar = {
         let view = AppNavigationBar(type: .presentModal, title: "Top Up")
@@ -44,6 +47,19 @@ class TopupViewController: SFBaseViewController {
         view.slidingColor = .label
         view.sliderBackgroundColor = .quaternaryLabel
         return view
+    }()
+    
+    private lazy var confirmBtn: UIButton = {
+        let btn = UIButton(type: .custom)
+        btn.backgroundColor = .label
+        btn.setTitleColor(.systemBackground, for: .normal)
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 10.0
+        btn.isSkeletonable = true
+        btn.addAction(UIAction { _ in
+            self.confirmPressed()
+        }, for: .touchUpInside)
+        return btn
     }()
     
     override func viewDidLoad() {
@@ -93,12 +109,12 @@ class TopupViewController: SFBaseViewController {
         }
         numPad.onNumberTapped = { str in
             self.strValue += str
-            self.textField.text = "$\(self.strValue)"
+            self.textField.text = "\(self.strValue)"
         }
         numPad.onDeleteTapped = {
             if !self.strValue.isEmpty {
                 self.strValue.removeLast()
-                self.textField.text = "$\(self.strValue)"
+                self.textField.text = "\(self.strValue)"
                 if self.strValue.isEmpty { self.textField.text = "" }
             } else {
                 self.textField.text = ""
@@ -106,14 +122,19 @@ class TopupViewController: SFBaseViewController {
         }
         
         //
-        view.addSubview(slider)
-        slider.snp.makeConstraints { make in
-//            make.left.equalToSuperview().offset(30)
-//            make.right.equalToSuperview().offset(-30)
+//        view.addSubview(slider)
+//        slider.snp.makeConstraints { make in
+//            make.top.equalTo(numPad.snp.bottom).offset(20)
+//            make.width.equalTo(317)
+//            make.height.equalTo(56)
+//            make.centerX.equalToSuperview()
+//        }
+        // Confirm button
+        view.addSubview(confirmBtn)
+        confirmBtn.snp.makeConstraints { make in
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft * 2)
+            make.height.equalTo(50)
             make.top.equalTo(numPad.snp.bottom).offset(20)
-            make.width.equalTo(317)
-            make.height.equalTo(56)
-            make.centerX.equalToSuperview()
         }
     }
     
@@ -124,15 +145,78 @@ class TopupViewController: SFBaseViewController {
             slider.labelText = "Swipe to Top Up".localized()
         }
         else if self.opType == .buy {
-            self.navBar.titleLabel.text = "Buy".localized()
+            self.navBar.titleLabel.text = "Buy".localized() + " - \(self.targetToken.name)"
             slider.labelText = "Swipe to Buy".localized()
         }
         else if self.opType == .sell {
-            self.navBar.titleLabel.text = "Sell".localized()
+            self.navBar.titleLabel.text = "Sell".localized() + " - \(self.targetToken.name)"
             slider.labelText = "Swipe to Sell".localized()
         }
+        self.confirmBtn.setTitle("Confirm".localized(), for: .normal)
+    }
+    
+    //
+    private func confirmPressed() {
+        guard let text = self.textField.text, let amount = Double(text), amount > 0 else {
+            self.view.makeToast("Invalid amount.")
+            return
+        }
+        self.tokenAmount = amount
+        
+        self.confirmBtn.showLoadingWithTitle()
+        self.bLoading = true
+        Task {
+            do {
+                let _ = try await TokenCreationService.shared.approve()
+                if self.opType == .buy {
+                    try await TokenTradingService.shared.buyExactIn(targetToken: "", collateralAmount: amount)
+                } else {
+                    try await TokenTradingService.shared.sellExactIn(targetToken: "", tokenAmount: amount)
+                }
+                
+                await MainActor.run {
+                    self.confirmBtn.hideLoadingWithTitle()
+                    self.bLoading = false
+                    self.showDoneView()
+                }
+                
+            } catch {
+                await MainActor.run {
+                    self.bLoading = false
+                    self.confirmBtn.hideLoadingWithTitle()
+                    self.view.makeToast(error.localizedDescription)
+                }
+                print("Failed to trade: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    private func showDoneView() {
+        let vc = ConfirmSheetVC()
+        vc.modalPresentationStyle = .pageSheet
+        if let sheet = vc.sheetPresentationController {
+            sheet.detents = [.custom(resolver: { _ in return 250 })]
+            sheet.preferredCornerRadius = 0  // 去掉圆角
+//            sheet.delegate = self
+        }
+        if self.opType == .buy {
+            vc.descLabel.text = "Your successfully bought \(self.tokenAmount ?? 0) \(self.targetToken.name)"
+        } else {
+            vc.descLabel.text = "Your successfully sold \(self.tokenAmount ?? 0) \(self.targetToken.name)"
+        }
+        vc.button.addAction(UIAction { _ in
+            vc.dismiss(animated: true)
+        }, for: .touchUpInside)
+        vc.button.setTitle("Done".localized(), for: .normal)
+        self.present(vc, animated: true)
     }
 }
+
+//extension TopupViewController: UISheetPresentationControllerDelegate {
+//    func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
+//        return !bLoading
+//    }
+//}
 
 extension TopupViewController: MTSlideToOpenDelegate {
     func mtSlideToOpenDelegateDidFinish(_ sender: MTSlideToOpenView) {
