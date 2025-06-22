@@ -358,7 +358,7 @@ class CreateDetailViewController: SFBaseViewController {
                     
                     if self.useApprove {
                         // 2. Approve
-                        let hash = try await TokenCreationService.shared.approve(spender: SFContractAttrModel(chain: .base).aiMemeFactoryProxy)
+                        let hash = try await TokenCreationService.shared.approve(spender: SFContractAttrModel(chain: .base).aiMemeFactoryProxy, to: SFContractAttrModel(chain: .base).oraToken)
                         
                         // 3. Create, totalAmount不需要gasFee
                         let totalAmount = BigUInt((self.creationFee! + self.initialBuy) * pow(10.0, 18))

@@ -185,10 +185,11 @@ extension TokenTradingService {
     
     /// 通过 UniswapV3 买入指定数量的 userToken
     /// - Parameters:
-    ///   - tokenAddr: 要买入的 userToken 地址
-    ///   - amount: 要买入的 userToken 数量（字符串格式）
+    ///   - tokenIn: 用来支付的token
+    ///   - tokenOut: 想要获得的token
+    ///   - amount: 要买入的 token 数量（字符串格式）
     ///   - bOutput: exactOutputSingle or exactInputSingle
-    func buyUniswapV3(tokenAddr: String, amount: String, bOutput: Bool = true) async throws {
+    func swap(tokenIn: String, tokenOut: String, amountOut: Double, bOutput: Bool = true) async throws {
         guard let walletAddress = PrivyManager.shared.privyWalletAddress else {
             throw NSError(domain: "Invalid wallet address", code: -1)
         }
@@ -198,25 +199,24 @@ extension TokenTradingService {
         await wallet.provider.switchChain(chainId: contractAttr.chainId, rpcUrl: contractAttr.baseRpcUrl)
         
         // 1. 将用户输入的 token 数量转换为 BigUInt
-        guard let tokenAmount = Utils.amountToWei(Double(amount) ?? 0) else {
+        guard let tokenAmount = Utils.amountToWei(amountOut) else {
             throw NSError(domain: "Invalid token amount", code: -100)
         }
         
         // 2. 估算需要多少ORA来购买指定数量的userToken
-        let oraAmountNeeded = try await estimateOraNeeded(userTokenAddress: tokenAddr, amountIn: tokenAmount)
+        let tokenInNeeded = try await estimateTokenNeeded(tokenIn: tokenIn, tokenOut: tokenOut, amountOut: tokenAmount)
         let divisor = pow(10.0, 18.0)
-        let v1 = Double(String(oraAmountNeeded))! / divisor
+        let v1 = Double(String(tokenInNeeded))! / divisor
         let v2 = Double(String(tokenAmount))! / divisor
-        print("需要 \(v1) ORA 来购买 \(v2) 个 userToken")
-        
+        print("需要 \(v1) 来购买 \(v2)")
         
         let config: ABIEncodable
         if bOutput {
             // 3. 设置滑点保护
-            let amountMax = (oraAmountNeeded * BigUInt(110)) / BigUInt(100)
+            let amountMax = (tokenInNeeded * BigUInt(110)) / BigUInt(100)
             // 4. 构造 exactOutputSingle 参数
-            config = BuyUniswapV3OutputSingleConfig(tokenIn: contractAttr.oraToken,
-                                            tokenOut: tokenAddr,
+            config = BuyUniswapV3OutputSingleConfig(tokenIn: tokenIn,
+                                            tokenOut: tokenOut,
                                             fee: BigUInt(contractAttr.poolFee),
                                             recipient: walletAddress,
                                             amountOut: tokenAmount,
@@ -225,14 +225,14 @@ extension TokenTradingService {
             )
         } else {
             // 3. 设置滑点保护
-            let amountMin = (oraAmountNeeded * BigUInt(90)) / BigUInt(100)
+            let amountMin = (tokenInNeeded * BigUInt(90)) / BigUInt(100)
             
             // 4. 构造 exactOutputSingle 参数
-            config = BuyUniswapV3InputSingleConfig(tokenIn: contractAttr.oraToken,
-                                                       tokenOut: tokenAddr,
+            config = BuyUniswapV3InputSingleConfig(tokenIn: tokenIn,
+                                                       tokenOut: tokenOut,
                                                        fee: BigUInt(contractAttr.poolFee),
                                                        recipient: walletAddress,
-                                                       amountIn: oraAmountNeeded,
+                                                       amountIn: tokenInNeeded,
                                                        amountOutMinimum: amountMin,
                                                        sqrtPriceLimitX96: BigUInt(0))
         }
@@ -283,11 +283,12 @@ extension TokenTradingService {
         print("Swap sent with hash: \(txHash)")
     }
     
-    /// 估算购买指定token所需的ORA Coin
+    /// 估算购买指定token所需的tokenIn
     /// - Parameters:
-    ///    - userTokenAddress: 要买入的token
+    ///    - tokenIn: 用来支付的token
+    ///    - tokenOut: 想要获得的token
     ///    - amountIn: 要买入的数量
-    func estimateOraNeeded(userTokenAddress: String, amountIn: BigUInt) async throws -> BigUInt {
+    func estimateTokenNeeded(tokenIn: String, tokenOut: String, amountOut: BigUInt) async throws -> BigUInt {
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
         let contract = try web3.eth.Contract(
             json: SFABIConstants.uniswapV3Swap_JSON.data(using: .utf8)!,
@@ -295,14 +296,14 @@ extension TokenTradingService {
             address: try EthereumAddress(hex: contractAttr.uniswapV3_QuoterV2Address, eip55: false)
         )
 
-        let oraToken = try EthereumAddress(hex: contractAttr.oraToken, eip55: false)
-        let userToken = try EthereumAddress(hex: userTokenAddress, eip55: false)
+        let addr1 = try EthereumAddress(hex: tokenIn, eip55: false)
+        let addr2 = try EthereumAddress(hex: tokenOut, eip55: false)
 
         // 创建参数元组 - amount 参数表示要获得的目标代币数量
         let paramsTuple: SolidityWrappedValue = .tuple(
-            .address(oraToken),
-            .address(userToken),
-            .uint(amountIn),
+            .address(addr1),
+            .address(addr2),
+            .uint(amountOut),
             .uint(BigUInt(contractAttr.poolFee)),
             .uint(BigUInt(0))
         )
@@ -314,7 +315,7 @@ extension TokenTradingService {
                     print("Quote error: \(error)")
                     continuation.resume(throwing: error)
                 } else if let result = response, let amountIn = result["amountIn"] as? BigUInt {
-                    continuation.resume(returning: amountIn) // 返回需要的ORA数量
+                    continuation.resume(returning: amountIn) // 返回需要支付token的数量
                 } else {
                     print("Invalid response: \(String(describing: response))")
                     continuation.resume(throwing: NSError(domain: "Invalid response", code: -1))

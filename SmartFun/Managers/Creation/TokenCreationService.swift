@@ -693,7 +693,7 @@ extension TokenCreationService {
 
 // MARK: - Approve
 extension TokenCreationService {
-    func approve(spender: String) async throws -> String? {
+    func approve(spender: String, to: String) async throws -> String? {
         // 1. 获取钱包地址
         guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
             throw NSError(domain: "No wallet address", code: -1)
@@ -759,7 +759,7 @@ extension TokenCreationService {
         
         // 8. 构造交易参数
         let tx = try JSONEncoder().encode([
-            "to": contractAttr.oraToken,
+            "to": to,
             "value": "0x0",
             "chainId": contractAttr.chainIdHex,
             "from": walletAddress,

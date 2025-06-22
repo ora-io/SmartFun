@@ -172,7 +172,7 @@ class BuyOrSellViewController: SFBaseViewController {
                     if self.targetToken.is_migrate {    // 外盘走uniswap
                         
                     } else {    // 内盘走合约
-                        let _ = try await TokenCreationService.shared.approve(spender: SFContractAttrModel(chain: .base).aiMemeFactoryProxy)
+                        let _ = try await TokenCreationService.shared.approve(spender: SFContractAttrModel(chain: .base).aiMemeFactoryProxy, to: SFContractAttrModel(chain: .base).oraToken)
                         try await TokenTradingService.shared.buyExactIn(targetToken: "", collateralAmount: amount)
                     }
                 } else {
