@@ -41,6 +41,73 @@ struct BuyExactInResponse {
     
 }
 
+struct BuyUniswapV3OutputSingleConfig: ABIEncodable {
+    let tokenIn: String
+    let tokenOut: String
+    let fee: BigUInt
+    let recipient: String
+    let amountOut: BigUInt
+    let amountInMaximum: BigUInt
+    let sqrtPriceLimitX96: BigUInt
+    
+    func abiEncode(dynamic: Bool) -> String? {
+        do {
+            let addr1 = try EthereumAddress(hex: tokenIn, eip55: false)
+            let addr2 = try EthereumAddress(hex: tokenOut, eip55: false)
+            let addr3 = try EthereumAddress(hex: recipient, eip55: false)
+            let args = SolidityTuple(
+                .address(addr1),
+                .address(addr2),
+                .uint(fee),
+                .address(addr3),
+                .uint(amountOut),
+                .uint(amountInMaximum),
+                .uint(sqrtPriceLimitX96)
+            )
+                
+            return args.abiEncode(dynamic: dynamic)
+            }
+        catch {
+            print("UniswapV3 Output Single ABI encoding error: \(error)")
+            return nil
+        }
+    }
+}
+
+
+struct BuyUniswapV3InputSingleConfig: ABIEncodable {
+    let tokenIn: String
+    let tokenOut: String
+    let fee: BigUInt
+    let recipient: String
+    let amountIn: BigUInt
+    let amountOutMinimum: BigUInt
+    let sqrtPriceLimitX96: BigUInt
+    
+    func abiEncode(dynamic: Bool) -> String? {
+        do {
+            let addr1 = try EthereumAddress(hex: tokenIn, eip55: false)
+            let addr2 = try EthereumAddress(hex: tokenOut, eip55: false)
+            let addr3 = try EthereumAddress(hex: recipient, eip55: false)
+            let args = SolidityTuple(
+                .address(addr1),
+                .address(addr2),
+                .uint(fee),
+                .address(addr3),
+                .uint(amountIn),
+                .uint(amountOutMinimum),
+                .uint(sqrtPriceLimitX96)
+            )
+                
+            return args.abiEncode(dynamic: dynamic)
+            }
+        catch {
+            print("UniswapV3 Input Single ABI encoding error: \(error)")
+            return nil
+        }
+    }
+}
+
 // MARK: Sell
 struct SellExactInConfig: ABIEncodable {
     let token: String

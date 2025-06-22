@@ -187,7 +187,8 @@ extension TokenTradingService {
     /// - Parameters:
     ///   - tokenAddr: 要买入的 userToken 地址
     ///   - amount: 要买入的 userToken 数量（字符串格式）
-    func buyUniswapV3(tokenAddr: String, amount: String) async throws {
+    ///   - bOutput: exactOutputSingle or exactInputSingle
+    func buyUniswapV3(tokenAddr: String, amount: String, bOutput: Bool = true) async throws {
         guard let walletAddress = PrivyManager.shared.privyWalletAddress else {
             throw NSError(domain: "Invalid wallet address", code: -1)
         }
@@ -207,11 +208,79 @@ extension TokenTradingService {
         let v1 = Double(String(oraAmountNeeded))! / divisor
         let v2 = Double(String(tokenAmount))! / divisor
         print("需要 \(v1) ORA 来购买 \(v2) 个 userToken")
-        print()
         
-        // TODO: 继续实现swap逻辑
-        // 3. 设置滑点保护
-        // 4. 执行swap交易
+        
+        let config: ABIEncodable
+        if bOutput {
+            // 3. 设置滑点保护
+            let amountMax = (oraAmountNeeded * BigUInt(110)) / BigUInt(100)
+            // 4. 构造 exactOutputSingle 参数
+            config = BuyUniswapV3OutputSingleConfig(tokenIn: contractAttr.oraToken,
+                                            tokenOut: tokenAddr,
+                                            fee: BigUInt(contractAttr.poolFee),
+                                            recipient: walletAddress,
+                                            amountOut: tokenAmount,
+                                            amountInMaximum: amountMax,
+                                            sqrtPriceLimitX96: 0
+            )
+        } else {
+            // 3. 设置滑点保护
+            let amountMin = (oraAmountNeeded * BigUInt(90)) / BigUInt(100)
+            
+            // 4. 构造 exactOutputSingle 参数
+            config = BuyUniswapV3InputSingleConfig(tokenIn: contractAttr.oraToken,
+                                                       tokenOut: tokenAddr,
+                                                       fee: BigUInt(contractAttr.poolFee),
+                                                       recipient: walletAddress,
+                                                       amountIn: oraAmountNeeded,
+                                                       amountOutMinimum: amountMin,
+                                                       sqrtPriceLimitX96: BigUInt(0))
+        }
+        
+        // 5. 编码交易数据
+        let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
+        let contract = try web3.eth.Contract(
+            json: SFABIConstants.uniswapV3Swap_JSON.data(using: .utf8)!,
+            abiKey: nil,
+            address: try EthereumAddress(hex: contractAttr.uniswapV3_RouterAddress, eip55: false)
+        )
+        let data: EthereumData!
+        if bOutput {
+            data = contract["exactOutputSingle"]!(config).encodeABI()
+        } else {
+            data = contract["exactInputSingle"]!(config).encodeABI()
+        }
+        
+        // 6. 构造交易体
+        let nonce = try await TokenCreationService.shared.fetchTransactionNonce()
+        let nonceValue = nonce.quantity + 1
+        print("Buy migrated (approve) nonce: \(nonceValue)")
+        let tx = try JSONEncoder().encode([
+            "to": contractAttr.uniswapV3_RouterAddress,
+            "value": "0x0",
+            "chainId": contractAttr.chainIdHex,
+            "from": walletAddress,
+            "data": data?.hex() ?? "",
+            "nonce": "0x" + String(nonceValue, radix: 16),
+            "gas": "0x" + String(BigUInt(50000000), radix: 16),
+            "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
+            "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
+            "type": "0x2"
+        ])
+        guard let txString = String(data: tx, encoding: .utf8) else {
+            throw NSError(domain: "Failed to encode transaction", code: -1)
+        }
+
+        let trimmedTx = txString.replacingOccurrences(of: "0000000000000000000000000000000000000000000000000000000000000020", with: "")
+        // 6. 签名 + 发送
+        let signedTx = try await wallet.provider.request(
+            EthereumRpcRequest(method: "eth_signTransaction", params: [trimmedTx])
+        )
+            
+        let txHash = try await wallet.provider.request(
+            EthereumRpcRequest(method: "eth_sendRawTransaction", params: [signedTx])
+        )
+        print("Swap sent with hash: \(txHash)")
     }
     
     /// 估算购买指定token所需的ORA Coin
@@ -235,7 +304,6 @@ extension TokenTradingService {
             .address(userToken),
             .uint(amountIn),
             .uint(BigUInt(contractAttr.poolFee)),
-
             .uint(BigUInt(0))
         )
         let inputTuple = SolidityTuple(paramsTuple)

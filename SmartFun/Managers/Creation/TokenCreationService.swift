@@ -693,7 +693,7 @@ extension TokenCreationService {
 
 // MARK: - Approve
 extension TokenCreationService {
-    func approve() async throws -> String? {
+    func approve(bUniswap: Bool = false) async throws -> String? {
         // 1. 获取钱包地址
         guard let walletAddress = await PrivyManager.shared.embeddedWalletAddress() else {
             throw NSError(domain: "No wallet address", code: -1)
@@ -709,8 +709,17 @@ extension TokenCreationService {
         
         // 4. 准备合约调用数据
         let web3 = Web3(rpcURL: contractAttr.baseRpcUrl)
-        guard let contractAddress = try? EthereumAddress(hex: contractAttr.oraToken, eip55: false) else {
-            throw NSError(domain: "Invalid contract address", code: -1)
+        let contractAddress: EthereumAddress
+        if bUniswap {
+            guard let contractAddr = try? EthereumAddress(hex: contractAttr.uniswapV3_RouterAddress, eip55: false) else {
+                throw NSError(domain: "Invalid contract address", code: -1)
+            }
+            contractAddress = contractAddr
+        } else {
+            guard let contractAddr = try? EthereumAddress(hex: contractAttr.oraToken, eip55: false) else {
+                throw NSError(domain: "Invalid contract address", code: -1)
+            }
+            contractAddress = contractAddr
         }
         
         // 5. 准备ABI
@@ -748,7 +757,10 @@ extension TokenCreationService {
         
         // 6. 创建合约对象 ---- 最大授权
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-        let args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
+        var args = ApproveConfig(spender: contractAttr.aiMemeFactoryProxy, amount: BigUInt(2).power(256) - 1)
+        if bUniswap {
+            args = ApproveConfig(spender: contractAttr.uniswapV3_RouterAddress, amount: BigUInt(2).power(256) - 1)
+        }
         let data = contract["approve"]!(args).encodeABI()
         
         // 7. 获取nonce
