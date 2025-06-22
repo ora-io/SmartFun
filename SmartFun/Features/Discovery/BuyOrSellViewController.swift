@@ -167,11 +167,12 @@ class BuyOrSellViewController: SFBaseViewController {
         self.bLoading = true
         Task {
             do {
-                let _ = try await TokenCreationService.shared.approve()
+                
                 if self.opType == .buy {
                     if self.targetToken.is_migrate {    // 外盘走uniswap
                         
                     } else {    // 内盘走合约
+                        let _ = try await TokenCreationService.shared.approve(spender: SFContractAttrModel(chain: .base).aiMemeFactoryProxy)
                         try await TokenTradingService.shared.buyExactIn(targetToken: "", collateralAmount: amount)
                     }
                 } else {
