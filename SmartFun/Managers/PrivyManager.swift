@@ -24,12 +24,18 @@ final class PrivyManager {
     func initPrivy() {
 #if DEBUG
         let logConf = PrivyLoggingConfig(logLevel: .debug)
+        let appId = "cmb0fu3fr01p8jx0n8s5clh4f"
+        let appClientId = "client-WY6LyGA2LU4mcPo1soqNd8mY9t1wAX4iBNF2hjn5stoAY"
+//        let appId = "cm982zto600a7jp0l8xaamuw3"    // mine
+//        let appClientId = "client-WY5iji5t5ivA6Rg2Z6zt7v8Pn27Egzcph9gnNf3KLsiXb"    // mine
 #else
         let logConf = PrivyLoggingConfig(logLevel: .none)
+        let appId = "cmb0fu3fr01p8jx0n8s5clh4f"
+        let appClientId = "client-WY6LyGA2LU4mcPo1soqNd8mY9t1wAX4iBNF2hjn5stoAY"
 #endif
         print("privy version: \(PrivySDKVersionNumber)")
-        let config = PrivyConfig(appId: "cm982zto600a7jp0l8xaamuw3",
-                                 appClientId: "client-WY5iji5t5ivA6Rg2Z6zt7v8Pn27Egzcph9gnNf3KLsiXb",
+        let config = PrivyConfig(appId: appId,
+                                 appClientId: appClientId,
                                  loggingConfig: logConf)
         privy = PrivySdk.initialize(config: config)
         
