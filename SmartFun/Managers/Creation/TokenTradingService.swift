@@ -121,9 +121,9 @@ extension TokenTradingService {
         let web3 = getWeb3Client()
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
 
-        let testToken = "0x64bd7e4f2e18907bdf9613c1de7e14a81facc528"
+//        let testToken = "0x64bd7e4f2e18907bdf9613c1de7e14a81facc528"
         let bigAmount = Utils.amountToWei(collateralAmount)
-        guard let estimateRes = try await self.estimateTokenAmount(tokenAddr: testToken, tokenIn: contractAttr.oraToken, amount: bigAmount!),
+        guard let estimateRes = try await self.estimateTokenAmount(tokenAddr: targetToken, tokenIn: contractAttr.oraToken, amount: bigAmount!),
               let tokensOut = estimateRes.tokensOut else {
             throw NSError(domain: "Failed to estimate token amount", code: -200)
         }
@@ -136,7 +136,7 @@ extension TokenTradingService {
             throw NSError(domain: "Failed to convert params", code: -100)
         }
         
-        let config = BuyExactInConfig(token: testToken,
+        let config = BuyExactInConfig(token: targetToken,
                                       amountOutMin: outMin,
                                       collateralAmount: cAmount,
                                       tokenIn: contractAttr.oraToken,
