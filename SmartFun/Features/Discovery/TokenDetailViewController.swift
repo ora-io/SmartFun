@@ -142,7 +142,7 @@ class TokenDetailViewController: SFBaseViewController {
 //            webSocket = KLineWebSocket()
 //            webSocket.connect(coinAddress: self.currentToken.address, chainID: "8453")
             
-            TokenManager.shared.fetchDomesticKLine(address: self.currentToken.address) { [weak self] list, error in
+            TokenManager.shared.fetchDomesticKLine(address: self.currentToken.address, chainId: TokenChain.base.rawValue) { [weak self] list, error in
                 guard let self = self else { return }
                 self.hideLoading()
                 if error != nil {    // 没数据

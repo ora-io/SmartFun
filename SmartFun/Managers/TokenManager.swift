@@ -116,8 +116,8 @@ class TokenManager {
     }
     
     /// 拉取内盘的历史数据
-    func fetchDomesticKLine(address: String, chainId: Int = 8453, completion: @escaping ([DomesticOhlcvObj]?, Error?) -> Void) {
-        NetworkManager.shared.request(.getKLine(address: address), type: ResponseObj<DomesticOhlcvData>.self) { result in
+    func fetchDomesticKLine(address: String, chainId: Int, completion: @escaping ([DomesticOhlcvObj]?, Error?) -> Void) {
+        NetworkManager.shared.request(.getKLine(address: address, chainId: chainId), type: ResponseObj<DomesticOhlcvData>.self) { result in
             switch result {
             case .success(let response):
                 completion(response.data.kline, nil)

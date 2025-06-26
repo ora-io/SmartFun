@@ -18,7 +18,7 @@ enum API {
     case getUserCreatedList(chainId: Int)
     case getSignContent(address: String)
     case postJWT(address: String, message: String, signature: String)
-    case getKLine(address: String, chainId: Int=8453)
+    case getKLine(address: String, chainId: Int, interval: String = "1h")
     case postGetSalt(chainId: Int = 8453, initCodeHash: String)
     case postCoinCreate(chainId: Int, hash: String, media_type: String = "image/jpg", name: String, symbol: String, description: String)
     case getCheckCoinExist(chainId: Int, tokenAddress: String)
@@ -48,8 +48,8 @@ enum API {
         case .postJWT(_, _, _):
             return "/token"
             
-        case .getKLine(let addr, _):
-            return "/trade/kline/\(addr)"
+        case .getKLine(let addr, let chainId, let interval):
+            return "/ohlcv/\(addr)?chain_id=\(chainId)&interval=\(interval)"
             
         case .postGetSalt(let chainId, _):
             return "/coin/create2/get_salt?chain_id=\(chainId)"
@@ -100,8 +100,9 @@ enum API {
         case .postJWT(let address, let message, let signature):
             return ["address": address, "message": message, "signature": signature]
             
-        case .getKLine(let address, let chainId):
-            return ["address": address, "interval_name": "1d","chain_id": chainId]
+        case .getKLine(let address, let chainId, let interval):
+//            return ["address": address, "interval_name": "1d","chain_id": chainId]
+            return [:]
             
         case .postGetSalt(_, let codeHash):
             return ["init_code_hash": codeHash]
