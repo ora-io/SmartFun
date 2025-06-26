@@ -119,7 +119,7 @@ class TokenDetailViewController: SFBaseViewController {
                 
         self.showLoading()
 
-        if self.currentToken.is_migrate {
+        if self.currentToken.is_external {
             Task {
 //                self.poolObj = await TokenAssetService.shared.fetchPoolByTokenAddress(self.currentToken.address)
 //                guard let pool = self.poolObj, let poolAddr = pool.address else { return }
@@ -380,7 +380,7 @@ class TokenDetailViewController: SFBaseViewController {
             crosshairMarkerVisible: true
         ))
 
-        if self.currentToken.is_migrate {    // 外盘数据
+        if self.currentToken.is_external {    // 外盘数据
             guard let list = self.ohlcvList else { return }
             var data: [AreaData] = []
             
@@ -443,7 +443,7 @@ class TokenDetailViewController: SFBaseViewController {
         else {
             self.priceLabel.text = self.currentToken.coin_price_usd == nil ? "" : "$\(self.currentToken.coin_price_usd!.formattedPrice())"
             self.marketcapView.subtitleLabel.text = currentToken.market_cap_usd == nil ? "" : "$\(currentToken.market_cap_usd!.formattedMarketCap())"
-            self.createdView.subtitleLabel.text = self.currentToken.timestamp
+            self.createdView.subtitleLabel.text = "\(self.currentToken.timestamp)"
         }
     }
     

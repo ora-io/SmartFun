@@ -224,24 +224,25 @@ struct TokenListData: Decodable {
 /// 首页列表项
 struct TokenItem: Decodable {
     let address: String
+    let chain_id: String?
     let name: String
     let symbol: String
+    let ticker: String?
+    let description: String?
     let avatar: String?
-    let ticker: String
-    let total_supply: String?
-    let token_decimal: Int?
-    let chain_id: Int?
+    let media_type: String?
     let creator: Creator?
-    let market_cap: String?
-    let coin_price: String?
-    let latest_trade_time: String?
+    let timestamp: UInt32?
+    let update_time: UInt32?
+    let total_supply: String?
+    let decimals: Int?
+    let token_decimal: Int?
     let market_cap_usd: String?
     let coin_price_usd: String?
-    let timestamp: String?
-    let pool: String?
     
-    // 为false时需要取内盘数据
-    let is_migrate: Bool
+    let pool: String?
+    let pool_fee: Int?
+    let is_external: Bool
     
     func buildAvatarUrl() -> URL? {
         if avatar == nil { return nil }
