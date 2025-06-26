@@ -222,7 +222,7 @@ class DiscoveryViewController: SFBaseViewController {
             }
                 
             await MainActor.run {
-                TokenManager.shared.fetchUserHoldingList(address: walletAddr) { items, error in
+                TokenManager.shared.fetchUserHoldingList(address: walletAddr, chainId: TokenChain.base.rawValue) { items, error in
                     // 计算非SF的总资产
                     var total: Double = 0
                     for token in assets {

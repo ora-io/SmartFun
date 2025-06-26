@@ -107,7 +107,7 @@ class HoldingViewController: SFBaseViewController {
                 
                 await MainActor.run {
                     
-                    TokenManager.shared.fetchUserHoldingList(address: walletAddr) { items, error in
+                    TokenManager.shared.fetchUserHoldingList(address: walletAddr, chainId: TokenChain.base.rawValue) { items, error in
                         self.tableView.hideSkeleton()
                         self.refreshControl.endRefreshing()
                         if error != nil {

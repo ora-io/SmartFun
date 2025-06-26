@@ -14,7 +14,7 @@ enum API {
     case searchToken(keyword: String)
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
     case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)    // 指定代币的所有持有者
-    case getUserHoldingList(address: String, chainId: Int=8453, page: Int = 1, pageSize: Int = 10)
+    case getUserHoldingList(address: String, chainId: Int, page: Int = 1, pageSize: Int = 100)
     case getUserCreatedList(chainId: Int)
     case getSignContent(address: String)
     case postJWT(address: String, message: String, signature: String)
@@ -38,8 +38,8 @@ enum API {
             return "/coin"
         case .getCoinMartketHolders(_, _, _):
             return "/coin/market/holds"
-        case .getUserHoldingList(let address, _, _, _):
-            return "/user/\(address)/hold"
+        case .getUserHoldingList(let address, let chainId, let page, let pageSize):
+            return "/profile/token/holdings/?user_address=\(address)&chain_id=\(chainId)&page=\(page)&page_size=\(pageSize)"
         case .getUserCreatedList(_):
             return "/user/creator"
         case .getSignContent(let addr):
@@ -101,7 +101,6 @@ enum API {
             return ["address": address, "message": message, "signature": signature]
             
         case .getKLine(let address, let chainId, let interval):
-//            return ["address": address, "interval_name": "1d","chain_id": chainId]
             return [:]
             
         case .postGetSalt(_, let codeHash):
