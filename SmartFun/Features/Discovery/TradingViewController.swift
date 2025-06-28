@@ -17,6 +17,7 @@ class TradingViewController: SFBaseViewController {
     
     private lazy var navBar: AppNavigationBar = {
         let view = AppNavigationBar(type: .presentModal, title: "")
+        view.isSkeletonable = true
         return view
     }()
     private lazy var confirmBtn: UIButton = {
@@ -33,7 +34,6 @@ class TradingViewController: SFBaseViewController {
     }()
     private var textField: UITextField = {
         let tf = UITextField()
-        tf.placeholder = "0"
         tf.textColor = .label
         tf.font = UIFont.appFont(size: 50, weight: .semibold)
         tf.textAlignment = .center
@@ -64,10 +64,6 @@ class TradingViewController: SFBaseViewController {
     
     private var rateView: UIView = {
         let view = UIView()
-        view.layer.masksToBounds = true
-        view.layer.cornerRadius = 8.0
-        view.layer.borderWidth = 1.0
-        view.layer.borderColor = UIColor.quaternaryLabel.cgColor
         view.isSkeletonable = true
         return view
     }()
@@ -78,9 +74,37 @@ class TradingViewController: SFBaseViewController {
     var opType: TradingType = .buy
     var targetToken: TokenItem!
     
+    private var oraBalance: String!
+    
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.textField.becomeFirstResponder()
+        
+        self.showLoading()
+        
+        Task {
+            do {
+                guard let walletAddrs = PrivyManager.shared.privyWalletAddress else { return }
+                let obj = SFContractAttrModel.init(chain: .base)
+                let balances = try await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: walletAddrs, chain: TokenChain.base)
+                for obj in balances {
+                    if obj.tokenAttr?.nameAndSymbol().0.lowercased() == "ora" {
+                        self.oraBalance = obj.readableBalance
+                    }
+                }
+                
+                if self.oraBalance == nil {
+                    self.view.makeToast("Failed to get ORA balance.")
+                } else {
+                    self.textField.becomeFirstResponder()
+                }
+            } catch {
+                self.view.makeToast(error.localizedDescription, position: .center)
+            }
+            await MainActor.run {
+                self.hideLoading()
+            }
+            
+        }
     }
     
     override func setupViews() {
@@ -121,7 +145,7 @@ class TradingViewController: SFBaseViewController {
         view.addSubview(balanceLabel)
         balanceLabel.snp.makeConstraints { make in
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft * 2)
-            make.top.equalTo(textField.snp.bottom).offset(0)
+            make.top.equalTo(textField.snp.bottom).offset(5)
             make.height.equalTo(20)
         }
         
@@ -131,7 +155,7 @@ class TradingViewController: SFBaseViewController {
         rateView.isSkeletonable = true
         rateView.snp.makeConstraints { make in
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft * 2)
-            make.top.equalTo(balanceLabel.snp.bottom).offset(20)
+            make.top.equalTo(balanceLabel.snp.bottom).offset(25)
             make.height.equalTo(feeViewHeight * 3)
         }
         
@@ -185,12 +209,43 @@ class TradingViewController: SFBaseViewController {
         exchangeRateView.titleLabel.text = "Exchange Rate".localized()
         slippageView.titleLabel.text = "Slippage".localized()
         amountView.titleLabel.text = "You Will Get".localized()
-        balanceLabel.text = "Balance:".localized()
+//        balanceLabel.text = "Balance:".localized()
     }
     
     private func setupFeeFont(_ label: [UILabel]) {
         for obj in label {
             obj.textColor = .secondaryLabel
         }
+    }
+    
+    // MARK: - Loaing
+    override func showLoading() {
+        self.navBar.showAnimatedGradientSkeleton()
+        self.srcButton.showAnimatedGradientSkeleton()
+        self.rateView.showAnimatedGradientSkeleton()
+        self.textField.showAnimatedGradientSkeleton()
+        self.confirmBtn.showAnimatedGradientSkeleton()
+    }
+    
+    override func hideLoading() {
+        //
+        rateView.layer.masksToBounds = true
+        rateView.layer.cornerRadius = 8.0
+        rateView.layer.borderWidth = 1.0
+        rateView.layer.borderColor = UIColor.quaternaryLabel.cgColor
+        
+        
+        textField.placeholder = "0"
+        if let balance = self.oraBalance {
+            balanceLabel.text = "Balance: ".localized() + "\(balance.formattedPrice())"
+        } else {
+            balanceLabel.text = "Failed to get ORA balance."
+        }
+        
+        self.navBar.hideSkeleton()
+        self.srcButton.hideSkeleton()
+        self.rateView.hideSkeleton()
+        self.textField.hideSkeleton()
+        self.confirmBtn.hideSkeleton()
     }
 }

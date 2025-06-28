@@ -21,17 +21,20 @@ class AppNavigationBar: UIView, UISearchBarDelegate {
         label.textColor = .label
         label.font = UIFont.appTitle
         label.textAlignment = .center
+        label.isSkeletonable = true
         return label
     }()
     
     var leftButton: UIButton = {
         let btn = UIButton(type: .custom)
         btn.tintColor = .label
+        btn.isSkeletonable = true
         return btn
     }()
     var rightButton: UIButton = {
         let btn = UIButton(type: .custom)
         btn.tintColor = .label
+        btn.isSkeletonable = true
         return btn
     }()
     let searchBar = UISearchBar()
