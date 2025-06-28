@@ -55,7 +55,7 @@ enum API {
             return "/coin/create2/get_salt?chain_id=\(chainId)"
             
         case .postCoinCreate(let chainId, _, _, _, _, _):
-            return "/coin?chain_id=\(chainId)"
+            return "/coin/create?chain_id=\(chainId)"
             
         case .getCheckCoinExist(let chainId, let tokenAddress):
             return "/coin/check_coin_exist?chain_id=\(chainId)&hash=\(tokenAddress)"
@@ -106,8 +106,8 @@ enum API {
         case .postGetSalt(_, let codeHash):
             return ["init_code_hash": codeHash]
             
-        case .postCoinCreate(let chainId):
-            return ["chain_id": chainId]
+        case .postCoinCreate(let chainId, let hash, let media_type, let name, let symbol, let description):
+            return ["chain_id": chainId, "hash": hash, "media_type": media_type, "name": name, "symbol": symbol, "description": description]
             
         case .getCheckCoinExist(let chainId, let tokenAddress):
             return ["chain_id": chainId, "hash": tokenAddress]
