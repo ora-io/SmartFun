@@ -12,11 +12,11 @@ class PumpingTokenView: UIView {
     static let width: CGFloat = 235
     static let height: CGFloat = 10 + 24 + 10
     
-    var imageView: UIImageView = {
+    lazy var imageView: UIImageView = {
         let iv = UIImageView()
         iv.layer.masksToBounds = true
         iv.layer.cornerRadius = 24.0 / 2
-        iv.backgroundColor = .red
+        iv.image = UIImage(named: "logo")
         return iv
     }()
     
@@ -29,7 +29,6 @@ class PumpingTokenView: UIView {
     
     var label2: UILabel = {
         let l = UILabel()
-//        l.text = "▲ 100.00%"
         l.textColor = .label
         l.font = UIFont.appCaption
         l.textAlignment = .right
@@ -87,7 +86,6 @@ class PumpingTokenView: UIView {
         label2.text = marketcap
         
         if let url = token.buildAvatarUrl() {
-            let request = URLRequest(url: url)
             imageView.kf.setImage(with: url) { result in
                 switch result {
                 case .failure(let err):
