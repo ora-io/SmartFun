@@ -119,7 +119,7 @@ class TokenDetailViewController: SFBaseViewController {
                 
         self.showLoading()
 
-        if self.currentToken.is_external {
+        if self.currentToken.is_migrate ?? false {
             Task {
 //                self.poolObj = await TokenAssetService.shared.fetchPoolByTokenAddress(self.currentToken.address)
 //                guard let pool = self.poolObj, let poolAddr = pool.address else { return }
@@ -381,7 +381,7 @@ class TokenDetailViewController: SFBaseViewController {
             crosshairMarkerVisible: true
         ))
 
-        if self.currentToken.is_external {    // 外盘数据
+        if self.currentToken.is_migrate ?? false {    // 外盘数据
             guard let list = self.ohlcvList else { return }
             var data: [AreaData] = []
             

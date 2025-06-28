@@ -169,7 +169,7 @@ class BuyOrSellViewController: SFBaseViewController {
             do {
                 
                 if self.opType == .buy {
-                    if self.targetToken.is_external {    // 外盘走uniswap
+                    if self.targetToken.is_migrate ?? false {    // 外盘走uniswap
                         
                     } else {    // 内盘走合约
                         let _ = try await TokenCreationService.shared.approve(spender: SFContractAttrModel(chain: .base).aiMemeFactoryProxy, to: SFContractAttrModel(chain: .base).oraToken)

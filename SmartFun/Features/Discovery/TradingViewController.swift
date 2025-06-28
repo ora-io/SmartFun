@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import BigInt
 
 class TradingViewController: SFBaseViewController {
     
@@ -23,10 +24,15 @@ class TradingViewController: SFBaseViewController {
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .label
+//        btn.setBackgroundImage(UIImage.init(color: .label), for: .normal)
+//        btn.setBackgroundImage(UIImage.init(color: .tertiaryLabel), for: .disabled)
+//        btn.setTitleColor(.secondaryLabel, for: .disabled)
         btn.setTitleColor(.systemBackground, for: .normal)
+        btn.alpha = 0.7    // 表示disabled状态
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 10.0
         btn.isSkeletonable = true
+        btn.isEnabled = false
         btn.addAction(UIAction { _ in
 
         }, for: .touchUpInside)
@@ -84,19 +90,30 @@ class TradingViewController: SFBaseViewController {
         Task {
             do {
                 guard let walletAddrs = PrivyManager.shared.privyWalletAddress else { return }
-                let obj = SFContractAttrModel.init(chain: .base)
+
+                // 1. 获得ORA的余额
                 let balances = try await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: walletAddrs, chain: TokenChain.base)
                 for obj in balances {
                     if obj.tokenAttr?.nameAndSymbol().0.lowercased() == "ora" {
                         self.oraBalance = obj.readableBalance
                     }
                 }
-                
                 if self.oraBalance == nil {
                     self.view.makeToast("Failed to get ORA balance.")
-                } else {
-                    self.textField.becomeFirstResponder()
+                    return
                 }
+                
+                // 2. 拉汇率
+                let contract = SFContractAttrModel(chain: .base)
+                let rate = try await TokenTradingService.shared.estimateTokenAmount(tokenAddr: self.targetToken.address,
+                                                                                    tokenIn: contract.oraToken,
+//                                                                                    amount: Utils.amountToWei(1)!
+                                                                                    amount: BigUInt(1)
+                )
+                
+                self.textField.becomeFirstResponder()
+                self.confirmBtn.isEnabled = true
+                self.confirmBtn.alpha = 1.0
             } catch {
                 self.view.makeToast(error.localizedDescription, position: .center)
             }

@@ -242,6 +242,7 @@ struct TokenItem: Decodable {
     
     let pool: String?
     let pool_fee: Int?
+    let is_migrate: Bool?
     let is_external: Bool
     
     func buildAvatarUrl() -> URL? {
