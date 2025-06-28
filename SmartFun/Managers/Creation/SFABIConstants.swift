@@ -473,9 +473,9 @@ class SFContractAttrModel {
             oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
             aiMemeFactoryProxy = "0x5ba95822E67204129Fa2D4f86977CB362d1f70f0"
             smartFunSwapAddress = "0xE3E5C04B4A6d558713f49db96690FD1c369e694F"
-//            baseRpcUrl = "https://lb.drpc.org/ogrpc?network=base-sepolia&dkey=AqTKRtjQfEHgnl0jc4_FXZrnjBq4JMMR8IHkEjfP07KJ"//
+            baseRpcUrl = "https://lb.drpc.org/ogrpc?network=base-sepolia&dkey=AqTKRtjQfEHgnl0jc4_FXZrnjBq4JMMR8IHkEjfP07KJ"//
 //            baseRpcUrl = "https://base-sepolia.drpc.org"
-            baseRpcUrl = "https://base-sepolia-rpc.publicnode.com/"
+//            baseRpcUrl = "https://base-sepolia-rpc.publicnode.com/"
             chainId = 84532
             chainIdHex = "0x14A34"
             uniswapV3_FactoryAddress = "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24"

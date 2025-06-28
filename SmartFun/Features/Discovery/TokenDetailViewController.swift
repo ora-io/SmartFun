@@ -344,6 +344,7 @@ class TokenDetailViewController: SFBaseViewController {
 //            let dst = BuyOrSellViewController()
             let dst = TradingViewController()
             dst.targetToken = self.currentToken
+            dst.parentVC = self
             dst.opType = .buy
             self.present(dst, animated: true)
         }, for: .touchUpInside)

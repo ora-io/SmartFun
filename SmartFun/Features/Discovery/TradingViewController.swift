@@ -34,7 +34,9 @@ class TradingViewController: SFBaseViewController {
         btn.isSkeletonable = true
         btn.isEnabled = false
         btn.addAction(UIAction { _ in
-
+            if self.targetToken.is_migrate ?? false {
+                self.swap()
+            }
         }, for: .touchUpInside)
         return btn
     }()
@@ -80,9 +82,13 @@ class TradingViewController: SFBaseViewController {
     
     var opType: TradingType = .buy
     var targetToken: TokenItem!
+    var parentVC: UIViewController!
     
     private var oraBalance: String!
     private var exchangeRate: String = "0"
+    
+    private let contract = SFContractAttrModel(chain: .base)
+    
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -105,7 +111,6 @@ class TradingViewController: SFBaseViewController {
                     return
                 }
                 
-                let contract = SFContractAttrModel(chain: .base)
                 if self.targetToken.is_migrate ?? false {
                     let rate = try await TokenTradingService.shared.estimateTokenNeeded(tokenIn: self.targetToken.address,
                                                                              tokenOut: contract.oraToken,
@@ -131,7 +136,6 @@ class TradingViewController: SFBaseViewController {
             await MainActor.run {
                 self.hideLoading()
             }
-            
         }
     }
     
@@ -279,6 +283,47 @@ class TradingViewController: SFBaseViewController {
         self.exchangeRateView.subtitleLabel.text = tmp
         
         self.slippageView.subtitleLabel.text = "Audo".localized()
+    }
+    
+    //
+    private func swap() {
+        if let text = self.textField.text, let o1 = Double(text), let o2 = Double(self.exchangeRate) {
+            let amount = o1 * o2
+            let symbol = self.targetToken.symbol
+            self.confirmBtn.showLoadingWithTitle()
+            Task {
+                do {
+                    try await TokenCreationService.shared.approve(spender: contract.uniswapV3_RouterAddress, to: contract.oraToken)
+                    try await TokenTradingService.shared.swap(tokenIn: contract.oraToken,
+                                                              tokenOut: self.targetToken.address,
+                                                              amountOut: amount)
+                    await MainActor.run {
+                        self.confirmBtn.hideLoadingWithTitle()
+                        self.dismiss(animated: true) {
+                            let vc = ConfirmSheetVC()
+                            vc.modalPresentationStyle = .pageSheet
+                            if let sheet = vc.sheetPresentationController {
+                                sheet.detents = [.custom(resolver: { _ in return 250 })]
+                                sheet.preferredCornerRadius = 0  // 去掉圆角
+//                                sheet.delegate = self
+                            }                            
+                            vc.descLabel.text = "You have bought \(amount) \(symbol)."
+
+                            vc.button.addAction(UIAction { _ in
+                                vc.dismiss(animated: true)
+                            }, for: .touchUpInside)
+                            vc.button.setTitle("Done".localized(), for: .normal)
+                            self.parentVC.present(vc, animated: true)
+                        }
+                    }
+                    
+                } catch {
+                    await MainActor.run {
+                        self.view.makeToast(error.localizedDescription, position: .center)
+                    }
+                }
+            }
+        }
     }
 }
 
