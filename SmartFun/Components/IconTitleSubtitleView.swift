@@ -56,6 +56,7 @@ class IconTitleSubtitleView: SFBaseView {
         subtitleLabel.textColor = .label
         subtitleLabel.numberOfLines = 1
         subtitleLabel.isSkeletonable = true
+        subtitleLabel.adjustsFontSizeToFitWidth = true
         
         addSubview(titleLabel)
         addSubview(subtitleLabel)
@@ -89,7 +90,7 @@ class IconTitleSubtitleView: SFBaseView {
                     make.left.equalTo(imageView.snp.right).offset(12)
                     make.top.equalTo(imageView.snp.top)
                     make.bottom.equalTo(imageView.snp.bottom)
-                    make.width.equalTo(150)
+                    make.width.equalTo(120)
                 }
                 
                 subtitleLabel.snp.makeConstraints { make in
@@ -102,7 +103,7 @@ class IconTitleSubtitleView: SFBaseView {
             else {
                 titleLabel.snp.makeConstraints { make in
                     make.bottom.left.top.equalToSuperview()
-                    make.width.equalTo(150)
+                    make.width.equalTo(120)
                 }
                 subtitleLabel.snp.makeConstraints { make in
                     make.bottom.right.top.equalToSuperview()

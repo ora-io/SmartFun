@@ -81,6 +81,7 @@ class TradingViewController: SFBaseViewController {
     var targetToken: TokenItem!
     
     private var oraBalance: String!
+    private var exchangeRate: String = "0"
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -103,13 +104,22 @@ class TradingViewController: SFBaseViewController {
                     return
                 }
                 
-                // 2. 拉汇率
                 let contract = SFContractAttrModel(chain: .base)
-                let rate = try await TokenTradingService.shared.estimateTokenAmount(tokenAddr: self.targetToken.address,
-                                                                                    tokenIn: contract.oraToken,
-//                                                                                    amount: Utils.amountToWei(1)!
-                                                                                    amount: BigUInt(1)
-                )
+                if self.targetToken.is_migrate ?? false {
+                    let rate = try await TokenTradingService.shared.estimateTokenNeeded(tokenIn: self.targetToken.address,
+                                                                             tokenOut: contract.oraToken,
+                                                                             amountOut: Utils.amountToWei(1)!)
+                    self.exchangeRate = rate.description.formatTokenAmount(rate)
+                } else {
+                    
+                    // 2. 拉汇率
+                  
+                    let rate = try await TokenTradingService.shared.estimateTokenAmount(tokenAddr: self.targetToken.address,
+                                                                                        tokenIn: contract.oraToken,
+                                                                                        //                                                                                    amount: Utils.amountToWei(1)!
+                                                                                        amount: BigUInt(1)
+                    )
+                }
                 
                 self.textField.becomeFirstResponder()
                 self.confirmBtn.isEnabled = true
@@ -245,12 +255,17 @@ class TradingViewController: SFBaseViewController {
     }
     
     override func hideLoading() {
+        self.navBar.hideSkeleton()
+        self.srcButton.hideSkeleton()
+        self.rateView.hideSkeleton()
+        self.textField.hideSkeleton()
+        self.confirmBtn.hideSkeleton()
+        
         //
         rateView.layer.masksToBounds = true
         rateView.layer.cornerRadius = 8.0
         rateView.layer.borderWidth = 1.0
         rateView.layer.borderColor = UIColor.quaternaryLabel.cgColor
-        
         
         textField.placeholder = "0"
         if let balance = self.oraBalance {
@@ -259,10 +274,9 @@ class TradingViewController: SFBaseViewController {
             balanceLabel.text = "Failed to get ORA balance."
         }
         
-        self.navBar.hideSkeleton()
-        self.srcButton.hideSkeleton()
-        self.rateView.hideSkeleton()
-        self.textField.hideSkeleton()
-        self.confirmBtn.hideSkeleton()
+        let tmp = "1 ORA ≈ \(self.exchangeRate) \(self.targetToken.symbol)"
+        self.exchangeRateView.subtitleLabel.text = tmp
+        
+        self.slippageView.subtitleLabel.text = "Audo".localized()
     }
 }

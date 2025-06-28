@@ -31,6 +31,20 @@ extension String {
         return formatter.string(for: result)
     }
     
+    func formatTokenAmount(_ amount: BigUInt, decimals: Int = 18, maxFractionDigits: Int = 4) -> String {
+        let divisor = pow(10.0, Double(decimals))
+        guard let doubleValue = Double(amount.description) else { return "0" }
+
+        let value = doubleValue / divisor
+
+        let formatter = NumberFormatter()
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = maxFractionDigits
+//        formatter.numberStyle = .decimal
+
+        return formatter.string(for: value) ?? "0"
+    }
+    
     var isValidEmail: Bool {
         guard !self.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return false
