@@ -118,6 +118,10 @@ class TokenDetailViewController: SFBaseViewController {
         self.view.isSkeletonable = true
                 
         self.showLoading()
+        
+//        TokenManager.shared.fetchTokenDetail(self.currentToken.address) { token, error in
+//            
+//        }
 
         if self.currentToken.is_migrate ?? false {
             Task {

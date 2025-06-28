@@ -9,7 +9,7 @@ import Foundation
 import Alamofire
 
 enum API {
-    case getTokenDetail(address: String, chainId: Int = 8453)
+    case getTokenDetail(address: String, chainId: Int)
     case getTokenList(chainId: Int, page: Int, pageSize: Int, creatorAddr: String?)
     case searchToken(keyword: String)
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
@@ -25,8 +25,8 @@ enum API {
     
     var path: String {
         switch self {
-        case .getTokenDetail(let address, _):
-            return "/coin/\(address)"
+        case .getTokenDetail(let address, let chainId):
+            return "/coin/\(address)?chain_id=\(chainId)"
         case .getTokenList(let chainId, let page, let pageSize, let creator):
             if creator == nil {
                 return "/coin/?chain_id=\(chainId)&page=\(page)&page_size=\(pageSize)"
@@ -81,8 +81,8 @@ enum API {
 //            if creatorAddr != nil { return ["chain_id": chainId, "page": page, "page_size": pageSize, "creator": creatorAddr] }
             if creatorAddr != nil { return nil }
             return ["chain_id": chainId, "page": page, "page_size": pageSize]
-        case .getTokenDetail(let address, let chainId):
-            return ["address": address, "chain_id": chainId]
+        case .getTokenDetail(_, _):
+            return [:]
         case .searchToken(let keyword):
             return ["search": keyword]
         case .getRecList(let page, let pageSize, let recType):

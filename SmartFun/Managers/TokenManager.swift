@@ -31,15 +31,13 @@ class TokenManager {
         }
     }
     
-    func fetchTokenDetail(_ address: String) {
-        NetworkManager.shared.request(.getTokenDetail(address: address), type: ResponseObj<TokenDetail>.self) { result in
+    func fetchTokenDetail(_ address: String, completion: @escaping (TokenItem?, Error?) -> Void) {
+        NetworkManager.shared.request(.getTokenDetail(address: address, chainId: TokenChain.base.rawValue), type: ResponseObj<TokenItem>.self) { result in
             switch result {
             case .success(let response):
-                print()
-//                completion(response.data, nil)
+                completion(response.data, nil)
             case .failure(let error):
-//                completion(nil, error)
-                print()
+                completion(nil, error)
             }
         }
     }
