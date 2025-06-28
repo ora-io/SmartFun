@@ -122,7 +122,7 @@ extension TokenTradingService {
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
 
 //        let testToken = "0x64bd7e4f2e18907bdf9613c1de7e14a81facc528"
-        let bigAmount = Utils.amountToWei(collateralAmount)
+        let bigAmount = Utils.amountToWei(100000)
         guard let estimateRes = try await self.estimateTokenAmount(tokenAddr: targetToken, tokenIn: contractAttr.oraToken, amount: bigAmount!),
               let tokensOut = estimateRes.tokensOut else {
             throw NSError(domain: "Failed to estimate token amount", code: -200)

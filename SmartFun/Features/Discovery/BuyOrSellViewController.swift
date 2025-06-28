@@ -172,7 +172,7 @@ class BuyOrSellViewController: SFBaseViewController {
                     if self.targetToken.is_external {    // 外盘走uniswap
                         
                     } else {    // 内盘走合约
-//                        let _ = try await TokenCreationService.shared.approve(spender: SFContractAttrModel(chain: .base).aiMemeFactoryProxy, to: SFContractAttrModel(chain: .base).oraToken)
+                        let _ = try await TokenCreationService.shared.approve(spender: SFContractAttrModel(chain: .base).aiMemeFactoryProxy, to: SFContractAttrModel(chain: .base).oraToken)
                         try await TokenTradingService.shared.buyExactIn(targetToken: self.targetToken.address, collateralAmount: amount)
                     }
                 } else {

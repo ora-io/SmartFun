@@ -868,8 +868,8 @@ extension TokenCreationService {
                 salt: salt
             )
         }
-        var contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
-        var data = contract[funcName]!(args).encodeABI()
+        let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
+        let data = contract[funcName]!(args).encodeABI()
 
         // 5. 构造交易参数
         let nonce2 = try await self.fetchTransactionNonce()
