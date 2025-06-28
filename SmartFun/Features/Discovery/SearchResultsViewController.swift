@@ -183,15 +183,16 @@ extension SearchResultsViewController: UITextFieldDelegate {
     
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         let currentText = textField.text ?? ""
-        if let stringRange = Range(range, in: currentText) {
-            let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
-            print("当前输入内容：\(updatedText)")
+        guard let stringRange = Range(range, in: currentText) else { return false }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
             if !updatedText.isEmpty {
                 self.bSearchMode = true
                 self.debounceSearch(keyword: updatedText)
             } else {
                 self.bSearchMode = false
-                self.resultList = Array<TokenItem>()
+                self.resultList = []
                 self.resultTableView.reloadData()
             }
         }
@@ -325,7 +326,11 @@ extension SearchResultsViewController: UITableViewDelegate, UITableViewDataSourc
 
 extension SearchResultsViewController: SkeletonTableViewDataSource {
     func numSections(in collectionSkeletonView: UITableView) -> Int {
-        return self.bSearchMode ? 1 : 3
+//        return self.bSearchMode ? 1 : 3
+        if collectionSkeletonView == recTableView {
+                return bShowRecent ? 3 : 2
+            }
+            return 1
     }
     
     func collectionSkeletonView(_ skeletonView: UITableView, numberOfRowsInSection section: Int) -> Int {
