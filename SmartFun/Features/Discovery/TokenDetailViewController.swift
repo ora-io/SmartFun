@@ -89,6 +89,7 @@ class TokenDetailViewController: SFBaseViewController {
     }()
     private lazy var marketcapView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
     private lazy var fdvView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
+    private lazy var progressView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
     private lazy var hodersView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
     private lazy var createdView = IconTitleSubtitleView(imageWidth: 20, type: .horizontal)
     
@@ -291,9 +292,18 @@ class TokenDetailViewController: SFBaseViewController {
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(20)
         }
+        
+        // Progress
+        contentView.addSubview(progressView)
+        progressView.snp.makeConstraints { make in
+            make.top.equalTo(fdvView.snp.bottom).offset(gap)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+            make.height.equalTo(20)
+        }
+        
         contentView.addSubview(hodersView)
         hodersView.snp.makeConstraints { make in
-            make.top.equalTo(fdvView.snp.bottom).offset(gap)
+            make.top.equalTo(progressView.snp.bottom).offset(gap)
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(20)
         }
@@ -355,7 +365,10 @@ class TokenDetailViewController: SFBaseViewController {
         hodersView.titleLabel.text = "Holders".localized()
         hodersView.subtitleLabel.text = "9k -- dummy"
         
-        
+        progressView.titleLabel.text = "Progress".localized()
+        if let bps = self.currentToken.curve_progress_bps {
+            progressView.subtitleLabel.text = "\(Double(bps) / 100)%"
+        }
         
         buyBtn.setTitle("Buy".localized(), for: .normal)
         sellBtn.setTitle("Sell".localized(), for: .normal)

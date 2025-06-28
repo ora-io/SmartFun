@@ -243,6 +243,8 @@ struct TokenItem: Decodable {
     let is_migrate: Bool?
     let is_external: Bool
     
+    let curve_progress_bps: Int?
+    
     func buildAvatarUrl() -> URL? {
         if avatar == nil { return nil }
         return URL(string: "https://smart.mypinata.cloud/ipfs/\(avatar!)?pinataGatewayToken=-3UjgcRscBvtJHj1QIgF5I9WVm9BUEkzkf8iEYhszpQuTDWVNt3Ov-bwkyWbQMpj")
