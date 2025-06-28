@@ -38,13 +38,14 @@ class TradingViewController: SFBaseViewController {
         }, for: .touchUpInside)
         return btn
     }()
-    private var textField: UITextField = {
+    private lazy var textField: UITextField = {
         let tf = UITextField()
         tf.textColor = .label
         tf.font = UIFont.appFont(size: 50, weight: .semibold)
         tf.textAlignment = .center
         tf.keyboardType = .decimalPad
         tf.isSkeletonable = true
+        tf.delegate = self
         return tf
     }()
     private var srcButton: UIButton = {
@@ -278,5 +279,44 @@ class TradingViewController: SFBaseViewController {
         self.exchangeRateView.subtitleLabel.text = tmp
         
         self.slippageView.subtitleLabel.text = "Audo".localized()
+    }
+}
+
+extension TradingViewController: UITextFieldDelegate {
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        // 用户点击键盘上的 return/search 时触发
+        textField.resignFirstResponder()
+            
+        // 执行搜索逻辑
+        let query = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !query.isEmpty {
+            
+        }
+        return true
+    }
+        
+    func textFieldDidBeginEditing(_ textField: UITextField) {
+        // 如果需要显示历史记录或建议，可以在这里做
+    }
+
+    func textFieldShouldClear(_ textField: UITextField) -> Bool {
+        // 用户点击清除按钮时触发
+        return true
+    }
+    
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        let currentText = textField.text ?? ""
+        guard let stringRange = Range(range, in: currentText) else { return false }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            if !updatedText.isEmpty {
+                if let o1 = Double(updatedText), let o2 = Double(self.exchangeRate) {
+                    let res = String(format: "%.4f", o1 * o2)
+                    self.amountView.subtitleLabel.text = "\(res) \(self.targetToken.symbol)"
+                }
+            }
+        }
+        return true
     }
 }
