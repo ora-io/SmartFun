@@ -283,24 +283,8 @@ class TradingViewController: SFBaseViewController {
 }
 
 extension TradingViewController: UITextFieldDelegate {
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        // 用户点击键盘上的 return/search 时触发
-        textField.resignFirstResponder()
-            
-        // 执行搜索逻辑
-        let query = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !query.isEmpty {
-            
-        }
-        return true
-    }
-        
-    func textFieldDidBeginEditing(_ textField: UITextField) {
-        // 如果需要显示历史记录或建议，可以在这里做
-    }
 
     func textFieldShouldClear(_ textField: UITextField) -> Bool {
-        // 用户点击清除按钮时触发
         return true
     }
     
