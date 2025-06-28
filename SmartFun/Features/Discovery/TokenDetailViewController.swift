@@ -327,7 +327,8 @@ class TokenDetailViewController: SFBaseViewController {
         }
         
         buyBtn.addAction(UIAction { _ in
-            let dst = BuyOrSellViewController()
+//            let dst = BuyOrSellViewController()
+            let dst = TradingViewController()
             dst.targetToken = self.currentToken
             dst.opType = .buy
             self.present(dst, animated: true)
