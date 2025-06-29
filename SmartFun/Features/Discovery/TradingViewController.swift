@@ -102,7 +102,7 @@ class TradingViewController: SFBaseViewController {
                 guard let walletAddrs = PrivyManager.shared.privyWalletAddress else { return }
                 
                 // 1. 获得ORA或token的余额
-                let balances = try await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: walletAddrs, chain: TokenChain.base)
+                let balances = try await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: walletAddrs, chain: TokenChain.base, bUseDefaultList: false)
                 for obj in balances {
                     if self.opType == .buy {
                         if obj.contractAddress?.lowercased().lowercased() == contract.oraToken.lowercased() {

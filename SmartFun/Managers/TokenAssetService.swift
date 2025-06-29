@@ -17,8 +17,16 @@ class TokenAssetService {
     private init() {}
 
     /// 查询钱包地址的 Token 余额（ERC-20），返回原始 JSON
-    /// bETH: 是否查询ETH
-    func fetchRawTokenBalances(for walletAddress: String, chain: TokenChain = .base, bETH: Bool = false, completion: @escaping (Result<[HoldingTokenModel], Error>) -> Void) {
+    ///  - Parameters:
+    ///   - walletAddress: 要查询的钱包地址
+    ///   - chain: chain
+    ///   - bUseDefaultList: 是否使用erc20TokenList（SmartFun平台的token通过自有接口拉持仓
+    ///   - bETH: 是否查询ETH
+    func fetchRawTokenBalances(for walletAddress: String,
+                               chain: TokenChain = .base,
+                               bUseDefaultList: Bool,
+                               bETH: Bool = false,
+                               completion: @escaping (Result<[HoldingTokenModel], Error>) -> Void) {
         let url = URL(string: chain.alchemyRPC)!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -40,11 +48,17 @@ class TokenAssetService {
                     "params": [walletAddress, "latest"]
             ]
         } else {
-            body = ["jsonrpc": "2.0", "id": 1,
-                    "method": "alchemy_getTokenBalances",
-//                    "params": [walletAddress, tokenAddressList]
-                    "params": [walletAddress, "erc20"]
-            ]
+            if bUseDefaultList {
+                body = ["jsonrpc": "2.0", "id": 1,
+                        "method": "alchemy_getTokenBalances",
+                        "params": [walletAddress, tokenAddressList]
+                ]
+            } else {
+                body = ["jsonrpc": "2.0", "id": 1,
+                        "method": "alchemy_getTokenBalances",
+                        "params": [walletAddress, "erc20"]
+                ]
+            }
         }
 
         do {
@@ -87,6 +101,9 @@ class TokenAssetService {
                                                                 tokenAttr: nil, //self.erc20TokenList[idx],
                                                                 hexValue: balance,
                                                                 readableValue: balance.convertTokenHexToDecimal())
+                                    if bUseDefaultList && idx < self.erc20TokenList.count {
+                                        obj.tokenAttr = self.erc20TokenList[idx]
+                                    }
                                     arr.append(obj)
                                 }
                             }
@@ -103,9 +120,9 @@ class TokenAssetService {
     }
     
     // MARK: -
-    func fetchRawTokenBalancesAsync(for walletAddress: String, chain: TokenChain, bETH: Bool = false) async throws -> [HoldingTokenModel] {
+    func fetchRawTokenBalancesAsync(for walletAddress: String, chain: TokenChain, bUseDefaultList: Bool = true, bETH: Bool = false) async throws -> [HoldingTokenModel] {
         try await withCheckedThrowingContinuation { continuation in
-            fetchRawTokenBalances(for: walletAddress, chain: chain, bETH: bETH) { result in
+            fetchRawTokenBalances(for: walletAddress, chain: chain, bUseDefaultList: bUseDefaultList, bETH: bETH) { result in
                 continuation.resume(with: result)
             }
         }
