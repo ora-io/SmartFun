@@ -23,6 +23,8 @@ class TokenDetailViewController: SFBaseViewController {
     
     private var priceSeries: SeriesObject?  // 保存添加的 series
     
+    private var holders: String = ""
+    
     private lazy var navBar = AppNavigationBar(type: .back, title: "")
     private lazy var tokenHeaderView: IconTitleSubtitleView = {
         let view = IconTitleSubtitleView()
@@ -128,13 +130,20 @@ class TokenDetailViewController: SFBaseViewController {
             Task {
 //                self.poolObj = await TokenAssetService.shared.fetchPoolByTokenAddress(self.currentToken.address)
 //                guard let pool = self.poolObj, let poolAddr = pool.address else { return }
-                
                 guard let poolAddr = self.currentToken.pool else { return }
                 
                 // 填充一些数据
                 await MainActor.run {
                     self.hideLoading()
                     self.updateTokenInfo()
+                }
+                
+                // 拉token持有者数量
+                TokenManager.shared.fetchTokenHoldersCount(address: self.currentToken.address, chainId: TokenChain.base.rawValue) { result, error in
+                    if let result = result {
+                        self.holders = "\(result.holders)"
+                        self.updateTokenInfo()
+                    }
                 }
                     
                 self.ohlcvList = await TokenAssetService.shared.fetchOhlcvByPoolAddress(poolAddr)
@@ -144,30 +153,30 @@ class TokenDetailViewController: SFBaseViewController {
             }
             
         } else {  // 取内盘数据
-//            webSocket = KLineWebSocket()
-//            webSocket.connect(coinAddress: self.currentToken.address, chainID: "8453")
-            
             TokenManager.shared.fetchDomesticKLine(address: self.currentToken.address, chainId: TokenChain.base.rawValue) { [weak self] list, error in
                 guard let self = self else { return }
-                self.hideLoading()
+                
                 if error != nil {    // 没数据
                     print(error!.localizedDescription)
                 } else {
                     self.domesticOhlcvList = list
                     self.setupChart()
                 }
-                self.updateTokenInfo()
+                
+                // 拉token持有者数量
+                TokenManager.shared.fetchTokenHoldersCount(address: self.currentToken.address, chainId: TokenChain.base.rawValue) { result, error in
+                    if let result = result {
+                        self.holders = "\(result.holders)"
+                    }
+                    
+                    self.hideLoading()
+                    self.updateTokenInfo()
+                }
             }
         }
+        
+       
     }
-    
-//    override func viewDidLayoutSubviews() {
-//        super.viewDidLayoutSubviews()
-//
-//        if tokenHeaderView.imageView.image == nil {
-//            tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl())
-//        }
-//    }
     
     override func setupViews() {
         super.setupViews()
@@ -364,11 +373,12 @@ class TokenDetailViewController: SFBaseViewController {
         
         
         hodersView.titleLabel.text = "Holders".localized()
-        hodersView.subtitleLabel.text = "9k -- dummy"
         
         progressView.titleLabel.text = "Progress".localized()
         if let bps = self.currentToken.curve_progress_bps {
             progressView.subtitleLabel.text = "\(Double(bps) / 100)%"
+        } else {
+            progressView.subtitleLabel.text = "0%"
         }
         
         buyBtn.setTitle("Buy".localized(), for: .normal)
@@ -467,6 +477,9 @@ class TokenDetailViewController: SFBaseViewController {
             }
             
         }
+        
+        //
+        self.hodersView.subtitleLabel.text = self.holders
     }
     
     override func showLoading() {

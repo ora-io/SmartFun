@@ -96,6 +96,17 @@ class TokenManager {
         }
     }
     
+    func fetchTokenHoldersCount(address: String, chainId: Int, completion: @escaping (TokenHoldersCountResponse?, Error?) -> Void) {
+        NetworkManager.shared.request(.getTokenHoldersCount(address: address, chainId: chainId), type: ResponseObj<TokenHoldersCountResponse>.self) { result in
+            switch result {
+            case .success(let response):
+                completion(response.data, nil)
+            case .failure(let error):
+                completion(nil, error)
+            }
+        }
+    }
+    
     /// 指定用户创建的列表
     func fetchUserCreatedList(chainId: Int, completion: @escaping (TokenListData?, Error?) -> Void) {
         guard let walletAddr = PrivyManager.shared.privyWalletAddress else {
@@ -133,6 +144,13 @@ struct ResponseObj<T: Decodable>: Decodable {
     let code: Int
     let message: String
     let data: T
+}
+
+// MARK: -
+struct TokenHoldersCountResponse: Decodable {
+    let holders: Int
+    let token_address: String?
+    let chain_id: String?
 }
 
 // MARK: -

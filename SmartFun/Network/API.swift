@@ -13,6 +13,7 @@ enum API {
     case getTokenList(chainId: Int, page: Int, pageSize: Int, creatorAddr: String?)
     case searchToken(keyword: String)
     case getRecList(page: Int, pageSize: Int, recType: TokenManager.TokenRecType)
+    case getTokenHoldersCount(address: String, chainId: Int)
     case getCoinMartketHolders(address: String, chainId: Int=8453, limit: Int = 500)    // 指定代币的所有持有者
     case getUserHoldingList(address: String, chainId: Int, page: Int = 1, pageSize: Int = 100)
     case getUserCreatedList(chainId: Int)
@@ -34,6 +35,8 @@ enum API {
             return "/coin/?chain_id=\(chainId)&page=\(page)&page_size=\(pageSize)&creator=\(creator!)"
         case .searchToken(_):
             return "/coin"
+        case .getTokenHoldersCount(let address, let chainId):
+            return "/coin/\(address)/holders/count?chain_id=\(chainId)"
         case .getRecList(_, _, _):
             return "/coin"
         case .getCoinMartketHolders(_, _, _):
@@ -68,7 +71,8 @@ enum API {
                 .getUserHoldingList, .getUserCreatedList,
                 .getSignContent,
                 .getKLine,
-                .getCheckCoinExist
+                .getCheckCoinExist,
+                .getTokenHoldersCount
             : return .get
         case .postJWT, .postGetSalt, .postCoinCreate:
             return .post
@@ -82,6 +86,8 @@ enum API {
             if creatorAddr != nil { return nil }
             return ["chain_id": chainId, "page": page, "page_size": pageSize]
         case .getTokenDetail(_, _):
+            return [:]
+        case .getTokenHoldersCount(_, _):
             return [:]
         case .searchToken(let keyword):
             return ["search": keyword]
