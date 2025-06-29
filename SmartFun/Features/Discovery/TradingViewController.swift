@@ -24,9 +24,6 @@ class TradingViewController: SFBaseViewController {
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .label
-//        btn.setBackgroundImage(UIImage.init(color: .label), for: .normal)
-//        btn.setBackgroundImage(UIImage.init(color: .tertiaryLabel), for: .disabled)
-//        btn.setTitleColor(.secondaryLabel, for: .disabled)
         btn.setTitleColor(.systemBackground, for: .normal)
         btn.alpha = 0.7    // 表示disabled状态
         btn.layer.masksToBounds = true
@@ -50,11 +47,15 @@ class TradingViewController: SFBaseViewController {
         tf.delegate = self
         return tf
     }()
-    private var srcButton: UIButton = {
+    private lazy var srcButton: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .clear
         btn.setTitleColor(.label, for: .normal)
-        btn.setTitle("ORA", for: .normal)
+        if self.opType == .buy {
+            btn.setTitle("ORA", for: .normal)
+        } else {
+            btn.setTitle(self.targetToken.symbol, for: .normal)
+        }
         btn.isSkeletonable = true
         btn.addAction(UIAction { _ in
 
@@ -84,7 +85,8 @@ class TradingViewController: SFBaseViewController {
     var targetToken: TokenItem!
     var parentVC: UIViewController!
     
-    private var oraBalance: String!
+    /// 买时保存ORA的数量，卖时保存token的数量
+    private var tokenBalance: String!
     private var exchangeRate: String = "0"
     
     private let contract = SFContractAttrModel(chain: .base)
@@ -98,16 +100,23 @@ class TradingViewController: SFBaseViewController {
         Task {
             do {
                 guard let walletAddrs = PrivyManager.shared.privyWalletAddress else { return }
-
-                // 1. 获得ORA的余额
+                
+                // 1. 获得ORA或token的余额
                 let balances = try await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: walletAddrs, chain: TokenChain.base)
                 for obj in balances {
-                    if obj.tokenAttr?.nameAndSymbol().0.lowercased() == "ora" {
-                        self.oraBalance = obj.readableBalance
+                    if self.opType == .buy {
+                        if obj.contractAddress?.lowercased().lowercased() == contract.oraToken.lowercased() {
+                            self.tokenBalance = obj.readableBalance
+                        }
+                    } else {
+                        if obj.contractAddress?.lowercased() == self.targetToken.address.lowercased() {
+                            self.tokenBalance = obj.readableBalance
+                        }
                     }
                 }
-                if self.oraBalance == nil {
-                    self.view.makeToast("Failed to get ORA balance.")
+                
+                if self.tokenBalance == nil {
+                    self.view.makeToast("Failed to get token balance.")
                     return
                 }
                 
@@ -116,14 +125,13 @@ class TradingViewController: SFBaseViewController {
                                                                              tokenOut: contract.oraToken,
                                                                              amountOut: Utils.amountToWei(1)!)
                     self.exchangeRate = rate.description.formatTokenAmount(rate)
-                } else {
+                }
+                else {    // 内盘
                     
                     // 2. 拉汇率
-                  
                     let rate = try await TokenTradingService.shared.estimateTokenAmount(tokenAddr: self.targetToken.address,
                                                                                         tokenIn: contract.oraToken,
-                                                                                        //                                                                                    amount: Utils.amountToWei(1)!
-                                                                                        amount: BigUInt(1)
+                                                                                        amount: Utils.amountToWei(1)!
                     )
                 }
                 
@@ -273,7 +281,7 @@ class TradingViewController: SFBaseViewController {
         rateView.layer.borderColor = UIColor.quaternaryLabel.cgColor
         
         textField.placeholder = "0"
-        if let balance = self.oraBalance {
+        if let balance = self.tokenBalance {
             balanceLabel.text = "Balance: ".localized() + "\(balance.formattedPrice())"
         } else {
             balanceLabel.text = "Failed to get ORA balance."
@@ -288,14 +296,18 @@ class TradingViewController: SFBaseViewController {
     //
     private func swap() {
         if let text = self.textField.text, let o1 = Double(text), let o2 = Double(self.exchangeRate) {
-            let amount = o1 * o2
+            let amount = self.opType == .buy ? o1 * o2 : o1 / o2
             let symbol = self.targetToken.symbol
             self.confirmBtn.showLoadingWithTitle()
             Task {
                 do {
-                    try await TokenCreationService.shared.approve(spender: contract.uniswapV3_RouterAddress, to: contract.oraToken)
-                    try await TokenTradingService.shared.swap(tokenIn: contract.oraToken,
-                                                              tokenOut: self.targetToken.address,
+                    let to = self.opType == .buy ? contract.oraToken : self.targetToken.address
+                    let _ = try await TokenCreationService.shared.approve(spender: contract.uniswapV3_RouterAddress, to: to)
+                    
+                    let tokenIn = self.opType == .buy ? contract.oraToken : self.targetToken.address
+                    let tokenOut = self.opType == .buy ? self.targetToken.address : contract.oraToken
+                    try await TokenTradingService.shared.swap(tokenIn: tokenIn,
+                                                              tokenOut: tokenOut,
                                                               amountOut: amount)
                     await MainActor.run {
                         self.confirmBtn.hideLoadingWithTitle()
@@ -306,8 +318,12 @@ class TradingViewController: SFBaseViewController {
                                 sheet.detents = [.custom(resolver: { _ in return 250 })]
                                 sheet.preferredCornerRadius = 0  // 去掉圆角
 //                                sheet.delegate = self
-                            }                            
-                            vc.descLabel.text = "You have bought \(amount) \(symbol)."
+                            }
+                            if self.opType == .buy {
+                                vc.descLabel.text = "You have bought \(amount) \(symbol)."
+                            } else {
+                                vc.descLabel.text = "You have sold \(o1) \(symbol)."
+                            }
 
                             vc.button.addAction(UIAction { _ in
                                 vc.dismiss(animated: true)
@@ -341,8 +357,13 @@ extension TradingViewController: UITextFieldDelegate {
             guard let self = self else { return }
             if !updatedText.isEmpty {
                 if let o1 = Double(updatedText), let o2 = Double(self.exchangeRate) {
-                    let res = String(format: "%.4f", o1 * o2)
-                    self.amountView.subtitleLabel.text = "\(res) \(self.targetToken.symbol)"
+                    if self.opType == .buy {
+                        let res = String(format: "%.4f", o1 * o2)
+                        self.amountView.subtitleLabel.text = "\(res) \(self.targetToken.symbol)"
+                    } else {
+                        let res = String(format: "%.4f", o1 / o2)
+                        self.amountView.subtitleLabel.text = "\(res) ORA"
+                    }
                 }
             }
         }

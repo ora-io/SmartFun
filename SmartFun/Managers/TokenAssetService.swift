@@ -42,7 +42,8 @@ class TokenAssetService {
         } else {
             body = ["jsonrpc": "2.0", "id": 1,
                     "method": "alchemy_getTokenBalances",
-                    "params": [walletAddress, tokenAddressList]
+//                    "params": [walletAddress, tokenAddressList]
+                    "params": [walletAddress, "erc20"]
             ]
         }
 
@@ -80,8 +81,10 @@ class TokenAssetService {
                             for (idx, token) in tokenBalances.enumerated() {
                                 if let contract = token["contractAddress"] as? String,
                                    let balance = token["tokenBalance"] as? String {
+                                    
                                     let obj = HoldingTokenModel(chain: chain,
-                                                                tokenAttr: self.erc20TokenList[idx],
+                                                                addr: contract,
+                                                                tokenAttr: nil, //self.erc20TokenList[idx],
                                                                 hexValue: balance,
                                                                 readableValue: balance.convertTokenHexToDecimal())
                                     arr.append(obj)
@@ -359,13 +362,15 @@ struct DexToken: Decodable {
 /// 存放从钱包中的数字资产（非SF资产）
 class HoldingTokenModel {
     var chain: TokenChain = .base
+    var contractAddress: String?
     var tokenAttr: TokenAttr?
     var hexBalance: String?
     var readableBalance: String?
     var price: Double?
     
-    init(chain: TokenChain, tokenAttr: TokenAttr? = nil, hexValue: String? = nil, readableValue: String? = nil) {
+    init(chain: TokenChain, addr: String? = nil, tokenAttr: TokenAttr? = nil, hexValue: String? = nil, readableValue: String? = nil) {
         self.chain = chain
+        self.contractAddress = addr
         self.tokenAttr = tokenAttr
         self.hexBalance = hexValue
         self.readableBalance = readableValue

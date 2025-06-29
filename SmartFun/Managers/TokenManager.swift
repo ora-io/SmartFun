@@ -83,7 +83,7 @@ class TokenManager {
     }
     
     /// 指定地址（用户）的持仓列表
-    func fetchUserHoldingList(address: String, chainId: Int, page: Int = 1, pageSize: Int = 10,
+    func fetchUserHoldingList(address: String, chainId: Int, page: Int = 1, pageSize: Int = 100,
                               completion: @escaping ([UserHoldingItem]?, Error?) -> Void)  {
         NetworkManager.shared.request(.getUserHoldingList(address: address, chainId: chainId, page: page, pageSize: pageSize),
                                       type: ResponseObj<UserHoldingData>.self) { result in
