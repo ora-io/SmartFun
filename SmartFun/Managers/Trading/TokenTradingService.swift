@@ -100,9 +100,10 @@ extension TokenTradingService {
     
     /// 买入smart token
     ///  - parameters:
-    ///      - targetToken: 要买入的smart token
-    ///      - collateralAmount: 愿意抵押的ora token数量
-    func buyExactIn(targetToken: String, collateralAmount: Double) async throws {
+    ///    - targetToken: 要买入的smart token
+    ///    - collateralAmount: 愿意抵押的ora token数量
+    ///    - estimateObj: 调用合约estimateTokenAmount的返回值
+    func buyExactIn(targetToken: String, collateralAmount: Double, estimateObj: EstimateTokenAmountResponse) async throws {
         guard let walletAddress = PrivyManager.shared.privyWalletAddress else {
             throw NSError(domain: "Invalid wallet address", code: -1)
         }
@@ -122,10 +123,13 @@ extension TokenTradingService {
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
 
 //        let testToken = "0x64bd7e4f2e18907bdf9613c1de7e14a81facc528"
-        let bigAmount = Utils.amountToWei(100000)
-        guard let estimateRes = try await self.estimateTokenAmount(tokenAddr: targetToken, tokenIn: contractAttr.oraToken, amount: bigAmount!),
-              let tokensOut = estimateRes.tokensOut else {
-            throw NSError(domain: "Failed to estimate token amount", code: -200)
+//        let bigAmount = Utils.amountToWei(100000)
+//        guard let estimateRes = try await self.estimateTokenAmount(tokenAddr: targetToken, tokenIn: contractAttr.oraToken, amount: bigAmount!),
+//              let tokensOut = estimateRes.tokensOut else {
+//            throw NSError(domain: "Failed to estimate token amount", code: -200)
+//        }
+        guard let tokensOut = estimateObj.tokensOut else {
+            throw NSError(domain: "Failed to get tokensOut", code: -200)
         }
         
 #warning("滑点逻辑？？？？？")

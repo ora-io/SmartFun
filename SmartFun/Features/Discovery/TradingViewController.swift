@@ -33,6 +33,10 @@ class TradingViewController: SFBaseViewController {
         btn.addAction(UIAction { _ in
             if self.targetToken.is_migrate ?? false {
                 self.swap()
+            } else {
+                if self.opType == .buy {
+                    self.internalBuy()
+                }
             }
         }, for: .touchUpInside)
         return btn
@@ -87,7 +91,10 @@ class TradingViewController: SFBaseViewController {
     
     /// 买时保存ORA的数量，卖时保存token的数量
     private var tokenBalance: String!
+    /// 外盘（uniswap）汇率
     private var exchangeRate: String = "0"
+    /// 内盘汇率
+    private var internalRate: EstimateTokenAmountResponse?
     
     private let contract = SFContractAttrModel(chain: .base)
     
@@ -101,7 +108,7 @@ class TradingViewController: SFBaseViewController {
             do {
                 guard let walletAddrs = PrivyManager.shared.privyWalletAddress else { return }
                 
-                // 1. 获得ORA或token的余额
+                // 获得ORA或token的余额
                 let balances = try await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: walletAddrs, chain: TokenChain.base, bUseDefaultList: false)
                 for obj in balances {
                     if self.opType == .buy {
@@ -120,18 +127,16 @@ class TradingViewController: SFBaseViewController {
                     return
                 }
                 
-                if self.targetToken.is_migrate ?? false {
+                if self.targetToken.is_migrate ?? false {    // 外盘
                     let rate = try await TokenTradingService.shared.estimateTokenNeeded(tokenIn: self.targetToken.address,
                                                                              tokenOut: contract.oraToken,
                                                                              amountOut: Utils.amountToWei(1)!)
                     self.exchangeRate = rate.description.formatTokenAmount(rate)
                 }
                 else {    // 内盘
-                    
-                    // 2. 拉汇率
-                    let rate = try await TokenTradingService.shared.estimateTokenAmount(tokenAddr: self.targetToken.address,
-                                                                                        tokenIn: contract.oraToken,
-                                                                                        amount: Utils.amountToWei(1)!
+                    self.internalRate = try await TokenTradingService.shared.estimateTokenAmount(tokenAddr: self.targetToken.address,
+                                                                                                 tokenIn: contract.oraToken,
+                                                                                                 amount: Utils.amountToWei(1)!
                     )
                 }
                 
@@ -293,7 +298,7 @@ class TradingViewController: SFBaseViewController {
         self.slippageView.subtitleLabel.text = "Audo".localized()
     }
     
-    //
+    // 外盘(uniswap)买卖
     private func swap() {
         if let text = self.textField.text, let o1 = Double(text), let o2 = Double(self.exchangeRate) {
             let amount = self.opType == .buy ? o1 * o2 : o1 / o2
@@ -337,6 +342,30 @@ class TradingViewController: SFBaseViewController {
                     await MainActor.run {
                         self.view.makeToast(error.localizedDescription, position: .center)
                     }
+                }
+            }
+        }
+    }
+    
+    // 内盘买
+    private func internalBuy() {
+        
+        guard let text = self.textField.text, let collaterAmount = Double(text) else {
+            return
+        }
+        guard let obj = self.internalRate else {
+            return
+        }
+        
+        Task {
+            do {
+                let _ = try await TokenCreationService.shared.approve(spender: contract.aiMemeFactoryProxy, to: contract.oraToken)
+                try await TokenTradingService.shared.buyExactIn(targetToken: self.targetToken.address,
+                                                                           collateralAmount: collaterAmount,
+                                                                           estimateObj: obj)
+            } catch {
+                await MainActor.run {
+                    self.view.makeToast(error.localizedDescription, position: .center)
                 }
             }
         }
