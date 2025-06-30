@@ -292,9 +292,18 @@ class TradingViewController: SFBaseViewController {
             balanceLabel.text = "Failed to get ORA balance."
         }
         
-        let tmp = "1 ORA ≈ \(self.exchangeRate) \(self.targetToken.symbol)"
-        self.exchangeRateView.subtitleLabel.text = tmp
-        
+        // 更新汇率信息
+        if self.targetToken.is_migrate ?? false {    // 外盘
+            let tmp = "1 ORA ≈ \(self.exchangeRate) \(self.targetToken.symbol)"
+            self.exchangeRateView.subtitleLabel.text = tmp
+        } else {    // 内盘
+            if let rate = self.internalRate, let tokensOut = rate.tokensOut, let decimal = self.targetToken.token_decimal {
+                let value = Double(tokensOut) / pow(10.0, Double(decimal))
+                let tmp = String(format: "%.4f", value)
+                self.exchangeRateView.subtitleLabel.text = "1 ORA ≈ \(tmp) \(self.targetToken.symbol)"
+            }
+        }
+
         self.slippageView.subtitleLabel.text = "Audo".localized()
     }
     
