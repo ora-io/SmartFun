@@ -36,6 +36,8 @@ class TradingViewController: SFBaseViewController {
             } else {
                 if self.opType == .buy {
                     self.internalBuy()
+                } else {
+                    self.internalSell()
                 }
             }
         }, for: .touchUpInside)
@@ -95,7 +97,8 @@ class TradingViewController: SFBaseViewController {
     private var exchangeRate: String = "0"
     /// 内盘汇率
     private var internalRate: EstimateTokenAmountResponse?
-    
+    /// 内盘卖时用到
+    private var amountCollateralMin: BigUInt?
     private let contract = SFContractAttrModel(chain: .base)
     
     
@@ -358,7 +361,6 @@ class TradingViewController: SFBaseViewController {
     
     // 内盘买
     private func internalBuy() {
-        
         guard let text = self.textField.text, let collaterAmount = Double(text) else {
             return
         }
@@ -376,6 +378,39 @@ class TradingViewController: SFBaseViewController {
                 await MainActor.run {
                     self.view.makeToast(error.localizedDescription, position: .center)
                 }
+            }
+            await MainActor.run {
+                self.confirmBtn.hideLoadingWithTitle()
+            }
+        }
+    }
+    
+    // 内盘卖
+    private func internalSell() {
+        guard let text = self.textField.text, let collaterAmount = Double(text) else {
+            return
+        }
+//        guard let obj = self.internalRate else {
+//            return
+//        }
+        guard let min = self.amountCollateralMin else {
+            return
+        }
+        self.confirmBtn.showLoadingWithTitle()
+        Task {
+            do {
+                let _ = try await TokenCreationService.shared.approve(spender: contract.aiMemeFactoryProxy, to: self.targetToken.address)
+                try await TokenTradingService.shared.sellExactIn(targetToken: self.targetToken.address, tokenAmount: collaterAmount, amountCollateralMin: min)
+//                try await TokenTradingService.shared.buyExactIn(targetToken: self.targetToken.address,
+//                                                                           collateralAmount: collaterAmount,
+//                                                                           estimateObj: obj)
+            } catch {
+                await MainActor.run {
+                    self.view.makeToast(error.localizedDescription, position: .center)
+                }
+            }
+            await MainActor.run {
+                self.confirmBtn.hideLoadingWithTitle()
             }
         }
     }
@@ -395,12 +430,27 @@ extension TradingViewController: UITextFieldDelegate {
             guard let self = self else { return }
             if !updatedText.isEmpty {
                 if let o1 = Double(updatedText), let o2 = Double(self.exchangeRate) {
-                    if self.opType == .buy {
-                        let res = String(format: "%.4f", o1 * o2)
-                        self.amountView.subtitleLabel.text = "\(res) \(self.targetToken.symbol)"
-                    } else {
-                        let res = String(format: "%.4f", o1 / o2)
-                        self.amountView.subtitleLabel.text = "\(res) ORA"
+                    if self.targetToken.is_migrate ?? false {    //  外盘
+                        if self.opType == .buy {
+                            let res = String(format: "%.4f", o1 * o2)
+                            self.amountView.subtitleLabel.text = "\(res) \(self.targetToken.symbol)"
+                        } else {
+                            let res = String(format: "%.4f", o1 / o2)
+                            self.amountView.subtitleLabel.text = "\(res) ORA"
+                        }
+                    }
+                    else {    // 内盘
+                        guard let internalRate = self.internalRate else { return }
+                        if self.opType == .buy {
+                            let res = internalRate.tokensOut! * Utils.amountToWei(o1)!
+                            self.amountView.subtitleLabel.text = "\(res) \(self.targetToken.symbol)"
+                        } else {
+                            let tmp = pow(10, Double(self.targetToken.decimals ?? 18))
+                            let tmp2 = Double(internalRate.tokensOut!) / tmp
+                            let res = String(format: "%.4f", o1 / tmp2)
+                            self.amountView.subtitleLabel.text = "\(res) ORA"
+                            self.amountCollateralMin = Utils.amountToWei(o1 / tmp2)
+                        }
                     }
                 }
             }

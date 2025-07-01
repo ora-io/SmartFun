@@ -135,7 +135,6 @@ extension TokenTradingService {
 #warning("滑点逻辑？？？？？")
         let outMin = tokensOut
         
-        // 先假设抵押100个ora
         guard let cAmount = Utils.amountToWei(collateralAmount) else {
             throw NSError(domain: "Failed to convert params", code: -100)
         }
@@ -333,7 +332,7 @@ extension TokenTradingService {
 
 // MARK: - sell
 extension TokenTradingService {
-    func sellExactIn(targetToken: String, tokenAmount: Double) async throws {
+    func sellExactIn(targetToken: String, tokenAmount: Double, amountCollateralMin: BigUInt) async throws {
         guard let walletAddress = PrivyManager.shared.privyWalletAddress else {
             throw NSError(domain: "Invalid wallet address", code: -1)
         }
@@ -348,18 +347,28 @@ extension TokenTradingService {
         guard let abiData = SFABIConstants.sellExactIn_JSON.data(using: .utf8) else {
             throw NSError(domain: "Invalid ABI JSON", code: -10)
         }
+//        guard let tokensOut = estimateObj.tokensOut else {
+//            throw NSError(domain: "Failed to get tokensOut", code: -200)
+//        }
         
         let web3 = getWeb3Client()
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
 
-        let testToken = "0x64Bd7E4f2E18907BDf9613c1de7e14A81FAcC528"
+//        let testToken = "0x64Bd7E4f2E18907BDf9613c1de7e14A81FAcC528"
         // 调用合约估算获得的收入
-        let bigAmount = Utils.amountToWei(tokenAmount)
-        guard let estimateRes = try await self.estimateCollateralAmount(tokenAddr: testToken, amount: bigAmount!),
-              let tokensOut = estimateRes.collateralOut else {
-            throw NSError(domain: "Failed to estimate token amount", code: -200)
+//        let bigAmount = Utils.amountToWei(tokenAmount)
+//        guard let estimateRes = try await self.estimateCollateralAmount(tokenAddr: targetToken, amount: bigAmount!),
+//              let tokensOut = estimateRes.collateralOut else {
+//            throw NSError(domain: "Failed to estimate token amount", code: -200)
+//        }
+        guard let cAmount = Utils.amountToWei(tokenAmount) else {
+            throw NSError(domain: "Failed to convert params", code: -100)
         }
-        let config = SellExactInConfig(token: testToken, tokenAmount: bigAmount!, amountCollateralMin: tokensOut)
+        
+        // 滑点
+        let min = amountCollateralMin * 90 / 100
+        
+        let config = SellExactInConfig(token: targetToken, tokenAmount: cAmount, amountCollateralMin: min)
         let data = contract["sellExactIn"]!(config).encodeABI()
         
         let nonce2 = try await TokenCreationService.shared.fetchTransactionNonce()

@@ -176,7 +176,7 @@ class BuyOrSellViewController: SFBaseViewController {
 //                        try await TokenTradingService.shared.buyExactIn(targetToken: self.targetToken.address, collateralAmount: amount)
                     }
                 } else {
-                    try await TokenTradingService.shared.sellExactIn(targetToken: self.targetToken.address, tokenAmount: amount)
+//                    try await TokenTradingService.shared.sellExactIn(targetToken: self.targetToken.address, tokenAmount: amount)
                 }
                 
                 await MainActor.run {
