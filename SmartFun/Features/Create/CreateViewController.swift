@@ -152,7 +152,7 @@ class CreateViewController: SFBaseViewController {
     }
     
     private func launch() {
-//        let api = API.postCoinCreate(chainId: 84532, hash: "0xD365366Ba50DFe7bF2C97380D717891A36bD3333", name: "CandB from web", symbol: "CAB", description: "Created from web")
+//        let api = API.postCoinCreate(chainId: 84532, hash: "0x3bc3622e13298e7Dc0EE32B3A3EDDFcaB8bB3333", name: "My Coin", symbol: "MC", description: "My first one")
 //        NetworkManager.shared.uploadImage(api, image: self.tokenImage!, type: ResponseObj<UploadImageResponse>.self) { result in
 //            switch result {
 //            case .success(let response):
