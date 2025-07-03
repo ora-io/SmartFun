@@ -175,7 +175,7 @@ class TokenDetailViewController: SFBaseViewController {
             }
         }
         
-       
+        TokenManager.shared.fetchCoinPosition(tokenAddress: self.currentToken.address)
     }
     
     override func setupViews() {
