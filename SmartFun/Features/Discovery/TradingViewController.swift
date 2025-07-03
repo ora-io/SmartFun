@@ -31,13 +31,22 @@ class TradingViewController: SFBaseViewController {
         btn.isSkeletonable = true
         btn.isEnabled = false
         btn.addAction(UIAction { _ in
+            guard let balance = Double(self.tokenBalance), let text = self.textField.text, let amount = Double(text) else {
+                self.view.makeToast("Failed to convert amount.")
+                return
+            }
             if self.targetToken.is_migrate ?? false {
                 self.swap()
             } else {
-                if self.opType == .buy {
-                    self.internalBuy()
+                if balance < amount {
+                    self.view.makeToast("Not enough token.", position: .center)
                 } else {
-                    self.internalSell()
+                    if self.opType == .buy {
+                        
+                        self.internalBuy()
+                    } else {
+                        self.internalSell()
+                    }
                 }
             }
         }, for: .touchUpInside)
@@ -126,9 +135,8 @@ class TradingViewController: SFBaseViewController {
                     }
                 }
                 
-                if self.tokenBalance == nil {
-                    self.view.makeToast("Failed to get token balance.")
-                    return
+                if self.tokenBalance == nil {    // 没有余额
+                    self.tokenBalance = "0"
                 }
                 
                 if self.targetToken.is_migrate ?? false {    // 外盘
