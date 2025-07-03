@@ -248,21 +248,21 @@ struct TokenItem: Decodable {
     let avatar: String?
     let media_type: String?
     let creator: Creator?
-    let timestamp: UInt32?
-    let update_time: UInt32?
+    let timestamp: String?
+    let update_time: String?
     let total_supply: String?
     let decimals: Int?
     let token_decimal: Int?
-    let market_cap_usd: String?
-    let coin_price_usd: String?
-    
+    let market_cap: String?
+    let coin_price: String?
+    let curve_progress_bps: Int?
+    let is_migrate: Bool?
     let pool: String?
     let pool_fee: Int?
-    let is_migrate: Bool?
-    let is_external: Bool
-    
-    let curve_progress_bps: Int?
-    
+    let is_external: Bool?
+    let market_cap_usd: String?
+    let coin_price_usd: String?
+
     func buildAvatarUrl() -> URL? {
         if avatar == nil { return nil }
         return URL(string: "https://smart.mypinata.cloud/ipfs/\(avatar!)?pinataGatewayToken=-3UjgcRscBvtJHj1QIgF5I9WVm9BUEkzkf8iEYhszpQuTDWVNt3Ov-bwkyWbQMpj")
