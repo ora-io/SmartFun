@@ -62,6 +62,7 @@ class TradingViewController: SFBaseViewController {
         } else {
             btn.setTitle(self.targetToken.symbol, for: .normal)
         }
+        btn.titleLabel?.adjustsFontSizeToFitWidth = true
         btn.isSkeletonable = true
         btn.addAction(UIAction { _ in
 
@@ -226,6 +227,11 @@ class TradingViewController: SFBaseViewController {
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.top.equalTo(slippageView.snp.bottom)
             make.height.equalTo(feeViewHeight)
+        }
+        if self.opType == .buy {
+            self.amountView.subtitleLabel.text = "0 \(self.targetToken.symbol)"
+        } else {
+            self.amountView.subtitleLabel.text = "0 ORA"
         }
         
         // setup color
@@ -441,17 +447,25 @@ extension TradingViewController: UITextFieldDelegate {
                     }
                     else {    // 内盘
                         guard let internalRate = self.internalRate else { return }
+                        let tmp = pow(10, Double(self.targetToken.decimals ?? 18))
+                        let tmp2 = Double(internalRate.tokensOut!) / tmp
                         if self.opType == .buy {
-                            let res = internalRate.tokensOut! * Utils.amountToWei(o1)!
+                            let res = String(format: "%.4f", o1 * tmp2)
                             self.amountView.subtitleLabel.text = "\(res) \(self.targetToken.symbol)"
                         } else {
-                            let tmp = pow(10, Double(self.targetToken.decimals ?? 18))
-                            let tmp2 = Double(internalRate.tokensOut!) / tmp
+                            
                             let res = String(format: "%.4f", o1 / tmp2)
                             self.amountView.subtitleLabel.text = "\(res) ORA"
                             self.amountCollateralMin = Utils.amountToWei(o1 / tmp2)
                         }
                     }
+                }
+            }
+            else {
+                if self.opType == .buy {
+                    self.amountView.subtitleLabel.text = "0 \(self.targetToken.symbol)"
+                } else {
+                    self.amountView.subtitleLabel.text = "0 ORA"
                 }
             }
         }
