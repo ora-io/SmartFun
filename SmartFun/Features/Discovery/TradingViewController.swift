@@ -326,9 +326,15 @@ class TradingViewController: SFBaseViewController {
     
     // 外盘(uniswap)买卖
     private func swap() {
-        if let text = self.textField.text, let o1 = Double(text), let o2 = Double(self.exchangeRate) {
+        if let text = self.textField.text, let o1 = Double(text), let o2 = Double(self.exchangeRate), let balance = Double(self.tokenBalance) {
             let amount = self.opType == .buy ? o1 * o2 : o1 / o2
             let symbol = self.targetToken.symbol
+                        
+            if balance < o1 {
+                self.view.makeToast("Not enough token.", position: .center)
+                return
+            }
+
             self.confirmBtn.showLoadingWithTitle()
             Task {
                 do {
@@ -370,6 +376,8 @@ class TradingViewController: SFBaseViewController {
                     }
                 }
             }
+        } else {
+            self.view.makeToast("Failed to convert amount.")
         }
     }
     
@@ -381,7 +389,7 @@ class TradingViewController: SFBaseViewController {
         guard let obj = self.internalRate else {
             return
         }
-        
+        self.confirmBtn.showLoadingWithTitle()
         Task {
             do {
                 let _ = try await TokenCreationService.shared.approve(spender: contract.aiMemeFactoryProxy, to: contract.oraToken)
