@@ -471,7 +471,7 @@ class SFContractAttrModel {
         if chain == .base {
 #if DEBUG
             oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
-            aiMemeFactoryProxy = "0x5ba95822E67204129Fa2D4f86977CB362d1f70f0"
+            aiMemeFactoryProxy = "0x1085FFfF0e06171EA907b4924301cDAfBae506a9"
             smartFunSwapAddress = "0xE3E5C04B4A6d558713f49db96690FD1c369e694F"
             baseRpcUrl = "https://lb.drpc.org/ogrpc?network=base-sepolia&dkey=AqTKRtjQfEHgnl0jc4_FXZrnjBq4JMMR8IHkEjfP07KJ"//
 //            baseRpcUrl = "https://base-sepolia.drpc.org"
