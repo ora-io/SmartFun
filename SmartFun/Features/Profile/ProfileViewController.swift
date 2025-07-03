@@ -71,6 +71,10 @@ class ProfileViewController: SFBaseViewController {
             make.right.equalToSuperview()
             make.height.equalTo(UIConstants.navBarHeight)
         }
+        navBar.rightButton.addAction(UIAction { _ in
+            let dst = SettingsViewController()
+            self.navigationController?.pushViewController(dst, animated: true)
+        }, for: .touchUpInside)
         
         //
         view.addSubview(assetHeader)

@@ -15,6 +15,8 @@ class SettingsViewController: SFBaseViewController {
         let btn = UIButton(type: .custom)
         btn.setTitleColor(.systemBackground, for: .normal)
         btn.backgroundColor = .label
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 10.0
         btn.addAction(UIAction { _ in
             
             PrivyManager.shared.privy.user?.logout()
