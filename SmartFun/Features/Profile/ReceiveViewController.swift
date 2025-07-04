@@ -104,6 +104,10 @@ class ReceiveViewController: SFBaseViewController {
             make.right.equalToSuperview().offset(-UIConstants.marginLeft)
             make.height.equalTo(LabelButtonView.height)
         }
+        addressView.button.addAction(UIAction { _ in
+            UIPasteboard.general.string = self.addressView.label.text
+            self.view.makeToast("Copied", position: .center)
+        }, for: .touchUpInside)
         
         //
         view.addSubview(label3)

@@ -9,6 +9,12 @@ import Foundation
 import UIKit
 import BigInt
 
+func DLog(_ message: @autoclosure () -> Any, file: String = #file, line: Int = #line) {
+    #if DEBUG
+    print("[\(file.components(separatedBy: "/").last ?? ""):\(line)] \(message())")
+    #endif
+}
+
 class Utils {
     static func startProcessingAnimation(on button: UIButton) -> Timer {
         var dotCount = 0
