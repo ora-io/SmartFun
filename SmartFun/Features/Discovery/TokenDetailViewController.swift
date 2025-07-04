@@ -12,6 +12,7 @@ import WebKit
 class TokenDetailViewController: SFBaseViewController {
     
     var currentToken: TokenItem!
+    private var currentTokenPosition: String?
     
     /// 外盘使用GeckoTerminal
     private var poolObj: GeckoTerminalPoolObj?
@@ -75,7 +76,7 @@ class TokenDetailViewController: SFBaseViewController {
     }()
     private lazy var balanceValueLabel: UILabel = {
         let l = UILabel()
-        l.font = UIFont.appBody
+        l.font = UIFont.appFont(size: 20)
         l.textColor = .label
         l.numberOfLines = 1
         l.isSkeletonable = true
@@ -121,10 +122,6 @@ class TokenDetailViewController: SFBaseViewController {
         self.view.isSkeletonable = true
                 
         self.showLoading()
-        
-//        TokenManager.shared.fetchTokenDetail(self.currentToken.address) { token, error in
-//            
-//        }
 
         if self.currentToken.is_migrate ?? false {
             Task {
@@ -150,6 +147,15 @@ class TokenDetailViewController: SFBaseViewController {
                 await MainActor.run {
                     self.setupChart()
                 }
+                
+                await self.fetchTokenPosition()
+                await MainActor.run {
+                    if self.currentTokenPosition == nil {
+                        self.balanceValueLabel.text = "0 \(self.currentToken.symbol)"
+                    } else {
+                        self.balanceValueLabel.text = "\(self.currentTokenPosition!.formattedPrice()) \(self.currentToken.symbol)"
+                    }
+                }
             }
             
         } else {  // 取内盘数据
@@ -171,11 +177,20 @@ class TokenDetailViewController: SFBaseViewController {
                     
                     self.hideLoading()
                     self.updateTokenInfo()
+                    
+                    Task {
+                        await self.fetchTokenPosition()
+                        await MainActor.run {
+                            if self.currentTokenPosition == nil {
+                                self.balanceValueLabel.text = "0"
+                            } else {
+                                self.balanceValueLabel.text = "\(self.currentTokenPosition!.formattedPrice())"
+                            }
+                        }
+                    }
                 }
             }
         }
-        
-        TokenManager.shared.fetchCoinPosition(tokenAddress: self.currentToken.address)
     }
     
     override func setupViews() {
@@ -261,13 +276,13 @@ class TokenDetailViewController: SFBaseViewController {
         balanceTitleLabel.snp.makeConstraints { make in
             make.top.equalTo(chart.snp.bottom).offset(gap)
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
-            make.height.equalTo(24)
+            make.height.equalTo(30)
         }
         contentView.addSubview(balanceValueLabel)
         balanceValueLabel.snp.makeConstraints { make in
             make.top.equalTo(balanceTitleLabel.snp.bottom).offset(10)
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
-            make.height.equalTo(20)
+            make.height.equalTo(24)
         }
         
         // seperator line
@@ -371,7 +386,7 @@ class TokenDetailViewController: SFBaseViewController {
         super.updateLocalizedText()
         
         balanceTitleLabel.text = "Your balance".localized()
-        balanceValueLabel.text = "1000 BRO ($12345.67) -- dummy"
+        balanceValueLabel.text = ""
         
         
         hodersView.titleLabel.text = "Holders".localized()
@@ -444,6 +459,7 @@ class TokenDetailViewController: SFBaseViewController {
     }
     
     private func updateTokenInfo(pool: GeckoTerminalPoolObj? = nil) {
+        self.navBar.titleLabel.text = self.currentToken.symbol
         self.tokenHeaderView.imageView.kf.setImage(with: currentToken.buildAvatarUrl(), placeholder: UIImage(named: "logo"))
         self.tokenHeaderView.titleLabel.text = self.currentToken.name
         self.tokenHeaderView.subtitleLabel.text = self.currentToken.symbol
@@ -487,20 +503,25 @@ class TokenDetailViewController: SFBaseViewController {
     override func showLoading() {
         contentView.isSkeletonable = true
         contentView.showAnimatedGradientSkeleton()
-//        tokenHeaderView.showSkeleton()
-//        marketcapView.showAnimatedSkeleton()
-//        fdvView.showAnimatedSkeleton()
-//        hodersView.showAnimatedSkeleton()
-//        createdView.showAnimatedSkeleton()
     }
     
     override func hideLoading() {
         contentView.hideSkeleton()
-//        tokenHeaderView.hideSkeleton()
-//        marketcapView.hideSkeleton()
-//        fdvView.hideSkeleton()
-//        hodersView.hideSkeleton()
-//        createdView.hideSkeleton()
+    }
+    
+    //
+    private func fetchTokenPosition() async {
+        if let wallet = PrivyManager.shared.privyWalletAddress {
+            let balances = try? await TokenAssetService.shared.fetchRawTokenBalancesAsync(for: wallet, chain: TokenChain.base, bUseDefaultList: false)
+            guard let balances = balances else { return }
+            for obj in balances {
+                if let tmp = obj.contractAddress {
+                    if self.currentToken.address.lowercased() == tmp.lowercased() {
+                        self.currentTokenPosition = obj.readableBalance
+                    }
+                }
+            }
+        }
     }
 }
 
