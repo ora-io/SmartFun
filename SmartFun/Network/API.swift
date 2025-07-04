@@ -43,7 +43,7 @@ enum API {
         case .getCoinMartketHolders(_, _, _):
             return "/coin/market/holds"
         case .getUserHoldingList(let address, let chainId, let page, let pageSize):
-            return "/profile/token/holdings/?user_address=\(address)&chain_id=\(chainId)&page=\(page)&page_size=\(pageSize)"
+            return "/profile/token/holdings?user_address=\(address)&chain_id=\(chainId)&page=\(page)&page_size=\(pageSize)"
         case .getUserCreatedList(_):
             return "/user/creator"
         case .getSignContent(let addr):
