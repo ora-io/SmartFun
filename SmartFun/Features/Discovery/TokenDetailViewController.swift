@@ -153,7 +153,7 @@ class TokenDetailViewController: SFBaseViewController {
                     if self.currentTokenPosition == nil {
                         self.balanceValueLabel.text = "0 \(self.currentToken.symbol)"
                     } else {
-                        self.balanceValueLabel.text = "\(self.currentTokenPosition!.formattedPrice()) \(self.currentToken.symbol)"
+                        self.balanceValueLabel.text = "\(self.currentTokenPosition!.formattedPrice())"
                     }
                 }
             }
@@ -365,21 +365,19 @@ class TokenDetailViewController: SFBaseViewController {
         }
         
         buyBtn.addAction(UIAction { _ in
-//            let dst = BuyOrSellViewController()
-            let dst = TradingViewController()
-            dst.targetToken = self.currentToken
-            dst.parentVC = self
-            dst.opType = .buy
-            self.present(dst, animated: true)
+            self.toTradingVC(bBuy: true)
         }, for: .touchUpInside)
         sellBtn.addAction(UIAction { _ in
-//            let dst = BuyOrSellViewController()
-            let dst = TradingViewController()
-            dst.targetToken = self.currentToken
-            dst.parentVC = self
-            dst.opType = .sell
-            self.present(dst, animated: true)
+            self.toTradingVC(bBuy: false)
         }, for: .touchUpInside)
+    }
+    
+    private func toTradingVC(bBuy: Bool) {
+        let dst = TradingViewController()
+        dst.targetToken = self.currentToken
+        dst.parentVC = self
+        dst.opType = bBuy ? .buy : .sell
+        self.present(dst, animated: true)
     }
     
     override func updateLocalizedText() {

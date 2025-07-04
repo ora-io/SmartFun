@@ -15,7 +15,7 @@ class TradingViewController: SFBaseViewController {
         case buy
         case sell
     }
-    
+
     private lazy var navBar: AppNavigationBar = {
         let view = AppNavigationBar(type: .presentModal, title: "")
         view.isSkeletonable = true
@@ -97,9 +97,12 @@ class TradingViewController: SFBaseViewController {
     private var slippageView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
     private var amountView = IconTitleSubtitleView(type: .horizontal, bShowImage: false)
     
+    //
     var opType: TradingType = .buy
     var targetToken: TokenItem!
-    var parentVC: UIViewController!
+    
+    var parentVC: TokenDetailViewController!
+    var callback: (() -> Void)?
     
     /// 买时保存ORA的数量，卖时保存token的数量
     private var tokenBalance: String!
@@ -336,6 +339,7 @@ class TradingViewController: SFBaseViewController {
             }
 
             self.confirmBtn.showLoadingWithTitle()
+            self.textField.isEnabled = false
             Task {
                 do {
                     let to = self.opType == .buy ? contract.oraToken : self.targetToken.address
@@ -347,31 +351,19 @@ class TradingViewController: SFBaseViewController {
                                                               tokenOut: tokenOut,
                                                               amountOut: amount)
                     await MainActor.run {
-                        self.confirmBtn.hideLoadingWithTitle()
-                        self.dismiss(animated: true) {
-                            let vc = ConfirmSheetVC()
-                            vc.modalPresentationStyle = .pageSheet
-                            if let sheet = vc.sheetPresentationController {
-                                sheet.detents = [.custom(resolver: { _ in return 250 })]
-                                sheet.preferredCornerRadius = 0  // 去掉圆角
-//                                sheet.delegate = self
-                            }
-                            if self.opType == .buy {
-                                vc.descLabel.text = "You have bought \(amount) \(symbol)."
-                            } else {
-                                vc.descLabel.text = "You have sold \(o1) \(symbol)."
-                            }
-
-                            vc.button.addAction(UIAction { _ in
-                                vc.dismiss(animated: true)
-                            }, for: .touchUpInside)
-                            vc.button.setTitle("Done".localized(), for: .normal)
-                            self.parentVC.present(vc, animated: true)
+                        let msg: String
+                        if self.opType == .buy {
+                            msg = "You have bought \(amount) \(symbol)."
+                        } else {
+                           msg = "You have sold \(o1) \(symbol)."
                         }
+                        self.backToParent(msg: msg)
                     }
                     
                 } catch {
                     await MainActor.run {
+                        self.confirmBtn.hideLoadingWithTitle()
+                        self.textField.isEnabled = true
                         self.view.makeToast(error.localizedDescription, position: .center)
                     }
                 }
@@ -396,6 +388,11 @@ class TradingViewController: SFBaseViewController {
                 try await TokenTradingService.shared.buyExactIn(targetToken: self.targetToken.address,
                                                                            collateralAmount: collaterAmount,
                                                                            estimateObj: obj)
+                
+                await MainActor.run {
+                    let msg = "Your transaction executed successfully."
+                    self.backToParent(msg: msg)
+                }
             } catch {
                 await MainActor.run {
                     self.view.makeToast(error.localizedDescription, position: .center)
@@ -412,9 +409,6 @@ class TradingViewController: SFBaseViewController {
         guard let text = self.textField.text, let collaterAmount = Double(text) else {
             return
         }
-//        guard let obj = self.internalRate else {
-//            return
-//        }
         guard let min = self.amountCollateralMin else {
             return
         }
@@ -423,9 +417,10 @@ class TradingViewController: SFBaseViewController {
             do {
                 let _ = try await TokenCreationService.shared.approve(spender: contract.aiMemeFactoryProxy, to: self.targetToken.address)
                 try await TokenTradingService.shared.sellExactIn(targetToken: self.targetToken.address, tokenAmount: collaterAmount, amountCollateralMin: min)
-//                try await TokenTradingService.shared.buyExactIn(targetToken: self.targetToken.address,
-//                                                                           collateralAmount: collaterAmount,
-//                                                                           estimateObj: obj)
+                await MainActor.run {
+                    let msg = "Your transaction executed successfully."
+                    self.backToParent(msg: msg)
+                }
             } catch {
                 await MainActor.run {
                     self.view.makeToast(error.localizedDescription, position: .center)
@@ -434,6 +429,25 @@ class TradingViewController: SFBaseViewController {
             await MainActor.run {
                 self.confirmBtn.hideLoadingWithTitle()
             }
+        }
+    }
+    
+    private func backToParent(msg: String) {
+        self.confirmBtn.hideLoadingWithTitle()
+        self.textField.isEnabled = true
+        self.dismiss(animated: true) {
+            let vc = ConfirmSheetVC()
+            vc.modalPresentationStyle = .pageSheet
+            if let sheet = vc.sheetPresentationController {
+                sheet.detents = [.custom(resolver: { _ in return 250 })]
+                sheet.preferredCornerRadius = 0  // 去掉圆角
+            }
+            vc.descLabel.text = msg
+            vc.button.addAction(UIAction { _ in
+                vc.dismiss(animated: true)
+            }, for: .touchUpInside)
+            vc.button.setTitle("Done".localized(), for: .normal)
+            self.parentVC.present(vc, animated: true)
         }
     }
 }
