@@ -273,7 +273,7 @@ extension TokenAssetService {
         return result
     }
     
-    private func fetchDexScreenerPrice(for address: String, chain: String = "base") async -> Double? {
+    private func fetchDexScreenerPrice(for address: String, chain: String) async -> Double? {
         let urlStr = "https://api.dexscreener.com/latest/dex/search?q=\(address)"
         guard let url = URL(string: urlStr) else { return nil }
 

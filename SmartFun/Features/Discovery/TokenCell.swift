@@ -190,6 +190,8 @@ class TokenCell: UITableViewCell {
             } else {
                 subIV.isHidden = true
             }
+            /////////////////////////////////////////
+            subIV.isHidden = true
             
         } else {
             avatarIV.image = nil
