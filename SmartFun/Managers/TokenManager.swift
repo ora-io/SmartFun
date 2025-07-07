@@ -31,21 +31,6 @@ class TokenManager {
         }
     }
     
-    ///
-    func fetchCoinPosition(tokenAddress: String) {
-        NetworkManager.shared.request(.getCoinPosition(chainId: TokenChain.base.rawValue, tokenAddress: tokenAddress),
-                                      type: ResponseObj<TokenListData>.self) { result in
-            switch result {
-            case .success(let response):
-//                completion(response.data, nil)
-                print()
-            case .failure(let error):
-//                completion(nil, error)
-                print()
-            }
-        }
-    }
-    
     /// token详情
     func fetchTokenDetail(_ address: String, completion: @escaping (TokenItem?, Error?) -> Void) {
         NetworkManager.shared.request(.getTokenDetail(address: address, chainId: TokenChain.base.rawValue), type: ResponseObj<TokenItem>.self) { result in
@@ -213,21 +198,14 @@ struct UserHoldingData: Decodable {
     let total_count: Int
     let page: Int?
     let page_size: Int?
+    let total_pnl: String?
+    let total_pnl_percent: String?
+    let total_portfolio_value: String?
     let items: [UserHoldingItem]
 }
 
 struct UserHoldingItem: Decodable {
-    let address: String
-    let name: String
-    let symbol: String
-    let ticker: String
-    let total_supply: String
-    let token_decimal: Int
-    let market_cap: String?
-    let market_cap_usd: String?
-    let coin_price: String?
-    let coin_price_usd: String?
-    let creator: Creator
+    let token_info: TokenItem?
 }
 
 // MARK: -
