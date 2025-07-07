@@ -32,7 +32,7 @@ class TokenCell: UITableViewCell {
     var nameLabel: UILabel = {
         let label = UILabel()
         label.textColor = .label
-//        label.text = "Fartcoin"
+        label.adjustsFontSizeToFitWidth = true
         label.font = UIFont.appFont(size: 16, weight: .semibold)
         label.isSkeletonable = true
         label.numberOfLines = 1
@@ -42,7 +42,7 @@ class TokenCell: UITableViewCell {
     var captionLabel: UILabel = {
         let label = UILabel()
         label.textColor = .label
-//        label.text = "$1.2B MKT CAP"
+        label.adjustsFontSizeToFitWidth = true
         label.font = UIFont.appCaption
         label.textColor = .secondaryLabel
         label.numberOfLines = 1
@@ -54,7 +54,7 @@ class TokenCell: UITableViewCell {
         let label = UILabel()
         label.textColor = .label
         label.font = UIFont.appFont(size: 16, weight: .semibold)
-//        label.text = "▲ $1.20"
+        label.adjustsFontSizeToFitWidth = true
         label.textAlignment = .right
         label.numberOfLines = 1
         label.isSkeletonable = true
@@ -65,7 +65,7 @@ class TokenCell: UITableViewCell {
         let label = UILabel()
         label.textColor = .label
         label.font = UIFont.appFont(size: 13)
-//        label.text = "15.73%"
+        label.adjustsFontSizeToFitWidth = true
         label.textAlignment = .right
         label.numberOfLines = 1
         label.isSkeletonable = true
@@ -103,13 +103,13 @@ class TokenCell: UITableViewCell {
         nameLabel.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(20)
             make.left.equalTo(avatarIV.snp.right).offset(15)
-            make.width.equalTo(150)
+            make.width.equalTo(200)
             make.height.equalTo(24)
         }
         
         captionLabel.snp.makeConstraints { make in
             make.left.equalTo(avatarIV.snp.right).offset(15)
-            make.width.equalTo(150)
+            make.width.equalTo(200)
             make.height.equalTo(20)
             make.bottom.equalToSuperview().offset(-20)
         }
@@ -117,14 +117,14 @@ class TokenCell: UITableViewCell {
         rightLabel1.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(20)
             make.right.equalToSuperview().offset(-10)
-            make.width.equalTo(150)
+            make.width.equalTo(100)
             make.height.equalTo(24)
         }
         
         rightLabel2.snp.makeConstraints { make in
             make.bottom.equalToSuperview().offset(-20)
             make.right.equalToSuperview().offset(-10)
-            make.width.equalTo(150)
+            make.width.equalTo(100)
             make.height.equalTo(20)
         }
         layoutIfNeeded()
@@ -174,10 +174,8 @@ class TokenCell: UITableViewCell {
             }
         }
         if let total = item.current_value {
-            rightLabel1.text = "$\(total.formattedPrice())"
+            rightLabel1.text = "$\(total.truncateDecimal(maxDecimalPlaces: 2))"
         }
-        
-
     }
     
     /// 通用资产

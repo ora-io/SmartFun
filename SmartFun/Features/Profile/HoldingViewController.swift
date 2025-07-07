@@ -127,7 +127,12 @@ class HoldingViewController: SFBaseViewController {
                                 total += (Double(amountStr) ?? 0) * price
                             }
                         }
-                        print("非SF总资产：\(total)")
+                        // 计算SF资产
+                        for token in self.mySFHoldingList {
+                            if let tmp = token.current_value, let value = Double(tmp) {
+                                total += value
+                            }
+                        }
                         AppNotificationCenter.shared.post(.totalAssetsUpdated, object: nil, userInfo: ["value": total])
                     }
                 }
