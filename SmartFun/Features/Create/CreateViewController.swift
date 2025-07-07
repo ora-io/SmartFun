@@ -162,6 +162,10 @@ class CreateViewController: SFBaseViewController {
 //            }
 //        }
         
+//        Task {
+//            let _ = try await TokenTradingService.shared.waitForTransactionConfirmed(chain: TokenChain.base, txHash: "0xb06259412274c56839b16243ebfc6380a443a318a0f7bc97d161ede87d610ec0")
+//        }
+        
         guard let name = self.nameInputView.textView.text,
               let ticker = self.tickerInputView.textView.text,
                   let desc = self.descInputView.textView.text else{
