@@ -206,6 +206,14 @@ struct UserHoldingData: Decodable {
 
 struct UserHoldingItem: Decodable {
     let token_info: TokenItem?
+    let average_buy_price: String?
+    let current_value: String?
+    let first_trade_time: String?
+    let holding_amount: String?
+    let holding_percent: String?
+    let last_trade_time: String?
+    let pnl: String?
+    let pnl_percent: String?
 }
 
 // MARK: -

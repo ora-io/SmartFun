@@ -147,7 +147,6 @@ class TokenCell: UITableViewCell {
         }
 
         if let url = token.buildAvatarUrl() {
-//            var request = URLRequest(url: url)
             avatarIV.kf.setImage(with: url, placeholder: UIImage(named: "logo"))
         }
         else {
@@ -155,9 +154,35 @@ class TokenCell: UITableViewCell {
         }
     }
     
+    func updateCellWithUserHoldingItem(_ item: UserHoldingItem) {
+        if let tokenItem = item.token_info {
+            if let amount = item.holding_amount?.truncateDecimal() {
+                nameLabel.text = "\(amount) \(tokenItem.symbol)"
+            } else {
+                nameLabel.text = "\(tokenItem.symbol)"
+            }
+            
+            if let url = tokenItem.buildAvatarUrl() {
+                avatarIV.kf.setImage(with: url, placeholder: UIImage(named: "logo"))
+            }
+            else {
+                avatarIV.image = UIImage(named: "logo")
+            }
+            
+            if let price = tokenItem.coin_price_usd {
+                captionLabel.text = "$\(price.formattedPrice())"
+            }
+        }
+        if let total = item.current_value {
+            rightLabel1.text = "$\(total.formattedPrice())"
+        }
+        
+
+    }
+    
     /// 通用资产
     func updateCellWithHoldingToken(_ asset: HoldingTokenModel) {
-        nameLabel.text = "\(asset.readableBalance ?? "") \(asset.tokenAttr?.nameAndSymbol().0 ?? "")"
+        nameLabel.text = "\(asset.readableBalance?.truncateDecimal() ?? "") \(asset.tokenAttr?.nameAndSymbol().0 ?? "")"
         if let symbol = asset.tokenAttr?.nameAndSymbol().1.lowercased() {
             avatarIV.image = UIImage(named: "\(symbol)")
             

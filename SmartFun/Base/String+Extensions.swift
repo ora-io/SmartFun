@@ -59,6 +59,23 @@ extension String {
         let padding = String(repeating: "0", count: max(0, length - self.count))
         return padding + self
     }
+    
+    /// 截取指定位数的浮点数
+    ///  - Parameters
+    ///    - maxDecimalPlaces: 小数点后保留的位数
+    func truncateDecimal(maxDecimalPlaces: Int = 4) -> String {
+        guard let dotIndex = self.firstIndex(of: ".") else {
+            return self // 没有小数点，直接返回
+        }
+
+        let integerPart = self[..<dotIndex]
+        let decimalStart = self.index(after: dotIndex)
+        let decimalPart = self[decimalStart...]
+
+        let truncatedDecimal = decimalPart.prefix(maxDecimalPlaces)
+
+        return "\(integerPart).\(truncatedDecimal)"
+    }
 }
 
 extension String {

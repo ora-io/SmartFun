@@ -70,6 +70,7 @@ class HoldingViewController: SFBaseViewController {
             if let walletAddr = await PrivyManager.shared.embeddedWalletAddress() {
                 
                 let assets = await TokenAssetService.shared.fetchAllTokenAssets(for: walletAddr)
+                self.holdingAssets.removeAll()
                 self.holdingAssets = assets
                 var baseAddressList = Array<String>()
 //                var ethAddressList = Array<String>()
@@ -88,12 +89,11 @@ class HoldingViewController: SFBaseViewController {
                 }
                 
                 let basePrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: baseAddressList, chain: "base")
+                let (baseMap) = (basePrices)
 //                let ethPrices = await TokenAssetService.shared.fetchDexScreenerPrices(for: ethAddressList, chain: "ethereum")
-                print(basePrices)
 //                print(ethPrices)
 //                let (baseMap, ethMap) = (basePrices, ethPrices)
-                let (baseMap) = (basePrices)
-                
+            
                 // 更新资产价格
                 for asset in self.holdingAssets {
                     let key = asset.tokenAttr?.address(for: asset.chain).lowercased()
@@ -106,7 +106,6 @@ class HoldingViewController: SFBaseViewController {
                 }
                 
                 await MainActor.run {
-                    
                     TokenManager.shared.fetchUserHoldingList(address: walletAddr, chainId: TokenChain.base.rawValue) { items, error in
                         self.tableView.hideSkeleton()
                         self.refreshControl.endRefreshing()
@@ -114,6 +113,7 @@ class HoldingViewController: SFBaseViewController {
                             self.view.makeToast(error?.localizedDescription)
                         } else {
                             if let items = items {
+                                self.mySFHoldingList.removeAll()
                                 self.mySFHoldingList.append(contentsOf: items)
                             }
                         }
@@ -161,7 +161,7 @@ extension HoldingViewController: UITableViewDataSource, UITableViewDelegate {
         else {
             if indexPath.row < self.mySFHoldingList.count {
                 let token = self.mySFHoldingList[indexPath.row]
-//                cell.updateCell(token)
+                cell.updateCellWithUserHoldingItem(token)
             }
         }
         return cell
