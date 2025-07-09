@@ -347,17 +347,22 @@ class TradingViewController: SFBaseViewController {
                     
                     let tokenIn = self.opType == .buy ? contract.oraToken : self.targetToken.address
                     let tokenOut = self.opType == .buy ? self.targetToken.address : contract.oraToken
-                    try await TokenTradingService.shared.swap(tokenIn: tokenIn,
-                                                              tokenOut: tokenOut,
-                                                              amountOut: amount)
+                    let tx = try await TokenTradingService.shared.swap(tokenIn: tokenIn, tokenOut: tokenOut, amountOut: amount)
+                    let success = await TokenTradingService.shared.waitForTransactionConfirmed(chain: TokenChain.base, txHash: tx)
                     await MainActor.run {
-                        let msg: String
-                        if self.opType == .buy {
-                            msg = "You have bought \(amount) \(symbol)."
+                        self.confirmBtn.hideLoadingWithTitle()
+                        self.textField.isEnabled = true
+                        if success {
+                            let msg: String
+                            if self.opType == .buy {
+                                msg = "You have bought \(amount) \(symbol)."
+                            } else {
+                                msg = "You have sold \(o1) \(symbol)."
+                            }
+                            self.backToParent(msg: msg)
                         } else {
-                           msg = "You have sold \(o1) \(symbol)."
+                            self.view.makeToast("Transaction failed.")
                         }
-                        self.backToParent(msg: msg)
                     }
                     
                 } catch {

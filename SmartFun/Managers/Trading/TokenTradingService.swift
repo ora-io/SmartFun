@@ -201,7 +201,7 @@ extension TokenTradingService {
     ///   - tokenOut: 想要获得的token
     ///   - amount: 要买入的 token 数量（字符串格式）
     ///   - bOutput: exactOutputSingle or exactInputSingle
-    func swap(tokenIn: String, tokenOut: String, amountOut: Double, bOutput: Bool = true) async throws {
+    func swap(tokenIn: String, tokenOut: String, amountOut: Double, bOutput: Bool = true) async throws -> String {
         guard let walletAddress = PrivyManager.shared.privyWalletAddress else {
             throw NSError(domain: "Invalid wallet address", code: -1)
         }
@@ -292,7 +292,16 @@ extension TokenTradingService {
         let txHash = try await wallet.provider.request(
             EthereumRpcRequest(method: "eth_sendRawTransaction", params: [signedTx])
         )
-        print("Swap sent with hash: \(txHash)")
+        
+        if let data = txHash.data(using: .utf8),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let result = json["result"] as? String {
+            print("Swap sent with hash: \(result)")
+            return result
+        }
+        else {
+            throw NSError(domain: "Failed to parse tx", code: -1)
+        }
     }
     
     /// 估算购买指定token所需的tokenIn
