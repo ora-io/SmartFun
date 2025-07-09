@@ -385,13 +385,20 @@ class TradingViewController: SFBaseViewController {
         Task {
             do {
                 let _ = try await TokenCreationService.shared.approve(spender: contract.aiMemeFactoryProxy, to: contract.oraToken)
-                try await TokenTradingService.shared.buyExactIn(targetToken: self.targetToken.address,
-                                                                           collateralAmount: collaterAmount,
-                                                                           estimateObj: obj)
+                let tx = try await TokenTradingService.shared.buyExactIn(targetToken: self.targetToken.address,
+                                                                         collateralAmount: collaterAmount,
+                                                                         estimateObj: obj)
+                let success = await TokenTradingService.shared.waitForTransactionConfirmed(chain: TokenChain.base, txHash: tx)
                 
                 await MainActor.run {
-                    let msg = "Your transaction executed successfully."
-                    self.backToParent(msg: msg)
+                    self.confirmBtn.hideLoadingWithTitle()
+                    self.textField.isEnabled = true
+                    if success {
+                        let msg = "Your transaction executed successfully."
+                        self.backToParent(msg: msg)
+                    } else {
+                        self.view.makeToast("Transaction failed.")
+                    }
                 }
             } catch {
                 await MainActor.run {
@@ -416,10 +423,19 @@ class TradingViewController: SFBaseViewController {
         Task {
             do {
                 let _ = try await TokenCreationService.shared.approve(spender: contract.aiMemeFactoryProxy, to: self.targetToken.address)
-                try await TokenTradingService.shared.sellExactIn(targetToken: self.targetToken.address, tokenAmount: collaterAmount, amountCollateralMin: min)
+                let tx = try await TokenTradingService.shared.sellExactIn(targetToken: self.targetToken.address, tokenAmount: collaterAmount, amountCollateralMin: min)
+                let success = await TokenTradingService.shared.waitForTransactionConfirmed(chain: TokenChain.base, txHash: tx)
+                
                 await MainActor.run {
-                    let msg = "Your transaction executed successfully."
-                    self.backToParent(msg: msg)
+                    self.confirmBtn.hideLoadingWithTitle()
+                    self.textField.isEnabled = true
+                    
+                    if success {
+                        let msg = "Your transaction executed successfully."
+                        self.backToParent(msg: msg)
+                    } else {
+                        self.view.makeToast("Transaction failed.")
+                    }
                 }
             } catch {
                 await MainActor.run {
@@ -433,8 +449,7 @@ class TradingViewController: SFBaseViewController {
     }
     
     private func backToParent(msg: String) {
-        self.confirmBtn.hideLoadingWithTitle()
-        self.textField.isEnabled = true
+       
         self.dismiss(animated: true) {
             let vc = ConfirmSheetVC()
             vc.modalPresentationStyle = .pageSheet

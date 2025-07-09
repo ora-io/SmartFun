@@ -103,7 +103,7 @@ extension TokenTradingService {
     ///    - targetToken: 要买入的smart token
     ///    - collateralAmount: 愿意抵押的ora token数量
     ///    - estimateObj: 调用合约estimateTokenAmount的返回值
-    func buyExactIn(targetToken: String, collateralAmount: Double, estimateObj: EstimateTokenAmountResponse) async throws {
+    func buyExactIn(targetToken: String, collateralAmount: Double, estimateObj: EstimateTokenAmountResponse) async throws -> String {
         guard let walletAddress = PrivyManager.shared.privyWalletAddress else {
             throw NSError(domain: "Invalid wallet address", code: -1)
         }
@@ -183,7 +183,16 @@ extension TokenTradingService {
                 params: [signedTx]
             )
         )
-        print("BuyExactIn sent with hash: \(transactionHash)")
+        
+        if let data = transactionHash.data(using: .utf8),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let result = json["result"] as? String {
+            print("BuyExactIn sent with hash: \(result)")
+            return result
+        }
+        else {
+            throw NSError(domain: "Failed to parse tx", code: -1)
+        }
     }
     
     /// 通过 UniswapV3 买入指定数量的 userToken
@@ -332,7 +341,7 @@ extension TokenTradingService {
 
 // MARK: - sell
 extension TokenTradingService {
-    func sellExactIn(targetToken: String, tokenAmount: Double, amountCollateralMin: BigUInt) async throws {
+    func sellExactIn(targetToken: String, tokenAmount: Double, amountCollateralMin: BigUInt) async throws -> String {
         guard let walletAddress = PrivyManager.shared.privyWalletAddress else {
             throw NSError(domain: "Invalid wallet address", code: -1)
         }
@@ -404,7 +413,16 @@ extension TokenTradingService {
                 params: [signedTx]
             )
         )
-        print("BuyExactIn sent with hash: \(transactionHash)")
+        
+        if let data = transactionHash.data(using: .utf8),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let result = json["result"] as? String {
+            print("SellExactIn sent with hash: \(result)")
+            return result
+        }
+        else {
+            throw NSError(domain: "Failed to parse tx", code: -1)
+        }
     }
 }
 
@@ -412,7 +430,7 @@ extension TokenTradingService {
 
     func waitForTransactionConfirmed(chain: TokenChain, txHash: String, maxAttempts: Int = 30, interval: TimeInterval = 2.0) async -> Bool {
         for attempt in 1...maxAttempts {
-            print("⏳ 等待第 \(attempt) 次确认...")
+            print("⏳ 等待第 \(attempt) 次确认... \(txHash)")
 
             let confirmed = await checkTransactionStatus(chain: chain, txHash: txHash)
             if confirmed {
@@ -428,7 +446,7 @@ extension TokenTradingService {
         return false
     }
 
-    func checkTransactionStatus(chain: TokenChain, txHash: String) async -> Bool {
+    private func checkTransactionStatus(chain: TokenChain, txHash: String) async -> Bool {
         let url = URL(string: chain.alchemyRPC)!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
