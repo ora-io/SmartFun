@@ -22,7 +22,7 @@ enum API {
     case getKLine(address: String, chainId: Int, interval: String = "1h")
     case postGetSalt(chainId: Int = 8453, initCodeHash: String)
     case postCoinCreate(chainId: Int, hash: String, media_type: String = "image/jpg", name: String, symbol: String, description: String)
-    case getCheckCoinExist(chainId: Int, tokenAddress: String)
+    case getCheckCoinExist(chainId: Int, hash: String)
     case getCoinPosition(chainId: Int, tokenAddress: String)
     
     var path: String {

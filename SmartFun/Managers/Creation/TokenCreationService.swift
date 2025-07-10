@@ -184,11 +184,11 @@ class TokenCreationService {
         // 创建调用数据
         
         guard let abiData = SFABIConstants.creationFee_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
+            throw AppError.invalidABIJson()
         }
         
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: toAddress)
-        let data = contract["creationFee"]!().encodeABI()
+//        let data = contract["creationFee"]!().encodeABI()
         
         let call = EthereumCall(
             from: fromAddress,
@@ -297,57 +297,7 @@ class TokenCreationService {
     
 }
 
-struct CreationInitCodeHashModel: Decodable {
-    var task_id: String?
-    var salt: String?
-}
 
-struct PermitSignature {
-    let deadline: BigUInt
-    let r: Data
-    let s: Data
-    let v: UInt8
-}
-
-struct EIP712Domain: Codable {
-    let name: String
-    let version: String
-    let chainId: BigUInt
-    let verifyingContract: String
-    
-    enum CodingKeys: String, CodingKey {
-        case name, version, chainId, verifyingContract
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(name, forKey: .name)
-        try container.encode(version, forKey: .version)
-        try container.encodeNumeric(chainId, forKey: .chainId)
-        try container.encode(verifyingContract, forKey: .verifyingContract)
-    }
-}
-
-struct PermitMessage: Codable {
-    let owner: String
-    let spender: String
-    let value: BigUInt
-    let nonce: BigUInt
-    let deadline: BigUInt
-    
-    enum CodingKeys: String, CodingKey {
-        case owner, spender, value, nonce, deadline
-    }
-
-    func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(owner, forKey: .owner)
-        try container.encode(spender, forKey: .spender)
-        try container.encodeNumeric(value, forKey: .value)
-        try container.encodeNumeric(nonce, forKey: .nonce)
-        try container.encodeNumeric(deadline, forKey: .deadline)
-    }
-}
 
 // MARK: - 扩展 JSONEncoder 支持 BigUInt 裸数字编码
 extension KeyedEncodingContainer {
@@ -361,17 +311,6 @@ extension KeyedEncodingContainer {
     }
 }
 
-struct TypedPermitData: Codable {
-    let types: [String: [[String: String]]]
-    let primaryType: String
-    let domain: EIP712Domain
-    let message: PermitMessage
-}
-
-struct OraTokenData: Codable {
-    let nonce: BigUInt
-    let eip712Domain: EIP712Domain
-}
 
 extension TokenCreationService {
     func fetchOraTokenData() async throws -> OraTokenData {
@@ -715,36 +654,8 @@ extension TokenCreationService {
         }
         
         // 5. 准备ABI
-        let abiJSON = """
-        [
-            {
-                "constant": false,
-                "inputs": [
-                    {
-                        "name": "spender",
-                        "type": "address"
-                    },
-                    {
-                        "name": "amount",
-                        "type": "uint256"
-                    }
-                ],
-                "name": "approve",
-                "outputs": [
-                    {
-                        "name": "",
-                        "type": "bool"
-                    }
-                ],
-                "payable": false,
-                "stateMutability": "nonpayable",
-                "type": "function"
-            }
-        ]
-        """
-        
-        guard let abiData = abiJSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
+        guard let abiData = SFABIConstants.approve_JSON.data(using: .utf8) else {
+            throw AppError.invalidABIJson()
         }
         
         // 6. 创建合约对象 ---- 最大授权
@@ -826,7 +737,7 @@ extension TokenCreationService {
         }
 
         guard let abiData = SFABIConstants.createSmartTokenWithPermit_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
+            throw AppError.invalidABIJson()
         }
 
         // 4. 构造合约调用参数
@@ -900,7 +811,6 @@ extension TokenCreationService {
                 params: [trimmedTx]
             )
         )
-//        print("Transaction signed: \(signedTx)")
 
         // 7. 发送签名后的交易
         let transactionHash = try await wallet.provider.request(
@@ -924,8 +834,8 @@ extension TokenCreationService {
 
 // MARK: -
 extension TokenCreationService {
-    func checkCoinExist(chainId: Int, addr: String, completion: @escaping (CheckCoinExistResponse?, Error?) -> Void) {
-        NetworkManager.shared.request(.getCheckCoinExist(chainId: chainId, tokenAddress: addr),
+    func checkCoinExist(chainId: Int, txHash: String, completion: @escaping (CheckCoinExistResponse?, Error?) -> Void) {
+        NetworkManager.shared.request(.getCheckCoinExist(chainId: chainId, hash: txHash),
                                       type: ResponseObj<CheckCoinExistResponse>.self) { result in
             switch result {
             case .success(let response):
