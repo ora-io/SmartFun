@@ -309,18 +309,19 @@ class TokenDetailViewController: SFBaseViewController {
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(20)
         }
-        // FDV
-        contentView.addSubview(fdvView)
-        fdvView.snp.makeConstraints { make in
-            make.top.equalTo(marketcapView.snp.bottom).offset(gap)
-            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
-            make.height.equalTo(20)
-        }
+        // FDV - 先隐藏
+//        contentView.addSubview(fdvView)
+//        fdvView.snp.makeConstraints { make in
+//            make.top.equalTo(marketcapView.snp.bottom).offset(gap)
+//            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+//            make.height.equalTo(20)
+//        }
         
         // Progress
         contentView.addSubview(progressView)
         progressView.snp.makeConstraints { make in
-            make.top.equalTo(fdvView.snp.bottom).offset(gap)
+//            make.top.equalTo(fdvView.snp.bottom).offset(gap)
+            make.top.equalTo(marketcapView.snp.bottom).offset(gap)
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.height.equalTo(20)
         }
