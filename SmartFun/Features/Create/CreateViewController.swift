@@ -42,17 +42,7 @@ class CreateViewController: SFBaseViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
         addDismissKeyboard()
-        
-//        TokenCreationService.shared.checkCoinExist(chainId: 84532,
-//                                                   addr: "0xb88477e6cfb0f4f52a0a9dd2ca4f33415076c0d9ea3b2747ce8c60108e73a31f") { data, error in
-//            if error == nil {
-//                
-//            } else {
-//                
-//            }
-//        }
     }
     
     override func setupViews() {
@@ -68,10 +58,11 @@ class CreateViewController: SFBaseViewController {
             make.height.equalTo(120)
         }
         
-        //
+        // 网络选择器，目前只支持base，先隐藏
         view.addSubview(chainSelector)
         chainSelector.snp.makeConstraints { make in
-            make.height.equalTo(SelectorView.size(type: .large).height)
+//            make.height.equalTo(SelectorView.size(type: .large).height)
+            make.height.equalTo(0)
             make.left.equalToSuperview().offset(UIConstants.marginLeft)
             make.right.equalToSuperview().offset(-UIConstants.marginLeft)
             make.top.equalTo(tokenIV.snp.bottom).offset(gap)
