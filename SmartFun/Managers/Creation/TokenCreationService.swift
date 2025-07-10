@@ -909,8 +909,16 @@ extension TokenCreationService {
                 params: [signedTx]
             )
         )
-        print("Transaction sent with hash: \(transactionHash)")
-        return transactionHash
+        
+        if let data = transactionHash.data(using: .utf8),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let result = json["result"] as? String {
+            print("BuyExactIn sent with hash: \(result)")
+            return result
+        }
+        else {
+            throw NSError(domain: "Failed to parse tx", code: -1)
+        }
     }
 }
 

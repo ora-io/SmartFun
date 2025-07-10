@@ -40,7 +40,7 @@ extension TokenTradingService {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
         guard let abiData = SFABIConstants.estimateTokenAmount_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
+            throw AppError.invalidABIJson()
         }
         
         let args = EstimateTokenAmountConfig(tokenAddr: tokenAddr, tokenIn: tokenIn, amountCollateral: amount)
@@ -70,7 +70,7 @@ extension TokenTradingService {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
         guard let abiData = SFABIConstants.estimateCollateralAmount_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
+            throw AppError.invalidABIJson()
         }
         
         let args = EstimateCollateralConfig(tokenAddr: tokenAddr, tokenAmount: amount)
@@ -116,18 +116,12 @@ extension TokenTradingService {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
         guard let abiData = SFABIConstants.buyExactIn_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
+            throw AppError.invalidABIJson()
         }
         
         let web3 = getWeb3Client()
         let contract = try web3.eth.Contract(json: abiData, abiKey: nil, address: contractAddress)
 
-//        let testToken = "0x64bd7e4f2e18907bdf9613c1de7e14a81facc528"
-//        let bigAmount = Utils.amountToWei(100000)
-//        guard let estimateRes = try await self.estimateTokenAmount(tokenAddr: targetToken, tokenIn: contractAttr.oraToken, amount: bigAmount!),
-//              let tokensOut = estimateRes.tokensOut else {
-//            throw NSError(domain: "Failed to estimate token amount", code: -200)
-//        }
         guard let tokensOut = estimateObj.tokensOut else {
             throw NSError(domain: "Failed to get tokensOut", code: -200)
         }
@@ -191,7 +185,7 @@ extension TokenTradingService {
             return result
         }
         else {
-            throw NSError(domain: "Failed to parse tx", code: -1)
+            throw AppError.parsingPrivyTxFailed()
         }
     }
     
@@ -363,7 +357,7 @@ extension TokenTradingService {
             throw NSError(domain: "Invalid contract address", code: -1)
         }
         guard let abiData = SFABIConstants.sellExactIn_JSON.data(using: .utf8) else {
-            throw NSError(domain: "Invalid ABI JSON", code: -10)
+            throw AppError.invalidABIJson()
         }
 //        guard let tokensOut = estimateObj.tokensOut else {
 //            throw NSError(domain: "Failed to get tokensOut", code: -200)
