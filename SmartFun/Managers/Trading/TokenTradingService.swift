@@ -433,23 +433,32 @@ extension TokenTradingService {
 
     func waitForTransactionConfirmed(chain: TokenChain, txHash: String, maxAttempts: Int = 30, interval: TimeInterval = 2.0) async -> Bool {
         for attempt in 1...maxAttempts {
-            print("⏳ 等待第 \(attempt) 次确认... \(txHash)")
+            DLog("⏳ 等待第 \(attempt) 次确认... \(txHash)")
 
             let confirmed = await checkTransactionStatus(chain: chain, txHash: txHash)
-            if confirmed {
-                print("✅ 交易成功确认")
+            if confirmed == 1 {
+                DLog("✅ 交易成功确认")
                 return true
+            } else if confirmed == 0 {
+                DLog("❌ 交易失败")
+                return false
             }
 
             // 如果不是成功，但也不是失败（比如还没打包），继续等待
             try? await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
         }
 
-        print("❌ 等待超时，交易未确认")
+        DLog("❌ 等待超时，交易未确认")
         return false
     }
 
-    private func checkTransactionStatus(chain: TokenChain, txHash: String) async -> Bool {
+    /// 通过hash检查交易的链上状态
+    ///  - Parameters
+    ///    - chain: Chain
+    ///    - txHash: Hash
+    ///  - Returns
+    ///    - 1表示成功，0表示失败，-1表示没查到（可能没被确认）
+    private func checkTransactionStatus(chain: TokenChain, txHash: String) async -> Int {
         let url = URL(string: chain.alchemyRPC)!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -472,17 +481,17 @@ extension TokenTradingService {
                 let statusHex = result["status"] as? String
             else {
                 print("❌ 交易回执不存在或格式无效")
-                return false
+                return -1
             }
 
             // status 通常为 "0x1" 表示成功，"0x0" 表示失败
-            let isSuccess = statusHex == "0x1"
-            print("✅ 交易状态：\(isSuccess ? "成功" : "失败")")
+            let isSuccess = statusHex == "0x1" ? 1 : 0
+            print("✅ 交易状态：\(isSuccess == 1 ? "成功" : "失败")")
             return isSuccess
 
         } catch {
             print("❌ 请求失败: \(error)")
-            return false
+            return -1
         }
     }
 }

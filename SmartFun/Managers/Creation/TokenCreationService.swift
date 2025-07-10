@@ -793,7 +793,7 @@ extension TokenCreationService {
             "from": walletAddress,
             "data": data?.hex() ?? "",
             "nonce": "0x" + String(nonceValue, radix: 16),
-            "gas": "0x" + String(BigUInt(50000000), radix: 16),
+            "gas": "0x" + String(BigUInt(50_000_000), radix: 16),
             "maxFeePerGas": "0x" + String(BigUInt(3 * 1e9), radix: 16),
             "maxPriorityFeePerGas": "0x" + String(BigUInt(1.5 * 1e9), radix: 16),
             "type": "0x2"
@@ -823,7 +823,7 @@ extension TokenCreationService {
         if let data = transactionHash.data(using: .utf8),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
            let result = json["result"] as? String {
-            print("BuyExactIn sent with hash: \(result)")
+            print("Creation with hash: \(result)")
             return result
         }
         else {
