@@ -8,7 +8,7 @@ import UIKit
 
 enum UIConstants {
     static let buttonHeight1: CGFloat = 60
-    static let buttonWidth1: CGFloat = 220
+//    static let buttonWidth1: CGFloat = 220
     
     static let borderWidth: CGFloat = 1
     

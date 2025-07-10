@@ -20,7 +20,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         Task {
             await PrivyManager.shared.awaitReady()
-            print("Privy SDK is ready!")
+            DLog("Privy SDK is ready!")
             
             let window = UIWindow(windowScene: scene)
             if case .authenticated(let user) = PrivyManager.shared.authState {
@@ -31,32 +31,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 do {
                     PrivyManager.shared.privyAccessToken = try await PrivyManager.shared.privyUser.getAccessToken()
                 } catch {
-                    print("Failed to get privy access token!!!")
+                    DLog("Failed to get privy access token!!!")
                 }
-                
                 // Init Privy wallet address
                 PrivyManager.shared.privyWalletAddress = await PrivyManager.shared.embeddedWalletAddress()
-                
-                
-//                if let token = KeychainHelper.shared.readToken() {
-//                    SFUserManager.shared.sfJWT = SFJWTResult(
-//                        access_token: token,
-//                        token_type: "Bearer"
-//                    )
-//                } else {
-//                    // 获取JWT
-//                    if let addr = await PrivyManager.shared.embeddedWalletAddress() {
-//                        SFUserManager.shared.fetchSignContent(address: addr) { tokenObj, error in
-//                            if error != nil {
-//                                print("JWT Error: \(error!.localizedDescription)")
-//                            } else {
-//                                if let token = tokenObj {
-//                                    KeychainHelper.shared.saveToken(token.access_token)
-//                                }
-//                            }
-//                        }
-//                    }
-//                }
+
             } else {
                 window.rootViewController = UINavigationController(rootViewController: LoginViewController())
             }

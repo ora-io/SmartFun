@@ -13,7 +13,8 @@ class LoginViewController: SFBaseViewController {
     private lazy var label: UILabel = {
         let v = UILabel()
         v.translatesAutoresizingMaskIntoConstraints = false
-        v.font = UIFont.appBody
+        v.font = UIFont.appFont(size: 30, weight: .medium)
+        v.textColor = .label
         v.textAlignment = .center
         return v
     }()
@@ -25,6 +26,8 @@ class LoginViewController: SFBaseViewController {
         btn.addAction(UIAction { _ in
             self.toValid()
         }, for: .touchUpInside)
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 10.0
         return btn
     }()
     
@@ -36,22 +39,23 @@ class LoginViewController: SFBaseViewController {
         btn.layer.borderColor = UIColor.label.cgColor
         btn.layer.borderWidth = UIConstants.borderWidth
         btn.addTarget(self, action: #selector(toMain), for: .touchUpInside)
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 10.0
         return btn
     }()
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
     }
 
     override func setupViews() {
-        let imageView = UIImageView(image: UIImage(named: "logo"))
+        let imageView = UIImageView(image: UIImage(named: "sf_logo_2"))
         view.addSubview(imageView)
         imageView.snp.makeConstraints { make in
-            make.width.equalTo(76)
-            make.height.equalTo(81)
+            make.width.equalTo(100)
+            make.height.equalTo(100)
             make.centerX.equalToSuperview()
-            make.top.equalToSuperview().offset((self.view.frame.height - 81) / 2 - 150)
+            make.top.equalToSuperview().offset((self.view.frame.height - 100) / 2 - 150)
         }
         
         view.addSubview(label)
@@ -59,20 +63,22 @@ class LoginViewController: SFBaseViewController {
             make.width.equalTo(200)
             make.height.equalTo(30)
             make.centerX.equalToSuperview()
-            make.top.equalTo(imageView.snp.bottom).offset(30)
+            make.top.equalTo(imageView.snp.bottom).offset(0)
         }
         
         view.addSubview(newAccBtn)
         view.addSubview(importBtn)
         
         newAccBtn.snp.makeConstraints { make in
-            make.width.equalTo(UIConstants.buttonWidth1)
+//            make.width.equalTo(UIConstants.buttonWidth1)
             make.height.equalTo(UIConstants.buttonHeight1)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft * 2)
             make.centerX.equalToSuperview()
-            make.top.equalTo(label.snp.bottom).offset(30)
+            make.top.equalTo(label.snp.bottom).offset(50)
         }
         importBtn.snp.makeConstraints { make in
-            make.width.equalTo(UIConstants.buttonWidth1)
+//            make.width.equalTo(UIConstants.buttonWidth1)
+            make.left.right.equalToSuperview().inset(UIConstants.marginLeft * 2)
             make.height.equalTo(UIConstants.buttonHeight1)
             make.centerX.equalToSuperview()
             make.top.equalTo(newAccBtn.snp.bottom).offset(30)
@@ -80,7 +86,7 @@ class LoginViewController: SFBaseViewController {
     }
     
     override func updateLocalizedText() {
-        label.text = "smart.fun".localized()
+        label.text = "Smart.fun".localized()
         newAccBtn.setTitle("New Account".localized(), for: .normal)
         importBtn.setTitle("Import Account", for: .normal)
     }
