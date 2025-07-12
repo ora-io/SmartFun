@@ -235,18 +235,20 @@ class TokenDetailViewController: SFBaseViewController {
             make.height.equalTo(50)
         }
         
+        // 在那时隐藏吧
         contentView.addSubview(changeLabel)
         changeLabel.snp.makeConstraints { make in
             make.top.equalTo(priceLabel.snp.bottom).offset(10)
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
-            make.height.equalTo(20)
+//            make.height.equalTo(20)
+            make.height.equalTo(0)
         }
         
         // chart
         contentView.addSubview(chart)
         chart.isSkeletonable = true
         chart.snp.makeConstraints { make in
-            make.top.equalTo(changeLabel.snp.bottom).offset(10)
+            make.top.equalTo(changeLabel.snp.bottom).offset(0)
             make.left.right.equalToSuperview().inset(0)
             make.height.equalTo(chart.snp.width)
 //            make.height.equalTo(300)
@@ -548,7 +550,9 @@ extension TokenDetailViewController: ChartDelegate {
             if let pool = self.poolObj, let price = pool.tokenPriceUSD {
                 self.priceLabel.text = "$\(price.formattedPrice())"
             } else {
-                self.priceLabel.text = ""
+                if let price = self.currentToken.coin_price_usd {
+                    self.priceLabel.text = "$\(price.formattedPrice())"
+                }
             }
             return
         }
