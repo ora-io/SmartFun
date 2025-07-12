@@ -201,7 +201,7 @@ struct UserHoldingData: Decodable {
     let total_pnl: String?
     let total_pnl_percent: String?
     let total_portfolio_value: String?
-    let items: [UserHoldingItem]
+    let items: [UserHoldingItem]?
 }
 
 struct UserHoldingItem: Decodable {
