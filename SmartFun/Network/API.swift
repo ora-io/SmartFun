@@ -137,6 +137,6 @@ enum Environment {
     #if DEBUG
     static let baseURL = "https://dev.api.smart.fun/v2"//"https://test.washai.co/v2"
     #else
-    static let baseURL = "https://api.smart.fun"
+    static let baseURL = "https://v2.api.smart.fun/v2"
     #endif
 }
