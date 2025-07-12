@@ -124,6 +124,7 @@ class TokenDetailViewController: SFBaseViewController {
         self.showLoading()
 
         if self.currentToken.is_migrate ?? false {
+  
             Task {
 //                self.poolObj = await TokenAssetService.shared.fetchPoolByTokenAddress(self.currentToken.address)
 //                guard let pool = self.poolObj, let poolAddr = pool.address else { return }
@@ -248,6 +249,7 @@ class TokenDetailViewController: SFBaseViewController {
             make.top.equalTo(changeLabel.snp.bottom).offset(10)
             make.left.right.equalToSuperview().inset(0)
             make.height.equalTo(chart.snp.width)
+//            make.height.equalTo(300)
         }
         chart.delegate = self
         chart.subscribeCrosshairMove()
@@ -419,15 +421,16 @@ class TokenDetailViewController: SFBaseViewController {
 
         if self.currentToken.is_migrate ?? false {    // 外盘数据
             guard let list = self.ohlcvList else { return }
+            let sorted = list.sorted { $0.date ?? 0 < $1.date ?? 0 }
             var data: [AreaData] = []
             
-            for obj in list {
-                if let sec = obj.date {
-                    let time = Time.utc(timestamp: sec)
-                    data.append(AreaData(time: time, value: obj.close))
+            for obj in sorted {
+                if let close = obj.close, let dateStr = obj.formattedDate {
+                    data.append(AreaData(time: Time.string(dateStr), value: close))
                 }
             }
-            areaSeries.setData(data: data.reversed())
+            areaSeries.setData(data: data)
+            chart.timeScale().fitContent()
             self.priceSeries = areaSeries
         }
         else {    // 内盘数据
@@ -566,3 +569,4 @@ extension TokenDetailViewController: ChartDelegate {
     }
 
 }
+

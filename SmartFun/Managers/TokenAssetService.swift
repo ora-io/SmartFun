@@ -210,7 +210,7 @@ extension TokenAssetService {
     }
     
     func fetchOhlcvByPoolAddress(_ addr: String, network: String = "base", timeframe: String = "day") async -> [GeckoOhlcvObj]? {
-        let urlStr = "https://api.geckoterminal.com/api/v2/networks/\(network)/pools/\(addr)/ohlcv/\(timeframe)"
+        let urlStr = "https://api.geckoterminal.com/api/v2/networks/\(network)/pools/\(addr)/ohlcv/\(timeframe)?include_empty_intervals=true"
         guard let url = URL(string: urlStr) else { return nil }
         
         var request = URLRequest(url: url)
