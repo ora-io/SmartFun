@@ -432,7 +432,7 @@ class TokenDetailViewController: SFBaseViewController {
                 }
             }
             areaSeries.setData(data: data)
-            chart.timeScale().fitContent()
+            
             self.priceSeries = areaSeries
         }
         else {    // 内盘数据
@@ -444,13 +444,15 @@ class TokenDetailViewController: SFBaseViewController {
                     let closeStr = obj.close,
                    let close = Double(closeStr)
                 {
-                    let time = Time.utc(timestamp: Double(secStr))
-                    data.append(AreaData(time: time, value: close))
+                    let time = Time.utc(timestamp: Double(secStr)!)
+                    let obj = AreaData(time: time, value: close)
+                    data.append(obj)
                 }
             }
-            areaSeries.setData(data: data.reversed())
+            areaSeries.setData(data: data)
             self.priceSeries = areaSeries
         }
+        chart.timeScale().fitContent()
         self.chart.isHidden = false
     }
     

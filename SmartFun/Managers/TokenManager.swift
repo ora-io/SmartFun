@@ -130,7 +130,7 @@ class TokenManager {
         NetworkManager.shared.request(.getKLine(address: address, chainId: chainId), type: ResponseObj<DomesticOhlcvData>.self) { result in
             switch result {
             case .success(let response):
-                completion(response.data.kline, nil)
+                completion(response.data.data, nil)
             case .failure(let error):
                 completion(nil, error)
             }
@@ -162,7 +162,9 @@ struct UploadImageResponse: Decodable {
 // MARK: -
 
 struct DomesticOhlcvData: Decodable {
-    var kline: [DomesticOhlcvObj]?
+    var count: Int?
+    var data: [DomesticOhlcvObj]?
+    var interval: String?
 }
 
 // MARK: -
@@ -173,12 +175,13 @@ struct CheckCoinExistResponse: Decodable {
 
 /// 内盘的历史价格，从服务器拉。外盘的从GeckoTerminal拉，GeckoOhlcvObj
 struct DomesticOhlcvObj: Decodable {
+    var token: String?
+    var timestamp: String?
     var open: String?
-    var close: String?
     var high: String?
     var low: String?
+    var close: String?
     var volume: String?
-    var timestamp: Int?
 }
 
 // MARK: -
