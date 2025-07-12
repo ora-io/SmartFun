@@ -150,11 +150,7 @@ class TokenDetailViewController: SFBaseViewController {
                 
                 await self.fetchTokenPosition()
                 await MainActor.run {
-                    if self.currentTokenPosition == nil {
-                        self.balanceValueLabel.text = "0 \(self.currentToken.symbol)"
-                    } else {
-                        self.balanceValueLabel.text = "\(self.currentTokenPosition!.formattedPrice())"
-                    }
+                    self.updateTokenInfo()
                 }
             }
             
@@ -181,11 +177,7 @@ class TokenDetailViewController: SFBaseViewController {
                     Task {
                         await self.fetchTokenPosition()
                         await MainActor.run {
-                            if self.currentTokenPosition == nil {
-                                self.balanceValueLabel.text = "0"
-                            } else {
-                                self.balanceValueLabel.text = "\(self.currentTokenPosition!.formattedPrice())"
-                            }
+                            self.updateTokenInfo()
                         }
                     }
                 }
@@ -497,6 +489,13 @@ class TokenDetailViewController: SFBaseViewController {
         
         //
         self.hodersView.subtitleLabel.text = self.holders
+        
+        //
+        if self.currentTokenPosition == nil {
+            self.balanceValueLabel.text = "0 \(self.currentToken.symbol)"
+        } else {
+            self.balanceValueLabel.text = "\(self.currentTokenPosition!.formattedPrice())"
+        }
     }
     
     override func showLoading() {
@@ -519,6 +518,15 @@ class TokenDetailViewController: SFBaseViewController {
                         self.currentTokenPosition = obj.readableBalance
                     }
                 }
+            }
+        }
+    }
+    
+    func updateTokenPosition() {
+        Task {
+            await self.fetchTokenPosition()
+            await MainActor.run {
+                self.updateTokenInfo()
             }
         }
     }

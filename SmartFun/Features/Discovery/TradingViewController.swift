@@ -454,6 +454,9 @@ class TradingViewController: SFBaseViewController {
     }
     
     private func backToParent(msg: String) {
+        
+        // 刷新持仓
+        self.parentVC.updateTokenPosition()
        
         self.dismiss(animated: true) {
             let vc = ConfirmSheetVC()
