@@ -454,23 +454,11 @@ class TradingViewController: SFBaseViewController {
     }
     
     private func backToParent(msg: String) {
-        
         // 刷新持仓
         self.parentVC.updateTokenPosition()
        
         self.dismiss(animated: true) {
-            let vc = ConfirmSheetVC()
-            vc.modalPresentationStyle = .pageSheet
-            if let sheet = vc.sheetPresentationController {
-                sheet.detents = [.custom(resolver: { _ in return 250 })]
-                sheet.preferredCornerRadius = 0  // 去掉圆角
-            }
-            vc.descLabel.text = msg
-            vc.button.addAction(UIAction { _ in
-                vc.dismiss(animated: true)
-            }, for: .touchUpInside)
-            vc.button.setTitle("Done".localized(), for: .normal)
-            self.parentVC.present(vc, animated: true)
+            self.parentVC.showConfirmSheet(msg: msg)
         }
     }
 }

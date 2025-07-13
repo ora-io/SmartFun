@@ -72,4 +72,20 @@ class SFBaseViewController: UIViewController, UIGestureRecognizerDelegate {
     func hideLoading() {
         
     }
+    
+    /// 
+    func showConfirmSheet(msg: String) {
+        let vc = ConfirmSheetVC()
+        vc.modalPresentationStyle = .pageSheet
+        if let sheet = vc.sheetPresentationController {
+            sheet.detents = [.custom(resolver: { _ in return 250 })]
+            sheet.preferredCornerRadius = 0  // 去掉圆角
+        }
+        vc.descLabel.text = msg
+        vc.button.addAction(UIAction { _ in
+            vc.dismiss(animated: true)
+        }, for: .touchUpInside)
+        vc.button.setTitle("Done".localized(), for: .normal)
+        self.present(vc, animated: true)
+    }
 }
