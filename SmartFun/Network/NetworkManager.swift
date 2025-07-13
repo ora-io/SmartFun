@@ -49,11 +49,11 @@ class NetworkManager {
                 if let data = rawResponse.data,
                    let jsonString = String(data: data, encoding: .utf8) {
 #if DEBUG
-                    print("request url: \(urlStr)")
+                    DLog("request url: \(urlStr)")
                     if let body = rawResponse.request?.httpBody, let str = String(data: body, encoding: .utf8) {
                         print("body: \(str)")
                     }
-                    print("📦 Raw JSON:\n\(jsonString)")
+                    DLog("📦 Raw JSON:\n\(jsonString)")
 #endif
                 }
             }
@@ -70,7 +70,7 @@ class NetworkManager {
                     }
                 case .failure(let error):
                     if let data = response.data, let rawJSON = String(data: data, encoding: .utf8) {
-                        print("❌ Decode error, raw data:\n\(rawJSON)")
+                        DLog("❌ Decode error, raw data:\n\(rawJSON)")
                     }
                     completion(.failure(error))
                 }

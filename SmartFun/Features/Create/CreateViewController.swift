@@ -10,7 +10,7 @@ import YPImagePicker
 
 class CreateViewController: SFBaseViewController {
     
-    private var tokenImage: UIImage?
+    var tokenImage: UIImage?
     
     private lazy var tokenIV: UIImageView = {
         let iv = UIImageView()
@@ -168,6 +168,7 @@ class CreateViewController: SFBaseViewController {
             return
         }
         let dst = CreateDetailViewController()
+        dst.tokenImage = tokenImage
         dst.tokenName = name
         dst.tokenTicker = ticker
         dst.tokenDesc = desc

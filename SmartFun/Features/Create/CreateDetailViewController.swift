@@ -40,13 +40,14 @@ class CreateDetailViewController: SFBaseViewController {
     
     private var creationTransactionHash: String?    // 成功创建后返回的结果
     
+    var tokenImage: UIImage?
     var tokenName: String!
     var tokenTicker: String!
-    var tokenDesc: String?
+    var tokenDesc: String!
     
     let useApprove = true
     
-    var parentVC: SFBaseViewController!
+    var parentVC: CreateViewController!
     
     private lazy var confirmBtn: UIButton = {
         let btn = UIButton(type: .custom)
@@ -429,28 +430,43 @@ class CreateDetailViewController: SFBaseViewController {
                         return
                     }
                 }
-                
                 await MainActor.run {
-                    self.confirmBtn.hideLoadingWithTitle()
-                    self.dismiss(animated: true) {
-                        let vc = ConfirmSheetVC()
-                        vc.modalPresentationStyle = .pageSheet
-                        if let sheet = vc.sheetPresentationController {
-                            sheet.detents = [.custom(resolver: { _ in return 250 })]
-                            sheet.preferredCornerRadius = 0  // 去掉圆角
-                            sheet.delegate = self
+                    // 上传图片
+                    if let txHash = self.creationTransactionHash {
+                        self.updateTokenImageWithTxHash(txHash)
+                    } else {
+                        self.dismiss(animated: true) {
+                            self.parentVC.showConfirmSheet(msg: "Your smart token is created successfully.")
                         }
-                        if let hash = self.creationTransactionHash {
-                            vc.descLabel.text = "Your smart token is created successfully."//"\(hash)"
-                        } else {
-                            vc.descLabel.text = "Your smart token is created successfully."
-                        }
-                        vc.button.addAction(UIAction { _ in
-                            vc.dismiss(animated: true)
-                        }, for: .touchUpInside)
-                        vc.button.setTitle("Done".localized(), for: .normal)
-                        self.parentVC.present(vc, animated: true)
                     }
+                    
+//                    self.confirmBtn.hideLoadingWithTitle()
+//                    // 回到父页面进行图片处理逻辑
+//                    if let hash = self.creationTransactionHash, let image = self.parentVC.tokenImage {
+//                        self.dismiss(animated: true) {
+//                            self.parentVC.updateTokenImageWithTxHash(hash)
+//                        }
+//                    } else {
+//                        self.dismiss(animated: true) {
+//                            let vc = ConfirmSheetVC()
+//                            vc.modalPresentationStyle = .pageSheet
+//                            if let sheet = vc.sheetPresentationController {
+//                                sheet.detents = [.custom(resolver: { _ in return 250 })]
+//                                sheet.preferredCornerRadius = 0  // 去掉圆角
+//                                sheet.delegate = self
+//                            }
+//                            if let hash = self.creationTransactionHash {
+//                                vc.descLabel.text = "Your smart token is created successfully."//"\(hash)"
+//                            } else {
+//                                vc.descLabel.text = "Your smart token is created successfully."
+//                            }
+//                            vc.button.addAction(UIAction { _ in
+//                                vc.dismiss(animated: true)
+//                            }, for: .touchUpInside)
+//                            vc.button.setTitle("Done".localized(), for: .normal)
+//                            self.parentVC.present(vc, animated: true)
+//                        }
+//                    }
                 }
             }
         }
@@ -496,3 +512,68 @@ extension CreateDetailViewController: UITextFieldDelegate {
     }
 }
 
+extension CreateDetailViewController {
+    func updateTokenImageWithTxHash(_ hash: String) {
+        guard let image = self.tokenImage else {
+            DispatchQueue.main.async {
+                self.confirmBtn.hideLoadingWithTitle()
+                self.dismiss(animated: true) {
+                    self.parentVC.showConfirmSheet(msg: "Your smart token is created successfully.")
+                }
+            }
+            return
+        }
+        
+        var counter = 0
+        let maxRetries = 20
+        let delaySeconds: TimeInterval = 2.0  // 每次重试间隔
+
+        func tryCheckAndUpload() {
+            TokenCreationService.shared.checkCoinExist(chainId: SFContractAttrModel(chain: .base).chainId, txHash: hash) { [weak self] result, error in
+                guard let self = self else { return }
+
+                if let res = result, let _ = res.token, let chainId = res.chain_id {
+                    let api = API.postCoinCreate(chainId: chainId,
+                                                 hash: hash,
+                                                 name: self.tokenName,
+                                                 symbol: self.tokenTicker,
+                                                 description: self.tokenDesc!)
+                    
+                    NetworkManager.shared.uploadImage(api, image: image, type: ResponseObj<UploadImageResponse>.self) { result in
+                        switch result {
+                        case .success(let response):
+                            DLog("✅ 上传成功: \(response.data)")
+                        case .failure(let error):
+                            DLog("❌ 上传失败: \(error.localizedDescription)")
+                        }
+                        
+                        DispatchQueue.main.async {
+                            self.confirmBtn.hideLoadingWithTitle()
+                            self.dismiss(animated: true) {
+                                self.parentVC.showConfirmSheet(msg: "Your smart token is created successfully.")
+                            }
+                        }
+                    }
+                } else {
+                    counter += 1
+                    if counter >= maxRetries {
+                        DispatchQueue.main.async {
+                            self.confirmBtn.hideLoadingWithTitle()
+                            self.dismiss(animated: true) {
+                                self.parentVC.showConfirmSheet(msg: "Your smart token is created successfully.")
+                            }
+                        }
+                    } else {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + delaySeconds) {
+                            DLog("Check coin exist: \(counter + 1)")
+                            tryCheckAndUpload()
+                        }
+                    }
+                }
+            }
+        }
+
+        // 启动第一次尝试
+        tryCheckAndUpload()
+    }
+}
