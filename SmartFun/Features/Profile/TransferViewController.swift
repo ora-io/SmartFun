@@ -107,13 +107,14 @@ class TransferViewController: SFBaseViewController {
                                         timer.invalidate()
                                         self.bLoading = false
                                     } catch {
-                                        timer.invalidate()
-                                        self.bLoading = false
-                                        
-                                        vc.descLabel.text = error.localizedDescription
-                                        vc.button.setTitle("Failed".localized(), for: .normal)
-                                        // 禁用button防止再次点击
-                                        vc.button.isEnabled = false
+                                        await MainActor.run {
+                                            timer.invalidate()
+                                            self.bLoading = false
+                                            
+                                            vc.descLabel.text = error.localizedDescription
+                                            vc.button.setTitle("Failed".localized(), for: .normal)
+                                            vc.button.isEnabled = false
+                                        }
                                     }
                                 }
                             }
@@ -142,13 +143,14 @@ class TransferViewController: SFBaseViewController {
                                         timer.invalidate()
                                         self.bLoading = false
                                     } catch {
-                                        timer.invalidate()
-                                        self.bLoading = false
-                                        
-                                        vc.descLabel.text = error.localizedDescription
-                                        vc.button.setTitle("Failed".localized(), for: .normal)
-                                        // 禁用button防止再次点击
-                                        vc.button.isEnabled = false
+                                        await MainActor.run {
+                                            timer.invalidate()
+                                            self.bLoading = false
+                                            
+                                            vc.descLabel.text = error.localizedDescription
+                                            vc.button.setTitle("Failed".localized(), for: .normal)
+                                            vc.button.isEnabled = false
+                                        }
                                     }
                                 }
                             }

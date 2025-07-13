@@ -85,6 +85,8 @@ class TokenAssetService {
                         if let hex = json["result"] as? String {
                             let obj = HoldingTokenModel(chain: chain, tokenAttr: .eth, hexValue: hex, readableValue: hex.convertTokenHexToDecimal())
                             completion(.success([obj]))
+                        } else {
+                            completion(.failure(NSError(domain: "ETH balance not found", code: -3)))
                         }
                     }
                     else {
@@ -108,6 +110,8 @@ class TokenAssetService {
                                 }
                             }
                             completion(.success(arr))
+                        } else {
+                            completion(.failure(NSError(domain: "ERC20 tokenBalances not found", code: -4)))
                         }
                     }
                 } else {
