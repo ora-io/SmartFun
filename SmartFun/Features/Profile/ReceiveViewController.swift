@@ -83,10 +83,16 @@ class ReceiveViewController: SFBaseViewController {
             make.right.equalToSuperview().offset(-UIConstants.marginLeft)
             make.height.equalTo(50)
         }
-        selector.label.text = "Ethereum"
+        #if DEBUG
+        selector.label.text = "Base Sepolia Testnet"
+        #else
+        selector.label.text = "Base"
+        #endif
         selector.onClicked = {
             
         }
+        selector.rightIV.isHidden = true
+        selector.imageView.image = UIImage(named: "base")
         
         view.addSubview(label2)
         label2.snp.makeConstraints { make in
@@ -131,7 +137,11 @@ class ReceiveViewController: SFBaseViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         if qrIV.image == nil {
-            qrIV.image = self.generateQRCode(from: "this is a test msg")
+            if let walletAddr = PrivyManager.shared.privyWalletAddress {
+                qrIV.image = self.generateQRCode(from: walletAddr)
+            } else {
+                self.view.makeToast("Failed to get wallet address.", position: .center)
+            }
         }
     }
     
