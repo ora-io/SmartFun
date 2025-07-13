@@ -66,20 +66,20 @@ final class PrivyManager {
         }
     }
     
-    func signMessage(_ message: String) async throws -> String {
-        guard let wallet = privyUser?.embeddedEthereumWallets.first else {
-            throw NSError(domain: "No embedded wallet found", code: -1)
-        }
-
-        let address = wallet.address
-        let rpcRequest = EthereumRpcRequest(
-            method: "personal_sign",
-            params: [message, address]  // 注意参数顺序
-        )
-
-        let signature = try await wallet.provider.request(rpcRequest)
-        return signature
-    }
+//    func signMessage(_ message: String) async throws -> String {
+//        guard let wallet = privyUser?.embeddedEthereumWallets.first else {
+//            throw NSError(domain: "No embedded wallet found", code: -1)
+//        }
+//
+//        let address = wallet.address
+//        let rpcRequest = EthereumRpcRequest(
+//            method: "personal_sign",
+//            params: [message, address]  // 注意参数顺序
+//        )
+//
+//        let signature = try await wallet.provider.request(rpcRequest)
+//        return signature
+//    }
 }
 
 extension PrivyManager {
@@ -91,11 +91,15 @@ extension PrivyManager {
         guard let wei = BigUInt(amount, decimals: 18) else {
             throw NSError(domain: "Invalid amount", code: -2)
         }
+        
+        // 切换网络
+        let contractAttr = SFContractAttrModel(chain: .base)
+        await wallet.provider.switchChain(chainId: contractAttr.chainId, rpcUrl: contractAttr.baseRpcUrl)
 
         let tx = try JSONEncoder().encode([
             "to": recipient,
             "value":  "0x" + wei.toHexString(), // 100000 in hex
-            "chainId": "0x2105", // 8453 (Base) in hex
+            "chainId": contractAttr.chainIdHex,
             "from": wallet.address
         ])
         
@@ -127,6 +131,10 @@ extension PrivyManager {
         guard let value = BigUInt(amount, decimals: decimals) else {
             throw NSError(domain: "Invalid token amount", code: -2)
         }
+        
+        // 切换网络
+        let contractAttr = SFContractAttrModel(chain: .base)
+        await wallet.provider.switchChain(chainId: contractAttr.chainId, rpcUrl: contractAttr.baseRpcUrl)
 
         // 构造 ERC-20 transfer 函数的 calldata
         let methodId = "a9059cbb" // transfer(address,uint256)
@@ -140,7 +148,7 @@ extension PrivyManager {
             "to": tokenAddress,
             "value": "0x0",
             "data": data,
-            "chainId": "0x2105", // Base 链 ID
+            "chainId": contractAttr.chainIdHex,
             "from": wallet.address
         ]
 

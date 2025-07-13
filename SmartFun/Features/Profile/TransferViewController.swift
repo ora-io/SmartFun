@@ -160,6 +160,7 @@ class TransferViewController: SFBaseViewController {
                     
                 }, for: .touchUpInside)
                 self.present(vc, animated: true)
+                vc.button.setTitle("Confirm".localized(), for: .normal)
             }
             
         }, for: .touchUpInside)
