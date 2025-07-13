@@ -47,17 +47,23 @@ class AppNavigationBar: UIView, UISearchBarDelegate {
         if type == .search {
             addSubview(leftButton)
             addSubview(rightButton)
+            
+            // 先隐藏了左右两边的按钮
             leftButton.snp.makeConstraints { make in
                 make.left.equalToSuperview().offset(UIConstants.marginLeft)
                 make.centerY.equalToSuperview()
-                make.width.equalTo(24)
-                make.height.equalTo(24)
+//                make.width.equalTo(24)
+//                make.height.equalTo(24)
+                make.width.equalTo(0)
+                make.height.equalTo(0)
             }
             rightButton.snp.makeConstraints { make in
                 make.right.equalToSuperview().offset(-UIConstants.marginLeft)
                 make.centerY.equalToSuperview()
-                make.width.equalTo(24)
-                make.height.equalTo(24)
+//                make.width.equalTo(24)
+//                make.height.equalTo(24)
+                make.width.equalTo(0)
+                make.height.equalTo(0)
             }
             
             
