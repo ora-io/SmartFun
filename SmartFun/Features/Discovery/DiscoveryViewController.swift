@@ -11,7 +11,10 @@ import SkeletonView
 class DiscoveryViewController: SFBaseViewController {
     
     private let navBar = AppNavigationBar(type: .search)
+    
     private var assetHeader: TotalAssetView!
+    private var bShowAssetHeader = false
+    
     private var tokenList = Array<TokenItem>()
     /// 顶部的推荐列表
     private var recTokenList = Array<TokenItem>()
@@ -28,6 +31,8 @@ class DiscoveryViewController: SFBaseViewController {
     }()
     
     private var assetsObserver: NSObjectProtocol?
+    
+    
     
     private lazy var tableView: UITableView = {
         let v = UITableView()
@@ -81,18 +86,22 @@ class DiscoveryViewController: SFBaseViewController {
                     }
                 }
                 Task {
-                    await self.getAllAssets()
+                    if self.bShowAssetHeader {
+                        await self.getAllAssets()
+                    }
                 }
             }
         }
         
-        assetsObserver = AppNotificationCenter.shared.observe(.totalAssetsUpdated, using: { [weak self] noti in
-            guard let self = self else { return }
-            if let value = noti.userInfo?["value"] as? Double {
-                self.assetHeader.label1.text = "Total Value".localized()
-                self.assetHeader.label2.text = "$\(String(format: "%.2f", value))"
-            }
-        })
+        if self.bShowAssetHeader {
+            assetsObserver = AppNotificationCenter.shared.observe(.totalAssetsUpdated, using: { [weak self] noti in
+                guard let self = self else { return }
+                if let value = noti.userInfo?["value"] as? Double {
+                    self.assetHeader.label1.text = "Total Value".localized()
+                    self.assetHeader.label2.text = "$\(String(format: "%.2f", value))"
+                }
+            })
+        }
     }
     
     override func setupViews() {
@@ -124,9 +133,11 @@ class DiscoveryViewController: SFBaseViewController {
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        if tableView.tableHeaderView == nil {
-            assetHeader = TotalAssetView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: TotalAssetView.height))
-            tableView.tableHeaderView = assetHeader
+        if self.bShowAssetHeader {
+            if tableView.tableHeaderView == nil {
+                assetHeader = TotalAssetView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: TotalAssetView.height))
+                tableView.tableHeaderView = assetHeader
+            }
         }
     }
     
