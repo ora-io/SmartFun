@@ -499,10 +499,10 @@ class SFContractAttrModel {
         if chain == .base {
 #if DEBUG
             oraToken = "0xfCdb7D436faE3D330c408d1187eef1E9a5419a5A"
-            aiMemeFactoryProxy = "0x1085FFfF0e06171EA907b4924301cDAfBae506a9"
+            aiMemeFactoryProxy = "0x0c80C8fb030460729E679DBC7F48F641A8ECEE12"
             smartFunSwapAddress = "0xE3E5C04B4A6d558713f49db96690FD1c369e694F"
-            baseRpcUrl = "https://lb.drpc.org/ogrpc?network=base-sepolia&dkey=AqTKRtjQfEHgnl0jc4_FXZrnjBq4JMMR8IHkEjfP07KJ"//
-//            baseRpcUrl = "https://base-sepolia.drpc.org"
+//            baseRpcUrl = "https://lb.drpc.org/ogrpc?network=base-sepolia&dkey=AqTKRtjQfEHgnl0jc4_FXZrnjBq4JMMR8IHkEjfP07KJ"//
+            baseRpcUrl = "https://base-sepolia.drpc.org"
 //            baseRpcUrl = "https://base-sepolia-rpc.publicnode.com/"
             chainId = 84532
             chainIdHex = "0x14A34"
@@ -512,7 +512,7 @@ class SFContractAttrModel {
             
 #else
             oraToken = "0x333333C465a19C85f85c6CfbED7B16b0B26E3333"
-            aiMemeFactoryProxy = "0xecF3331C75803634408F876b155648c47503643f"
+            aiMemeFactoryProxy = "0x8cF81185eA58436843Cf76aA9d02AfA7a330b6B2"
             uniswapV3Swap = "0xf5583eE54af403409193a0C0caE83b4FF61706Ba"
             baseRpcUrl = "https://mainnet.base.org"
             chainId = 8453
