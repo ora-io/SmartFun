@@ -71,4 +71,20 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return NewsCell.cellHeight
     }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: false)
+        if indexPath.row < newsList.count {
+            let data = newsList[indexPath.row]
+            if let tmp = data.href, let url = URL(string: tmp) {
+                let dst = CommonWebViewController()
+                dst.dstUrl = url
+                self.navigationController?.pushViewController(dst, animated: true)
+            } else {
+                self.view.makeToast("Invalid URL: \(data.href ?? "null")")
+            }
+        } else {
+            self.view.makeToast("Out of index")
+        }
+    }
 }

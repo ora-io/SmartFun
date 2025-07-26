@@ -11,18 +11,20 @@ import Kingfisher
 class NewsCell: UITableViewCell {
     
     /// 图片比例4:3
-    static let cellHeight = 20 + (UIScreen.main.bounds.width - 2 * UIConstants.marginLeft) * 0.75 + 20 + 40 + 10 + 60 + 30 + 50
+    static let cellHeight = 20 + (UIScreen.main.bounds.width - 2 * UIConstants.marginLeft) * 0.75 + 20 + 50 + 10 + 60 + 30 + 50 + 10
     
     let newsIV: UIImageView = {
         let iv = UIImageView()
         iv.contentMode = .scaleAspectFill
         iv.clipsToBounds = true
+        iv.layer.masksToBounds = true
+        iv.layer.cornerRadius = 8.0
         return iv
     }()
     
     let newsTitleLabel: UILabel = {
         let l = UILabel()
-        l.font = UIFont.appFont(size: 16, weight: .bold)
+        l.font = UIFont.appFont(size: 17, weight: .bold)
         l.numberOfLines = 2
         l.textColor = .label
         return l
@@ -32,14 +34,17 @@ class NewsCell: UITableViewCell {
         let l = UILabel()
         l.font = UIFont.appBody
         l.numberOfLines = 3
-        l.textColor = .label
+        l.textColor = .secondaryLabel
         return l
     }()
     
     let newsButton: UIButton = {
         let btn = UIButton(type: .custom)
-        btn.titleLabel?.font = UIFont.appBody
-        btn.setTitleColor(.label, for: .normal)
+        btn.titleLabel?.font = UIFont.appFont(size: 17, weight: .bold)
+        btn.setTitleColor(.systemBackground, for: .normal)
+        btn.backgroundColor = .label
+        btn.layer.masksToBounds = true
+        btn.layer.cornerRadius = 5.0
         return btn
     }()
     
@@ -56,7 +61,7 @@ class NewsCell: UITableViewCell {
     
     private func commonInit() {
         contentView.addSubview(newsIV)
-        newsIV.backgroundColor = .red
+//        newsIV.backgroundColor = .red
         newsIV.snp.makeConstraints { make in
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.top.equalToSuperview().offset(20)
@@ -64,15 +69,15 @@ class NewsCell: UITableViewCell {
         }
         
         contentView.addSubview(newsTitleLabel)
-        newsTitleLabel.backgroundColor = .yellow
+//        newsTitleLabel.backgroundColor = .yellow
         newsTitleLabel.snp.makeConstraints { make in
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
-            make.top.equalTo(newsIV.snp.bottom).offset(20)
-            make.height.equalTo(40)
+            make.top.equalTo(newsIV.snp.bottom).offset(30)
+            make.height.equalTo(50)
         }
         
         contentView.addSubview(newsDescLabel)
-        newsDescLabel.backgroundColor = .red
+//        newsDescLabel.backgroundColor = .red
         newsDescLabel.snp.makeConstraints { make in
             make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
             make.top.equalTo(newsTitleLabel.snp.bottom).offset(10)
@@ -80,12 +85,11 @@ class NewsCell: UITableViewCell {
         }
         
         contentView.addSubview(newsButton)
-        newsButton.backgroundColor = .yellow
         newsButton.snp.makeConstraints { make in
             make.left.equalToSuperview().offset(UIConstants.marginLeft)
-            make.top.equalTo(newsDescLabel.snp.bottom).offset(30)
+            make.top.equalTo(newsDescLabel.snp.bottom).offset(20)
             make.height.equalTo(50)
-            make.width.equalTo(180)
+            make.width.equalTo(160)
         }
     }
     

@@ -12,6 +12,7 @@ class CommonWebViewController: SFBaseViewController, WKUIDelegate, WKNavigationD
     
     private var webView: WKWebView = WKWebView()
     private var navBar: AppNavigationBar = AppNavigationBar(type: .back)
+    var dstUrl: URL!
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -32,8 +33,25 @@ class CommonWebViewController: SFBaseViewController, WKUIDelegate, WKNavigationD
             make.height.equalTo(UIConstants.navBarHeight)
         }
         
-        //
+        // init WebView
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .default() // 使用共享 Cookie 存储
+        config.defaultWebpagePreferences.allowsContentJavaScript = true // 启用 JS
+        webView = WKWebView(frame: .zero, configuration: config)
+        webView.uiDelegate = self
+        webView.navigationDelegate = self
+
+        view.addSubview(webView)
+        webView.snp.makeConstraints { make in
+            make.top.equalTo(navBar.snp.bottom).offset(0)
+            make.left.right.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide)
+        }
         
+        if dstUrl != nil {
+            webView.load(URLRequest(url: dstUrl))
+            return
+        }
         
         
         Task {
@@ -44,23 +62,23 @@ class CommonWebViewController: SFBaseViewController, WKUIDelegate, WKNavigationD
                 let urlStr = "https://buy.onramper.com?apiKey=\(apiKey)&wallets=btc:\(addr)&mode=buy&redirectAtCheckout=true"
                 guard let url = URL(string: urlStr) else { return }
                 
-                await MainActor.run {
-                    let config = WKWebViewConfiguration()
-                    config.websiteDataStore = .default() // 使用共享 Cookie 存储
-                    config.defaultWebpagePreferences.allowsContentJavaScript = true // 启用 JS
-                    webView = WKWebView(frame: .zero, configuration: config)
-
-                    view.addSubview(webView)
-                    webView.snp.makeConstraints { make in
-                        make.top.equalTo(navBar.snp.bottom).offset(0)
-                        make.left.right.equalToSuperview()
-                        make.bottom.equalTo(view.safeAreaLayoutGuide)
-                    }
+                let _ = await MainActor.run {
+//                    let config = WKWebViewConfiguration()
+//                    config.websiteDataStore = .default() // 使用共享 Cookie 存储
+//                    config.defaultWebpagePreferences.allowsContentJavaScript = true // 启用 JS
+//                    webView = WKWebView(frame: .zero, configuration: config)
+//
+//                    view.addSubview(webView)
+//                    webView.snp.makeConstraints { make in
+//                        make.top.equalTo(navBar.snp.bottom).offset(0)
+//                        make.left.right.equalToSuperview()
+//                        make.bottom.equalTo(view.safeAreaLayoutGuide)
+//                    }
                     
                     // 不设置 customUserAgent（保持原生 UA）
                     
-                    webView.uiDelegate = self
-                    webView.navigationDelegate = self
+//                    webView.uiDelegate = self
+//                    webView.navigationDelegate = self
                     webView.load(URLRequest(url: url))
                 }
             }
