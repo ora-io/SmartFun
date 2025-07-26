@@ -21,14 +21,43 @@ class GlobalNewsViewController: SFBaseViewController
         return tv
     }()
     
+    private lazy var refreshControl: UIRefreshControl = {
+        let rc = UIRefreshControl()
+        rc.addTarget(self, action: #selector(onPullToRefresh), for: .valueChanged)
+        return rc
+    }()
+    
     private var newsList = Array<GlobalNewsModel>()
+    private var page: Int = 1
+    private var pageSize: Int = 5
+    private var bLoading = false
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        fetchData(reset: true)
         
-        TrendsService.shared.fetchGlobalNews(page: 1, pageSize: 5) { [weak self] items, error in
+    }
+    
+    override func setupViews() {
+        super.setupViews()
+        view.addSubview(tableView)
+        tableView.refreshControl = refreshControl
+        tableView.snp.makeConstraints { make in
+            make.left.right.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide)
+            make.top.equalTo(view.safeAreaLayoutGuide)
+        }
+    }
+    
+    private func fetchData(reset: Bool) {
+        if self.bLoading { return }
+        if reset { page = 1 }
+        bLoading = true
+        TrendsService.shared.fetchGlobalNews(page: page, pageSize: pageSize) { [weak self] items, error in
             guard let self = self else { return }
+            self.bLoading = false
+            self.refreshControl.endRefreshing()
             if error != nil {
                 self.view.makeToast(error!.localizedDescription, position: .center)
                 return
@@ -40,14 +69,9 @@ class GlobalNewsViewController: SFBaseViewController
         }
     }
     
-    override func setupViews() {
-        super.setupViews()
-        view.addSubview(tableView)
-        tableView.snp.makeConstraints { make in
-            make.left.right.equalToSuperview()
-            make.bottom.equalTo(view.safeAreaLayoutGuide)
-            make.top.equalTo(view.safeAreaLayoutGuide)
-        }
+    // MARK: - smart.fun interface
+    @objc private func onPullToRefresh() {
+        fetchData(reset: true)
     }
 }
 
