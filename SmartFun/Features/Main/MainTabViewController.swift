@@ -12,6 +12,7 @@ class MainTabViewController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         viewControllers = [
+            createNavController(for: TrendsTabViewController(), title: "News".localized(), imageName: "newspaper"),
             createNavController(for: DiscoveryViewController(), title: "Discovery".localized(), imageName: "house"),
             createNavController(for: CreateViewController(), title: "Create".localized(), imageName: "square.and.pencil"),
             createNavController(for: ProfileViewController(), title: "Profile".localized(), imageName: "person")
@@ -34,7 +35,7 @@ class MainTabViewController: UITabBarController {
         tabBar.scrollEdgeAppearance = tabBar.standardAppearance
         
         //
-        setupMetamask()
+//        setupMetamask()
     }
 
     private func createNavController(for rootVC: UIViewController, title: String, imageName: String) -> UINavigationController {
@@ -46,21 +47,21 @@ class MainTabViewController: UITabBarController {
         return nav
     }
     
-    private func setupMetamask() {
-        
-        //https://base-mainnet.infura.io/v3/975b331305494b0e83ff9182050ea873
-        let appMetadata = AppMetadata(name: "SmartFun", url: "https://smart.fun")
-        var metamaskSDK = MetaMaskSDK.shared(
-            appMetadata,
-            transport: .socket,
-            sdkOptions: SDKOptions(infuraAPIKey: "975b331305494b0e83ff9182050ea873") // for read-only RPC calls
-            )
-        Task {
-            let result = await metamaskSDK.connect()
-            let chain = await metamaskSDK.getChainId()
-            print(chain)
-        }
-    }
+//    private func setupMetamask() {
+//        
+//        //https://base-mainnet.infura.io/v3/975b331305494b0e83ff9182050ea873
+//        let appMetadata = AppMetadata(name: "SmartFun", url: "https://smart.fun")
+//        var metamaskSDK = MetaMaskSDK.shared(
+//            appMetadata,
+//            transport: .socket,
+//            sdkOptions: SDKOptions(infuraAPIKey: "975b331305494b0e83ff9182050ea873") // for read-only RPC calls
+//            )
+//        Task {
+//            let result = await metamaskSDK.connect()
+//            let chain = await metamaskSDK.getChainId()
+//            print(chain)
+//        }
+//    }
 }
 
 extension MainTabViewController: UITabBarControllerDelegate {
