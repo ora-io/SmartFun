@@ -26,6 +26,7 @@ enum API {
     case getCoinPosition(chainId: Int, tokenAddress: String)
     case getNews(page: Int, pageSize: Int)
     case getXList(page: Int, pageSize: Int)
+    case createCoinByNews(urlStr: String)
     
     var path: String {
         switch self {
@@ -72,6 +73,9 @@ enum API {
         case .getNews(let page, let pageSize):
             return "/trends/news?page=\(page)&page_size=\(pageSize)"
             
+        case .createCoinByNews(let urlStr):
+            return "/trends/create_coin"
+            
         case .getXList(let page, let pageSize):
             return "/trends/x?page=\(page)&page_size=\(pageSize)"
         }
@@ -88,7 +92,7 @@ enum API {
                 .getCoinPosition,
                 .getNews, .getXList
             : return .get
-        case .postJWT, .postGetSalt, .postCoinCreate:
+        case .postJWT, .postGetSalt, .postCoinCreate, .createCoinByNews:
             return .post
         }
     }
@@ -134,6 +138,9 @@ enum API {
             
         case .getCoinPosition(_, _):
             return [:]
+            
+        case .createCoinByNews(let urlStr):
+            return ["url": urlStr]
             
         case .getNews(_, _), .getXList(_, _):
             return [:]

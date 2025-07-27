@@ -5,6 +5,8 @@
 //  Created by Kevin Wang on 2025-07-23.
 //
 
+import Foundation
+
 class TrendsService {
     
     private init() {}
@@ -31,6 +33,17 @@ class TrendsService {
             }
         }
     }
+    
+    func fetchCreateCoinInfo(with urlStr: String, completion: @escaping (Error?) -> Void) {
+        NetworkManager.shared.request(.createCoinByNews(urlStr: urlStr), type: ResponseObj<NewsCreateCoinModel>.self) { result in
+            switch result {
+            case .success(let response):
+                completion(nil)
+            case .failure(let error):
+                completion(error)
+            }
+        }
+    }
 }
 
 struct GlobalNewsResponseObject: Decodable {
@@ -45,4 +58,18 @@ struct GlobalNewsModel: Decodable {
     let image: String?
     let description: String?
     let content: String?
+}
+
+struct NewsCreateCoinResponseObj: Decodable {
+    let data: [NewsCreateCoinModel]?
+}
+
+struct NewsCreateCoinModel: Decodable {
+    let cover_media_url: String?
+    let media_urls: [String]?
+    let title: String?
+    let description: String?
+    let ticker: String?
+    let type: String?
+    let source: String?
 }

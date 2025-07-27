@@ -100,7 +100,12 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
         let cell = tableView.dequeueReusableCell(withIdentifier: "news cell") as! NewsCell
         cell.isSkeletonable = true
         if indexPath.row < self.newsList.count {
-            cell.updateData(newsList[indexPath.row])
+            let obj = newsList[indexPath.row]
+            cell.updateData(obj)
+            cell.newsButton.addAction(UIAction { [weak self] action in
+                guard let self = self else { return }
+                self.fetchCreateCoinInfo(obj, from: action.sender as? UIButton)
+            }, for: .touchUpInside)
         }
         return cell
     }
@@ -134,6 +139,22 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
             if !bLoading {
                 fetchData(reset: false)
             }
+        }
+    }
+    
+    func fetchCreateCoinInfo(_ data: GlobalNewsModel, from button: UIButton?) {
+        if let urlStr = data.href {
+            button?.showLoadingWithTitle()
+            TrendsService.shared.fetchCreateCoinInfo(with: urlStr) { [weak self] error in
+                button?.hideLoadingWithTitle()
+                guard let self = self else { return }
+                if error != nil {
+                    self.view.makeToast(error!.localizedDescription, position: .center)
+                }
+            }
+            
+        } else {
+            self.view.makeToast("Failed to get URL.", position: .center)
         }
     }
 }

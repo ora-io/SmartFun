@@ -96,7 +96,7 @@ class NewsCell: UITableViewCell {
             make.left.equalToSuperview().offset(UIConstants.marginLeft)
             make.top.equalTo(newsDescLabel.snp.bottom).offset(20)
             make.height.equalTo(50)
-            make.width.equalTo(160)
+            make.width.equalTo(180)
         }
     }
     
