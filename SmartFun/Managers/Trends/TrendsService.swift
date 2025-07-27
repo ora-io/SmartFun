@@ -34,13 +34,13 @@ class TrendsService {
         }
     }
     
-    func fetchCreateCoinInfo(with urlStr: String, completion: @escaping (Error?) -> Void) {
-        NetworkManager.shared.request(.createCoinByNews(urlStr: urlStr), type: ResponseObj<NewsCreateCoinModel>.self) { result in
+    func fetchCreateCoinInfo(with urlStr: String, completion: @escaping ([NewsCreateCoinModel]?, Error?) -> Void) {
+        NetworkManager.shared.request(.createCoinByNews(urlStr: urlStr), type: ResponseObj<[NewsCreateCoinModel]>.self) { result in
             switch result {
             case .success(let response):
-                completion(nil)
+                completion(response.data, nil)
             case .failure(let error):
-                completion(error)
+                completion(nil, error)
             }
         }
     }

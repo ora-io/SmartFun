@@ -145,7 +145,7 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
     func fetchCreateCoinInfo(_ data: GlobalNewsModel, from button: UIButton?) {
         if let urlStr = data.href {
             button?.showLoadingWithTitle()
-            TrendsService.shared.fetchCreateCoinInfo(with: urlStr) { [weak self] error in
+            TrendsService.shared.fetchCreateCoinInfo(with: urlStr) { [weak self] items, error in
                 button?.hideLoadingWithTitle()
                 guard let self = self else { return }
                 if error != nil {
