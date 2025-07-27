@@ -20,6 +20,17 @@ class TrendsService {
             }
         }
     }
+    
+    func fetchTwitterList(page: Int, pageSize: Int, completion: @escaping ([GlobalNewsModel]?, Error?) -> Void) {
+        NetworkManager.shared.request(.getXList(page: page, pageSize: pageSize), type: ResponseObj<GlobalNewsResponseObject>.self) { result in
+            switch result {
+            case .success(let response):
+                completion(response.data.items, nil)
+            case .failure(let error):
+                completion(nil, error)
+            }
+        }
+    }
 }
 
 struct GlobalNewsResponseObject: Decodable {
@@ -33,4 +44,5 @@ struct GlobalNewsModel: Decodable {
     let href: String?
     let image: String?
     let description: String?
+    let content: String?
 }
