@@ -28,8 +28,8 @@ class GlobalNewsViewController: SFBaseViewController
     }()
     
     private var newsList = Array<GlobalNewsModel>()
-    private var page: Int = 1
-    private var pageSize: Int = 5
+    private var currentPage: Int = 1
+    private var pageSize: Int = 20
     private var bLoading = false
     
     override func viewDidLoad() {
@@ -52,18 +52,26 @@ class GlobalNewsViewController: SFBaseViewController
     
     private func fetchData(reset: Bool) {
         if self.bLoading { return }
-        if reset { page = 1 }
+        if reset {
+            currentPage = 1
+        } else {
+            currentPage += 1
+        }
         bLoading = true
-        TrendsService.shared.fetchGlobalNews(page: page, pageSize: pageSize) { [weak self] items, error in
+        TrendsService.shared.fetchGlobalNews(page: currentPage, pageSize: pageSize) { [weak self] items, error in
             guard let self = self else { return }
             self.bLoading = false
             self.refreshControl.endRefreshing()
             if error != nil {
                 self.view.makeToast(error!.localizedDescription, position: .center)
+                // 请求失败后，回退currentPage
+                if currentPage > 1 && !reset {
+                    self.currentPage -= 1
+                }
                 return
             }
-            if let newsList = items {
-                self.newsList = newsList
+            if let tmpList = items {
+                self.newsList.append(contentsOf: tmpList)
                 self.tableView.reloadData()
             }
         }
@@ -109,6 +117,18 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
             }
         } else {
             self.view.makeToast("Out of index")
+        }
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offsetY = scrollView.contentOffset.y
+        let contentHeight = scrollView.contentSize.height
+        let frameHeight = scrollView.frame.size.height
+
+        if offsetY > contentHeight - frameHeight - 100 {
+            if !bLoading {
+                fetchData(reset: false)
+            }
         }
     }
 }
