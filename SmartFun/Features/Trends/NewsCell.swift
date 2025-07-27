@@ -19,6 +19,7 @@ class NewsCell: UITableViewCell {
         iv.clipsToBounds = true
         iv.layer.masksToBounds = true
         iv.layer.cornerRadius = 8.0
+        iv.isSkeletonable = true
         return iv
     }()
     
@@ -27,6 +28,7 @@ class NewsCell: UITableViewCell {
         l.font = UIFont.appFont(size: 17, weight: .bold)
         l.numberOfLines = 2
         l.textColor = .label
+        l.isSkeletonable = true
         return l
     }()
     
@@ -35,6 +37,7 @@ class NewsCell: UITableViewCell {
         l.font = UIFont.appBody
         l.numberOfLines = 3
         l.textColor = .secondaryLabel
+        l.isSkeletonable = true
         return l
     }()
     
@@ -45,6 +48,7 @@ class NewsCell: UITableViewCell {
         btn.backgroundColor = .label
         btn.layer.masksToBounds = true
         btn.layer.cornerRadius = 5.0
+        btn.isSkeletonable = true
         return btn
     }()
     
@@ -60,6 +64,9 @@ class NewsCell: UITableViewCell {
     }
     
     private func commonInit() {
+        isSkeletonable = true
+        contentView.isSkeletonable = true
+        
         contentView.addSubview(newsIV)
 //        newsIV.backgroundColor = .red
         newsIV.snp.makeConstraints { make in

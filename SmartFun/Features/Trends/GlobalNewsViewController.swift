@@ -6,7 +6,7 @@
 //
 
 import UIKit
-
+import SkeletonView
 
 class GlobalNewsViewController: SFBaseViewController
 {
@@ -35,8 +35,10 @@ class GlobalNewsViewController: SFBaseViewController
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        fetchData(reset: true)
-        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            self.tableView.showAnimatedGradientSkeleton()
+            self.fetchData(reset: true)
+        }
     }
     
     override func setupViews() {
@@ -62,6 +64,8 @@ class GlobalNewsViewController: SFBaseViewController
             guard let self = self else { return }
             self.bLoading = false
             self.refreshControl.endRefreshing()
+            self.tableView.hideSkeleton()
+            
             if error != nil {
                 self.view.makeToast(error!.localizedDescription, position: .center)
                 // 请求失败后，回退currentPage
@@ -94,6 +98,7 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "news cell") as! NewsCell
+        cell.isSkeletonable = true
         if indexPath.row < self.newsList.count {
             cell.updateData(newsList[indexPath.row])
         }
@@ -130,5 +135,19 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
                 fetchData(reset: false)
             }
         }
+    }
+}
+
+extension GlobalNewsViewController: SkeletonTableViewDataSource {
+    func numSections(in collectionSkeletonView: UITableView) -> Int {
+        return 1
+    }
+
+    func collectionSkeletonView(_ skeletonView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return 5
+    }
+
+    func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
+        return "news cell"
     }
 }
