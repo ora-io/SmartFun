@@ -71,6 +71,8 @@ class TweetCell: UITableViewCell {
         return btn
     }()
     
+    private var currentImageURL: String?
+    
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         commonInit()
@@ -152,38 +154,38 @@ class TweetCell: UITableViewCell {
         let content = data.content?.replacingOccurrences(of: "\\n", with: "\n")
         contentLabel.text = content
         
-        if let arr = data.media_urls {
-            if arr.count > 0 {
-                if let url = URL(string: arr[0]) {
-                    contentIV.kf.setImage(with: url) { result in
-                        switch result {
-                        case .success(let value):
-                            let image = value.image
-                            let aspectRatio = image.size.height / image.size.width
-                            self.contentIV.snp.remakeConstraints { make in
-                                make.top.equalTo(self.contentLabel.snp.bottom).offset(10)
-                                make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
-                                make.height.equalTo(self.contentIV.snp.width).multipliedBy(aspectRatio)
-                            }
-                            self.forceCellLayoutUpdate()
-                        case .failure:
-                            // 图片加载失败时设置默认高度或隐藏
-                            self.contentIV.snp.remakeConstraints { make in
-                                make.top.equalTo(self.contentLabel.snp.bottom).offset(0)
-                                make.height.equalTo(0)
-                            }
-                            self.forceCellLayoutUpdate()
+        if let arr = data.media_urls, let urlStr = arr.first, urlStr != currentImageURL {
+            currentImageURL = urlStr
+            if let url = URL(string: currentImageURL!) {
+                contentIV.kf.setImage(with: url) { result in
+                    switch result {
+                    case .success(let value):
+                        let image = value.image
+                        let aspectRatio = image.size.height / image.size.width
+                        self.contentIV.snp.remakeConstraints { make in
+                            make.top.equalTo(self.contentLabel.snp.bottom).offset(10)
+                            make.left.right.equalToSuperview().inset(UIConstants.marginLeft)
+                            make.height.equalTo(self.contentIV.snp.width).multipliedBy(aspectRatio)
                         }
+                        self.forceCellLayoutUpdate()
+                    case .failure:
+                        // 图片加载失败时设置默认高度或隐藏
+                        self.contentIV.snp.remakeConstraints { make in
+                            make.top.equalTo(self.contentLabel.snp.bottom).offset(0)
+                            make.height.equalTo(0)
+                        }
+                        self.forceCellLayoutUpdate()
                     }
-                } else {
-                    contentIV.image = nil
-                    self.contentIV.snp.remakeConstraints { make in
-                        make.top.equalTo(self.contentLabel.snp.bottom).offset(0)
-                        make.height.equalTo(0)
-                    }
-                    self.forceCellLayoutUpdate()
                 }
+            } else {
+                contentIV.image = nil
+                self.contentIV.snp.remakeConstraints { make in
+                    make.top.equalTo(self.contentLabel.snp.bottom).offset(0)
+                    make.height.equalTo(0)
+                }
+                self.forceCellLayoutUpdate()
             }
+            
         } else {
             contentIV.image = nil
             self.contentIV.snp.remakeConstraints { make in
