@@ -58,6 +58,17 @@ struct GlobalNewsModel: Decodable {
     let image: String?
     let description: String?
     let content: String?
+    
+    // tweet
+    let avatar: String?
+    let user: String?
+    let author: String?
+    let published_at: GlobalNewsTimestamp?
+    let media_urls: [String]?
+}
+
+struct GlobalNewsTimestamp: Decodable {
+    let seconds: UInt64
 }
 
 struct NewsCreateCoinResponseObj: Decodable {

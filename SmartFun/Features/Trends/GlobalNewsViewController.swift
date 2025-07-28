@@ -56,7 +56,6 @@ class GlobalNewsViewController: SFBaseViewController
         if self.bLoading { return }
         if reset {
             currentPage = 1
-            self.newsList.removeAll()
         } else {
             currentPage += 1
         }
@@ -76,6 +75,9 @@ class GlobalNewsViewController: SFBaseViewController
                 return
             }
             if let tmpList = items {
+                if reset {
+                    self.newsList.removeAll()
+                }
                 self.newsList.append(contentsOf: tmpList)
                 self.tableView.reloadData()
             }
@@ -99,6 +101,7 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "news cell") as! NewsCell
+        cell.selectionStyle = .none
         cell.isSkeletonable = true
         if indexPath.row < self.newsList.count {
             let obj = newsList[indexPath.row]

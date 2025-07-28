@@ -6,6 +6,7 @@
 //
 
 import WebKit
+import SkeletonView
 
 
 class HotXViewController: SFBaseViewController
@@ -23,7 +24,9 @@ class HotXViewController: SFBaseViewController
         tv.register(TweetCell.self, forCellReuseIdentifier: "tweet cell")
         tv.isSkeletonable = true
         tv.showsVerticalScrollIndicator = false
-        tv.separatorStyle = .none
+//        tv.separatorStyle = .none
+        tv.estimatedRowHeight = 100
+        tv.rowHeight = UITableView.automaticDimension
         return tv
     }()
     
@@ -46,6 +49,13 @@ class HotXViewController: SFBaseViewController
     override func setupViews() {
         super.setupViews()
         
+        view.addSubview(tableView)
+        tableView.refreshControl = refreshControl
+        tableView.snp.makeConstraints { make in
+            make.left.right.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide)
+            make.top.equalTo(view.safeAreaLayoutGuide)
+        }
     }
     
     
@@ -73,6 +83,9 @@ class HotXViewController: SFBaseViewController
                 return
             }
             if let tmpList = items {
+                if reset {
+                    self.tweetList.removeAll()
+                }
                 self.tweetList.append(contentsOf: tmpList)
                 self.tableView.reloadData()
             }
@@ -95,16 +108,49 @@ extension HotXViewController: UITableViewDataSource, UITableViewDelegate {
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "news cell") as! TweetCell
+        let cell = tableView.dequeueReusableCell(withIdentifier: "tweet cell") as! TweetCell
+        cell.selectionStyle = .none
         cell.isSkeletonable = true
         if indexPath.row < self.tweetList.count {
             let obj = tweetList[indexPath.row]
-//            cell.updateData(obj)
-//            cell.newsButton.addAction(UIAction { [weak self] action in
-//                guard let self = self else { return }
-//                self.fetchCreateCoinInfo(obj, from: action.sender as? UIButton)
-//            }, for: .touchUpInside)
+            cell.updateData(with: obj)
         }
         return cell
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: false)
+        if indexPath.row < self.tweetList.count {
+            let obj = self.tweetList[indexPath.row]
+            if let tmp = obj.href, let url = URL(string: tmp) {
+                UIApplication.shared.open(url)
+            }
+        }
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offsetY = scrollView.contentOffset.y
+        let contentHeight = scrollView.contentSize.height
+        let frameHeight = scrollView.frame.size.height
+
+        if offsetY > contentHeight - frameHeight - 100 {
+            if !bLoading {
+                fetchData(reset: false)
+            }
+        }
+    }
+}
+
+extension HotXViewController: SkeletonTableViewDataSource {
+    func numSections(in collectionSkeletonView: UITableView) -> Int {
+        return 1
+    }
+
+    func collectionSkeletonView(_ skeletonView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return 5
+    }
+
+    func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
+        return "tweet cell"
     }
 }
