@@ -69,7 +69,7 @@ class GlobalNewsViewController: SFBaseViewController
             if error != nil {
                 self.view.makeToast(error!.localizedDescription, position: .center)
                 // 请求失败后，回退currentPage
-                if currentPage > 1 && !reset {
+                if self.currentPage > 1 && !reset {
                     self.currentPage -= 1
                 }
                 return
