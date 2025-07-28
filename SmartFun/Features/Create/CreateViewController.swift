@@ -12,9 +12,11 @@ class CreateViewController: SFBaseViewController {
     
     var tokenImage: UIImage?
     
-    private lazy var tokenIV: UIImageView = {
+    lazy var tokenIV: UIImageView = {
         let iv = UIImageView()
         iv.image = UIImage(named: "icon_gallery")?.resized(to: CGSize(width: 36, height: 36))
+        iv.clipsToBounds = true
+        iv.contentMode = .scaleAspectFill
         iv.layer.masksToBounds = true
         iv.layer.cornerRadius = 60.0
         iv.contentMode = .center
@@ -25,9 +27,9 @@ class CreateViewController: SFBaseViewController {
     }()
     
     private lazy var chainSelector = SelectorView(frame: .zero, type: .large)
-    private lazy var nameInputView = VerticalInputView(frame: .zero, bSingleLine: true)
-    private lazy var tickerInputView = VerticalInputView(frame: .zero, bSingleLine: true)
-    private lazy var descInputView = VerticalInputView(frame: .zero, bSingleLine: false, textViewHeight: 100)
+    lazy var nameInputView = VerticalInputView(frame: .zero, bSingleLine: true)
+    lazy var tickerInputView = VerticalInputView(frame: .zero, bSingleLine: true)
+    lazy var descInputView = VerticalInputView(frame: .zero, bSingleLine: false, textViewHeight: 100)
     private lazy var submitBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.setTitleColor(.systemBackground, for: .normal)

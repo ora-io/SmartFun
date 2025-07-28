@@ -150,6 +150,16 @@ extension GlobalNewsViewController: UITableViewDataSource, UITableViewDelegate {
                 guard let self = self else { return }
                 if error != nil {
                     self.view.makeToast(error!.localizedDescription, position: .center)
+                } else {
+                    if let dataList = items {
+                        if dataList.count > 0 {
+                            let dst = NewsCreationViewController()
+                            dst.dataList = dataList
+                            self.navigationController?.pushViewController(dst, animated: true)
+                            return
+                        }
+                    }
+                    self.view.makeToast("Failed to get creation options.", position: .center)
                 }
             }
             
