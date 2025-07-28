@@ -56,6 +56,7 @@ class GlobalNewsViewController: SFBaseViewController
         if self.bLoading { return }
         if reset {
             currentPage = 1
+            self.newsList.removeAll()
         } else {
             currentPage += 1
         }
