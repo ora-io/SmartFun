@@ -154,7 +154,9 @@ class TweetCell: UITableViewCell {
         let content = data.content?.replacingOccurrences(of: "\\n", with: "\n")
         contentLabel.text = content
         
-        if let arr = data.media_urls, let urlStr = arr.first, urlStr != currentImageURL {
+        if let arr = data.media_urls, let urlStr = arr.first
+//            , urlStr != currentImageURL
+        {
             currentImageURL = urlStr
             if let url = URL(string: currentImageURL!) {
                 contentIV.kf.setImage(with: url) { result in
