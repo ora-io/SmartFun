@@ -26,6 +26,7 @@ enum API {
     case getCoinPosition(chainId: Int, tokenAddress: String)
     case getNews(page: Int, pageSize: Int)
     case getXList(page: Int, pageSize: Int)
+    case getXTokens(ids: [String])
     case createCoinByNews(urlStr: String)
     
     var path: String {
@@ -78,6 +79,9 @@ enum API {
             
         case .getXList(let page, let pageSize):
             return "/trends/x?page=\(page)&page_size=\(pageSize)"
+            
+        case .getXTokens(let ids):
+            return "/trends/tokens"
         }
     }
     
@@ -90,7 +94,7 @@ enum API {
                 .getCheckCoinExist,
                 .getTokenHoldersCount,
                 .getCoinPosition,
-                .getNews, .getXList
+                .getNews, .getXList, .getXTokens
             : return .get
         case .postJWT, .postGetSalt, .postCoinCreate, .createCoinByNews:
             return .post
@@ -144,6 +148,9 @@ enum API {
             
         case .getNews(_, _), .getXList(_, _):
             return [:]
+            
+        case .getXTokens(let ids):
+            return ["trend_ids": ids]
         }
     }
     

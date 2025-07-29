@@ -12,7 +12,7 @@ import SkeletonView
 class HotXViewController: SFBaseViewController
 {
     private var currentPage: Int = 1
-    private var pageSize: Int = 5
+    private var pageSize: Int = 2
     
     private var tweetList = Array<GlobalNewsModel>()
     private var bLoading = false
