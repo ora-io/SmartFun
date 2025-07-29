@@ -100,11 +100,12 @@ class HotXViewController: SFBaseViewController
 
 extension HotXViewController: UITableViewDataSource, UITableViewDelegate {
     func numberOfSections(in tableView: UITableView) -> Int {
-        return 1
+        return self.tweetList.count
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return self.tweetList.count
+//        return self.tweetList.count
+        return 1
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -112,7 +113,7 @@ extension HotXViewController: UITableViewDataSource, UITableViewDelegate {
         cell.selectionStyle = .none
         cell.isSkeletonable = true
         if indexPath.row < self.tweetList.count {
-            let obj = tweetList[indexPath.row]
+            let obj = tweetList[indexPath.section]
             cell.updateData(with: obj)
         }
         return cell
@@ -121,7 +122,7 @@ extension HotXViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: false)
         if indexPath.row < self.tweetList.count {
-            let obj = self.tweetList[indexPath.row]
+            let obj = self.tweetList[indexPath.section]
             if let tmp = obj.href, let url = URL(string: tmp) {
                 UIApplication.shared.open(url)
             }

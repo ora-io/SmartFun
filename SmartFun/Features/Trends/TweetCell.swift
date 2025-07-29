@@ -231,3 +231,44 @@ class TweetCell: UITableViewCell {
         return view as? UITableView
     }
 }
+
+
+class TweetTokenView: UIView {
+    static let height: CGFloat = 20
+    
+    var mcapLabel: UILabel = {
+        let l = UILabel()
+        l.textColor = .secondaryLabel
+        l.font = UIFont.appFont(size: 17)
+        return l
+    }()
+    
+    var priceLabel: UILabel = {
+        let l = UILabel()
+        l.textColor = .label
+        l.font = UIFont.appFont(size: 20, weight: .bold)
+        return l
+    }()
+    
+    var changeLabel: UILabel = {
+        let l = UILabel()
+        l.textColor = .label
+        l.font = UIFont.appFont(size: 16, weight: .bold)
+        return l
+    }()
+    
+    var nameLabel: UILabel = {
+        let l = UILabel()
+        l.textColor = .label
+        l.font = UIFont.appFont(size: 20, weight: .bold)
+        return l
+    }()
+    
+    var symbolLabel: UILabel = {
+        let l = UILabel()
+        l.textColor = .secondaryLabel
+        l.font = UIFont.appFont(size: 20)
+        return l
+    }()
+    
+}
