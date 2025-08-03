@@ -34,7 +34,7 @@ class LoginViewController: SFBaseViewController {
     private lazy var importBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.backgroundColor = .systemBackground
-        btn.setTitleColor(.black, for: .normal)
+        btn.setTitleColor(.label, for: .normal)
         btn.layer.masksToBounds = true
         btn.layer.borderColor = UIColor.label.cgColor
         btn.layer.borderWidth = UIConstants.borderWidth
