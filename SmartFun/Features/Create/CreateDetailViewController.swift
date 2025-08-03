@@ -311,15 +311,32 @@ class CreateDetailViewController: SFBaseViewController {
             self.creationFeeView.subtitleLabel.text = "\(fee) ORA"
         }
         if let gasFee = self.gasFee {
-            self.gasFeeView.subtitleLabel.text = "\(gasFee) ORA"
+//            self.gasFeeView.subtitleLabel.text = "\(gasFee) ORA"
+            if let formatted = formatGasFee(gasFee) {
+                self.gasFeeView.subtitleLabel.text = "\(formatted) ORA"
+            }
         }
         self.initialBuyFeeView.subtitleLabel.text = "\(self.initialBuy) ORA"
         
         if let fee = self.creationFee, let gasFee = self.gasFee {
-            self.totalFeeView.subtitleLabel.text = "\(fee + gasFee + self.initialBuy) ORA"
+            
+            if let formatted = formatGasFee(fee + gasFee + self.initialBuy) {
+                self.totalFeeView.subtitleLabel.text = "\(formatted) ORA"
+            }
         }
-        
-        
+    }
+    
+    private func formatGasFee(_ gasFee: CGFloat) -> String? {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 8
+        formatter.maximumFractionDigits = 12
+        formatter.usesGroupingSeparator = false
+
+        if let formatted = formatter.string(from: NSNumber(value: gasFee)) {
+            return formatted
+        }
+        return nil
     }
 
     private func showTokenList() {
